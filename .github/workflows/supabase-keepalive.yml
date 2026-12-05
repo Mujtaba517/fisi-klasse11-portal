@@ -1,0 +1,75 @@
+name: Supabase keepalive
+
+on:
+  schedule:
+    # About every three days at 06:17 UTC
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    name: Ping the free Supabase project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Request auth health and a PostgREST table
+        run: |
+          set -euo pipefail
+
+          if [ ! -f supabase-config.js ]; then
+            echo "supabase-config.js is missing"
+            exit 1
+          fi
+
+          URL=$(sed -n "s/.*url: *['\"]\([^'\"]*\)['\"].*/\1/p" supabase-config.js | head -n1)
+          KEY=$(sed -n "s/.*key: *['\"]\([^'\"]*\)['\"].*/\1/p" supabase-config.js | head -n1)
+
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "Could not read url or key from supabase-config.js"
+            exit 1
+          fi
+
+          echo "Using Supabase URL: $URL"
+          echo "Key extracted from supabase-config.js (not printed)"
+
+          ping() {
+            local name="$1"
+            local path="$2"
+            local body
+            body=$(mktemp)
+            local code
+            set +e
+            code=$(curl -sS -o "$body" -w '%{http_code}' --max-time 30 \
+              -H "apikey: ${KEY}" \
+              -H "Authorization: Bearer ${KEY}" \
+              -H "Accept: application/json" \
+              "${URL}${path}")
+            local curl_ok=$?
+            set -e
+            if [ "$curl_ok" -ne 0 ] || [ -z "$code" ] || [ "$code" = "000" ]; then
+              echo "${name}: no HTTP response (curl exit ${curl_ok}, code ${code:-empty})"
+              rm -f "$body"
+              return 1
+            fi
+            echo "${name}: HTTP ${code}"
+            case "$code" in
+              540|5[0-9][0-9])
+                echo "${name}: failing because of status ${code}"
+                rm -f "$body"
+                return 1
+                ;;
+            esac
+            rm -f "$body"
+            return 0
+          }
+
+          ping "auth health" "/auth/v1/health"
+          # profiles exists and has an id column. The anon/publishable key is
+          # not GRANTed SELECT, so this often returns 401; the request still
+          # reaches the database, which is what prevents an inactivity pause.
+          ping "profiles" "/rest/v1/profiles?select=id&limit=1"
