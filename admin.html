@@ -22,6 +22,8 @@
       if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f1e4' : '#15251e');
     } catch (e) {}
   </script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-lite.js"></script>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261110c" />
   <link rel="stylesheet" href="lumo-site.css" />
@@ -29,10 +31,16 @@
     html.lumo-site body .login-gate,html.lumo-site body .admin-card{border-radius:22px;background:var(--surface);border:1px solid var(--border)}
     html.lumo-site body .form-group input{border-radius:14px;border:2px solid var(--border);background:var(--bg-soft);color:var(--text)}
     html.lumo-site body .form-group input:focus{border-color:var(--primary-strong)}
-    html.lumo-site body .btn-add{border-radius:14px;background:var(--primary-strong);color:var(--on-primary);font-weight:700}
-    html.lumo-site body .btn-del{border-radius:12px}
-    html.lumo-site body .user-item{border-radius:16px;background:var(--bg-soft);border:1px solid var(--border)}
-    html.lumo-site body .export-box{border-radius:16px;background:var(--code-bg);color:var(--code-text)}
+    html.lumo-site body .btn-add{border-radius:999px;background:var(--primary-strong);color:var(--on-primary);font-weight:700;border:0;padding:.5rem 1rem;cursor:pointer}
+    html.lumo-site body .btn-lock{border-radius:999px;background:transparent;color:var(--text);border:2px solid var(--border);font-weight:700;padding:.45rem .95rem;cursor:pointer}
+    html.lumo-site body .user-item{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-radius:16px;background:var(--bg-soft);border:1px solid var(--border);padding:.8rem 1rem;margin-bottom:.6rem}
+    .am-filters{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1rem}
+    .am-filters button{border-radius:999px;border:2px solid var(--border);background:transparent;color:var(--text);font-weight:700;padding:.4rem .9rem;cursor:pointer}
+    .am-filters button[aria-pressed=true]{background:var(--primary-strong);color:var(--on-primary);border-color:var(--primary-strong)}
+    .am-search{width:100%;max-width:22rem;margin-bottom:1rem}
+    .am-badge{display:inline-block;border-radius:999px;padding:.1rem .6rem;font-size:.8rem;font-weight:700;margin-inline-start:.4rem}
+    .am-badge.ok{background:#e4f3c4;color:#215c43}
+    .am-badge.wait{background:#fff0c2;color:#7a5200}
   </style>
 </head>
 <body>
@@ -53,151 +61,183 @@
   </header>
 
   <main id="main" class="container">
-    <div id="loginGate" class="login-gate">
-      <h1>Admin-Zugang</h1>
-      <p class="sub">Diese Seite verwaltet die Liste in <code>users.js</code>. Die Anmeldung der Lernenden läuft über <code>login.html</code>.</p>
-      <form onsubmit="checkAdmin(); return false;">
-        <div class="form-group">
-          <label for="adminPass">Admin-Passwort</label>
-          <input type="password" id="adminPass" autocomplete="current-password" />
-        </div>
-        <button type="submit" class="btn btn-primary">Zugang</button>
-      </form>
-      <p id="adminError" class="form-status err" role="alert" hidden>Falsches Passwort</p>
+    <div id="gate" class="login-gate">
+      <h1>Benutzerverwaltung</h1>
+      <p class="sub" id="gateText">Wird geladen…</p>
+      <a class="btn btn-primary" id="gateLink" href="login.html" hidden>Zur Anmeldung</a>
     </div>
 
     <div class="admin-box" id="adminPanel" hidden>
       <div class="page-head" style="grid-template-columns: 1fr">
         <div>
           <h1>Benutzerverwaltung</h1>
-          <p class="sub">Benutzer anlegen, löschen und den Code für users.js kopieren.</p>
+          <p class="sub">Registrierungen prüfen, freigeben oder sperren. Änderungen gelten sofort.</p>
         </div>
       </div>
-
       <div class="admin-card">
-        <h2>Neuen Benutzer hinzufügen</h2>
-        <div class="form-inline">
-          <div class="form-group">
-            <label for="newUser">Benutzername</label>
-            <input type="text" id="newUser" autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <label for="newPass">Passwort</label>
-            <input type="text" id="newPass" autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <label for="newName">Name (optional)</label>
-            <input type="text" id="newName" autocomplete="name" />
-          </div>
-          <button type="button" class="btn-add" onclick="addUser()">Hinzufügen</button>
+        <div class="am-filters" id="filters" role="group" aria-label="Filter"></div>
+        <div class="form-group am-search">
+          <label for="amSearch">Suche</label>
+          <input type="search" id="amSearch" placeholder="Name, Benutzername oder Schülernummer" autocomplete="off" />
         </div>
-        <p id="adminStatus" class="form-status" role="status" hidden></p>
-      </div>
-
-      <div class="admin-card">
-        <h2>Benutzerliste</h2>
         <div class="user-list" id="userList"></div>
-        <button type="button" class="btn btn-soft btn-export" onclick="exportUsers()">Code für users.js kopieren</button>
-        <div class="export-box" id="exportBox" hidden></div>
+        <p id="adminStatus" class="form-status" role="status" hidden></p>
+        <p id="rlsHint" class="form-status" role="status" hidden>Es sind nur wenige Einträge sichtbar. Falls Registrierungen fehlen, fehlen in Supabase noch die Admin-Rechte für die Tabelle profiles.</p>
       </div>
     </div>
   </main>
 
-  <script src="users.js"></script>
   <script>
-    let users = [...USERS];
+    var SB = window.LernovaSB;
+    var CFG = window.LERNOVA_SUPABASE || {};
+    var rows = [];
+    var me = null;
+    var mode = 'pending';
+    var query = '';
 
-    function esc(value) {
-      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
       });
     }
 
     function setStatus(message, type) {
-      const el = document.getElementById('adminStatus');
+      var el = document.getElementById('adminStatus');
       el.hidden = !message;
       el.className = 'form-status ' + (type || '');
       el.textContent = message || '';
     }
 
-    function checkAdmin() {
-      const pass = document.getElementById('adminPass').value;
-      const error = document.getElementById('adminError');
-      if (pass === ADMIN_PASSWORD) {
-        document.getElementById('loginGate').hidden = true;
-        document.getElementById('adminPanel').hidden = false;
-        error.hidden = true;
-        renderUsers();
-      } else {
-        error.hidden = false;
-      }
+    function showGate(text, withLink) {
+      document.getElementById('gate').hidden = false;
+      document.getElementById('adminPanel').hidden = true;
+      document.getElementById('gateText').textContent = text;
+      document.getElementById('gateLink').hidden = !withLink;
     }
 
-    function renderUsers() {
-      const list = document.getElementById('userList');
-      list.innerHTML = '';
-      if (!users.length) {
-        list.innerHTML = '<p class="search-empty">Keine Benutzer</p>';
-        return;
+    async function call(method, path, body, retried) {
+      var s = SB && SB.getSession();
+      if (!s) throw new Error('not_signed_in');
+      var res = await fetch(CFG.url + '/rest/v1/' + path, {
+        method: method,
+        headers: { apikey: CFG.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: body == null ? undefined : JSON.stringify(body)
+      });
+      if (res.status === 401 && !retried) {
+        await SB.restore();
+        return call(method, path, body, true);
       }
-      users.forEach((u, i) => {
-        const div = document.createElement('div');
-        div.className = 'user-item';
-        div.innerHTML = `
-          <div class="info">
-            <span class="name">${esc(u.username)}</span>
-            <span class="role">${esc(u.name || '')} · ${esc(u.role || 'student')}</span>
-          </div>
-          <button type="button" class="btn-del" onclick="deleteUser(${i})" aria-label="Löschen">✕</button>
-        `;
-        list.appendChild(div);
+      var text = await res.text();
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) {}
+      if (!res.ok) {
+        var err = new Error((data && (data.message || data.msg)) || ('HTTP ' + res.status));
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function counts() {
+      var pending = rows.filter(function (r) { return !r.approved && r.role !== 'admin'; }).length;
+      var approved = rows.filter(function (r) { return r.approved && r.role !== 'admin'; }).length;
+      return { pending: pending, approved: approved, all: rows.length };
+    }
+
+    function renderFilters() {
+      var c = counts();
+      var defs = [['pending', 'Ausstehend (' + c.pending + ')'], ['approved', 'Freigegeben (' + c.approved + ')'], ['all', 'Alle (' + c.all + ')']];
+      document.getElementById('filters').innerHTML = defs.map(function (d) {
+        return '<button type="button" data-mode="' + d[0] + '" aria-pressed="' + (mode === d[0]) + '">' + esc(d[1]) + '</button>';
+      }).join('');
+    }
+
+    function visible() {
+      var q = query.toLowerCase();
+      return rows.filter(function (r) {
+        if (mode === 'pending' && (r.approved || r.role === 'admin')) return false;
+        if (mode === 'approved' && !(r.approved && r.role !== 'admin')) return false;
+        if (!q) return true;
+        var hay = [r.first_name, r.last_name, r.username, r.student_id].join(' ').toLowerCase();
+        return hay.indexOf(q) !== -1;
       });
     }
 
-    function addUser() {
-      const username = document.getElementById('newUser').value.trim();
-      const password = document.getElementById('newPass').value;
-      const name = document.getElementById('newName').value.trim();
-      if (!username || !password) {
-        setStatus('Benutzername und Passwort erforderlich', 'err');
+    function renderList() {
+      renderFilters();
+      var list = document.getElementById('userList');
+      var items = visible();
+      if (!items.length) {
+        list.innerHTML = '<p class="search-empty">' + (mode === 'pending' ? 'Keine ausstehenden Anfragen' : 'Keine Einträge') + '</p>';
         return;
       }
-      if (users.find(u => u.username === username)) {
-        setStatus('Benutzername existiert bereits', 'err');
+      list.innerHTML = items.map(function (r) {
+        var name = ((r.first_name || '') + ' ' + (r.last_name || '')).trim() || r.username;
+        var date = r.created_at ? new Date(r.created_at).toLocaleDateString('de-DE') : '';
+        var badge = r.role === 'admin' ? '<span class="am-badge ok">Admin</span>' : (r.approved ? '<span class="am-badge ok">freigegeben</span>' : '<span class="am-badge wait">wartet</span>');
+        var action = '';
+        if (r.role !== 'admin' && r.id !== (me && me.id)) {
+          action = r.approved
+            ? '<button type="button" class="btn-lock" data-act="lock" data-id="' + esc(r.id) + '">Sperren</button>'
+            : '<button type="button" class="btn-add" data-act="approve" data-id="' + esc(r.id) + '">Freigeben</button>';
+        }
+        return '<div class="user-item"><div class="info"><span class="name">' + esc(name) + badge + '</span>'
+          + '<span class="role">' + esc(r.username) + ' · Schülernr. ' + esc(r.student_id || '-') + (date ? ' · ' + esc(date) : '') + '</span></div>' + action + '</div>';
+      }).join('');
+    }
+
+    async function setApproved(id, value) {
+      setStatus('', '');
+      try {
+        var out = await call('PATCH', 'profiles?id=eq.' + encodeURIComponent(id), { approved: value });
+        if (!out || !out.length) { setStatus('Nicht gespeichert. Admin-Rechte in Supabase prüfen.', 'err'); return; }
+        rows.forEach(function (r) { if (r.id === id) r.approved = !!out[0].approved; });
+        setStatus(value ? 'Freigegeben.' : 'Gesperrt.', 'ok');
+        renderList();
+      } catch (e) {
+        setStatus('Nicht gespeichert: ' + e.message, 'err');
+      }
+    }
+
+    async function load() {
+      try {
+        rows = await call('GET', 'profiles?select=id,username,first_name,last_name,student_id,role,approved,created_at&order=created_at.desc') || [];
+      } catch (e) {
+        showGate('Die Liste konnte nicht geladen werden: ' + e.message, false);
         return;
       }
-      users.push({ username, password, name, role: 'student' });
-      document.getElementById('newUser').value = '';
-      document.getElementById('newPass').value = '';
-      document.getElementById('newName').value = '';
-      setStatus('Benutzer hinzugefügt. Exportiere den Code, damit er in users.js bleibt.', 'ok');
-      renderUsers();
+      document.getElementById('gate').hidden = true;
+      document.getElementById('adminPanel').hidden = false;
+      document.getElementById('rlsHint').hidden = rows.length > 1;
+      renderList();
     }
 
-    function deleteUser(index) {
-      if (users[index].role === 'admin') {
-        setStatus('Admin kann nicht gelöscht werden', 'err');
-        return;
-      }
-      if (confirm('Benutzer wirklich löschen?')) {
-        users.splice(index, 1);
-        setStatus('', '');
-        renderUsers();
-      }
-    }
+    document.getElementById('filters').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-mode]');
+      if (!b) return;
+      mode = b.getAttribute('data-mode');
+      renderList();
+    });
+    document.getElementById('amSearch').addEventListener('input', function (e) {
+      query = e.target.value.trim();
+      renderList();
+    });
+    document.getElementById('userList').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var id = b.getAttribute('data-id');
+      if (b.getAttribute('data-act') === 'approve') { setApproved(id, true); return; }
+      if (window.confirm('Zugang wirklich sperren?')) setApproved(id, false);
+    });
 
-    function exportUsers() {
-      const code = `const USERS = ${JSON.stringify(users, null, 2)};\n\nconst ADMIN_PASSWORD = "${ADMIN_PASSWORD}";`;
-      const box = document.getElementById('exportBox');
-      box.textContent = code;
-      box.hidden = false;
-      navigator.clipboard.writeText(code).then(() => {
-        setStatus('Code kopiert. Füge ihn in users.js ein.', 'ok');
-      }).catch(() => {
-        setStatus('Code angezeigt. Kopiere ihn manuell.', 'err');
-      });
-    }
-
+    (async function init() {
+      if (!SB || !SB.getSession()) { showGate('Bitte zuerst anmelden.', true); return; }
+      var ok = await SB.restore();
+      me = SB.cachedRec();
+      if (!ok || !me) { showGate('Bitte zuerst anmelden.', true); return; }
+      if (me.role !== 'admin') { showGate('Kein Zugriff. Diese Seite ist nur für Administratoren.', false); return; }
+      load();
+    })();
   </script>
   <script src="script.js"></script>
   <script src="shell.js"></script>
