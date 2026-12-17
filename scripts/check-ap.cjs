@@ -1,17 +1,17 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../ap-training.js'),'utf8'),sandbox);
-const {validate,timedOut,MAX_BYTES}=sandbox.window.LernovaAPCore;
-const base={format:'lernova-ap-v1',id:'demo',title:'Demo',phase:'AP1',year:'2024',subject:'IT',minutes:90,pages:[{id:'p1',kind:'question',text:'Question',image:'data:image/jpeg;base64,/9j/AA=='}]};
-assert.equal(validate(base).pages.length,1);assert.equal(validate({...base,examSafe:false}).examSafe,false);
-for(const image of ['javascript:alert(1)','data:image/svg+xml;base64,abc','https://example.com/image.jpg']) assert.throws(()=>validate({...base,pages:[{...base.pages[0],image}]}));
-assert.throws(()=>validate({...base,pages:[...base.pages,...base.pages]}));
-assert.throws(()=>validate({...base,id:'../unsafe'}));
-assert.throws(()=>validate({...base,pages:[{...base.pages[0],kind:'solution'}]}));
-assert.equal(validate({...base,minutes:9999}).minutes,240);
-assert.equal(MAX_BYTES,160*1024*1024);
-assert.equal(timedOut({mode:'exam',deadline:100,finished:false},101),true);
-assert.equal(timedOut({mode:'exam',deadline:100,finished:false},99),false);
-assert.equal(timedOut({mode:'learn',deadline:100,finished:false},101),false);
-assert.equal(timedOut({mode:'exam',deadline:100,finished:true},101),false);
-const app=fs.readFileSync(require('node:path').join(__dirname,'../learning-app-v3.js'),'utf8');assert.ok(app.includes("r==='ap-training'"));assert.ok(app.includes('LernovaAP?.unmount()'));assert.ok(app.includes('LernovaAP?.mount('));
-console.log('AP package validation, hostile image rejection, duplicate IDs, timing and route checks passed.');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');const root=path.resolve(__dirname,'..');
+function fixture(){return {banks:[{id:'sample-bank',title:'Sample bank',phase:'AP1',year:'2024',subject:'Practice',source:'User fixture',coverage:'Test',questions:[{id:'sample-question',type:'mc',ref:'1a',topic:'Test',prompt:'Which item?',answer:2,options:['One','Two','Three','Four'],explain:'MODEL_SECRET',hints:['Start by identifying the requested property.','Compare the remaining candidates carefully.'],unit:'',context:''}]}],pending:[],legacy:''};}
+let loader=fs.readFileSync(path.join(root,'ap-private-loader.js'),'utf8');const coreSource=loader.slice(0,loader.indexOf('let account='))+'})();';const coreSandbox={window:{},URL};vm.runInNewContext(coreSource,coreSandbox);const {validate,progressValid}=coreSandbox.window.APPrivateCore;
+const normalized=validate(fixture());assert.equal(normalized.audit.readyQuestions,1);
+for(const mutate of [c=>c.banks[0].questions.push(c.banks[0].questions[0]),c=>c.banks[0].questions[0].answer=6,c=>c.banks[0].questions[0].hints=[],c=>c.banks[0].id='../unsafe',c=>c.banks[0].references=['javascript:alert(1)']]){const c=fixture();mutate(c);assert.throws(()=>validate(c));}
+const b=normalized.banks[0];const state={session:{bank:b.id,ids:['sample-question'],index:0,answers:{},marks:{},order:{'sample-question':[2,0,1,3]},mode:'learn',deadline:100,started:0}};assert.equal(progressValid(state,b),true);assert.equal(progressValid({...state,session:{...state.session,index:3}},b),false);
+let source=fs.readFileSync(path.join(root,'ap-question-trainer.js'),'utf8');source=source.slice(0,source.indexOf('const params=new URLSearchParams'));const gstart=source.indexOf('function guidance(');const original=fs.readFileSync(path.join(root,'ap-question-trainer.js'),'utf8');const guidance=original.slice(original.indexOf('function exercise(){'),original.indexOf('function bind(){'));source+='\n'+guidance+'\nwindow.test={set:(b,s)=>{bank=b;session=s;},render:exercise};})();';const sand={window:{APPrivate:{scope:'test:'}},document:{querySelector(){return null;}}};vm.runInNewContext(source,sand);
+const q=b.questions[0];function render(a,mode='learn',finished=false){sand.window.test.set(b,{ids:[q.id],index:0,answers:{[q.id]:a},marks:{},order:{[q.id]:[2,0,1,3]},mode,finished});return sand.window.test.render();}
+let html=render({});assert.ok(!html.includes('MODEL_SECRET'));assert.ok(html.includes('id="hint"'));assert.ok(!html.includes('id="reveal"'));
+html=render({value:0,checked:true});assert.ok(!html.includes('MODEL_SECRET'));assert.ok(html.includes('Noch nicht richtig'));
+html=render({hintLevel:1});assert.ok(html.includes(q.hints[0]));assert.ok(!html.includes('id="reveal"'));
+html=render({hintLevel:2});assert.ok(html.includes('id="reveal"'));assert.ok(!html.includes('MODEL_SECRET'));
+assert.ok(render({hintLevel:2,revealed:true}).includes('MODEL_SECRET'));assert.ok(render({value:2,checked:true}).includes('MODEL_SECRET'));
+html=render({value:0,checked:true,hintLevel:2},'exam');assert.ok(!html.includes('MODEL_SECRET'));assert.ok(!html.includes('id="hint"'));
+q.type='short';q.answer='OPEN_MODEL';q.rubric=['A criterion'];html=render({value:'Own work',checked:true});assert.ok(!html.includes('OPEN_MODEL'));assert.ok(!html.includes('MODEL_SECRET'));
+assert.ok(loader.includes('event.origin!==SOURCE||event.source!==popup'));assert.ok(loader.includes('event.data.request!==nonce'));assert.ok(loader.includes('await record(collection)'));assert.ok(original.includes('window.APPrivate.scope+bank?.id'));
+console.log('AP: package validation, hostile links, progress validation, account scoping and staged-answer rendering passed.');
