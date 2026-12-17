@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../ap-training.js'),'utf8'),sandbox);
+const {validate,timedOut,MAX_BYTES}=sandbox.window.LernovaAPCore;
+const base={format:'lernova-ap-v1',id:'demo',title:'Demo',phase:'AP1',year:'2024',subject:'IT',minutes:90,pages:[{id:'p1',kind:'question',text:'Question',image:'data:image/jpeg;base64,/9j/AA=='}]};
+assert.equal(validate(base).pages.length,1);assert.equal(validate({...base,examSafe:false}).examSafe,false);
+for(const image of ['javascript:alert(1)','data:image/svg+xml;base64,abc','https://example.com/image.jpg']) assert.throws(()=>validate({...base,pages:[{...base.pages[0],image}]}));
+assert.throws(()=>validate({...base,pages:[...base.pages,...base.pages]}));
+assert.throws(()=>validate({...base,id:'../unsafe'}));
+assert.throws(()=>validate({...base,pages:[{...base.pages[0],kind:'solution'}]}));
+assert.equal(validate({...base,minutes:9999}).minutes,240);
+assert.equal(MAX_BYTES,160*1024*1024);
+assert.equal(timedOut({mode:'exam',deadline:100,finished:false},101),true);
+assert.equal(timedOut({mode:'exam',deadline:100,finished:false},99),false);
+assert.equal(timedOut({mode:'learn',deadline:100,finished:false},101),false);
+assert.equal(timedOut({mode:'exam',deadline:100,finished:true},101),false);
+const app=fs.readFileSync(require('node:path').join(__dirname,'../learning-app-v3.js'),'utf8');assert.ok(app.includes("r==='ap-training'"));assert.ok(app.includes('LernovaAP?.unmount()'));assert.ok(app.includes('LernovaAP?.mount('));
+console.log('AP package validation, hostile image rejection, duplicate IDs, timing and route checks passed.');
