@@ -1,0 +1,20 @@
+{
+  "reviewedAt": "2026-12-17",
+  "scope": ["IHK exam orientation", "ihk-methoden/uml", "ihk-methoden/bpmn", "ihk-methoden/ki", "interactive IPv4 subnet calculation", "initial DHCP DORA demonstration"],
+  "wholeSiteReviewed": false,
+  "officialIHKMaterial": false,
+  "fullExamCatalogCoverage": false,
+  "sources": [
+    {"url":"https://www.ihk-aka.de/aktuelles/pruefungsnews/detail/202409","use":"Second catalog edition, SQL/RAID in AP2 and newer modelling/AI topics"},
+    {"url":"https://www.gesetze-im-internet.de/fiausbv/BJNR025000020.html","use":"Exam areas, weights and durations; Systemintegration sections 19–24"},
+    {"url":"https://www.wuerzburg.ihk.de/ausbildungspruefungen/","use":"Local authoritative examination and project information"},
+    {"url":"https://www.bibb.de/dienst/publikationen/de/16661","use":"Training framework context"},
+    {"url":"https://www.omg.org/spec/UML/2.5.1","use":"UML model types and activity notation"},
+    {"url":"https://www.omg.org/spec/BPMN/2.0.2","use":"BPMN tasks, decisions and participant/message distinction"},
+    {"url":"https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/KI/Generative_KI-Modelle.pdf?__blob=publicationFile","use":"Generative AI output quality and confidentiality risks"},
+    {"url":"https://www.rfc-editor.org/rfc/rfc2131","use":"Initial DHCP exchange; simplified demo without relay"},
+    {"url":"https://www.rfc-editor.org/rfc/rfc4632","use":"CIDR prefix and address block model"}
+  ],
+  "limitations": ["Learning links are recommendations, not an exhaustive catalog mapping", "No copied official examination tasks", "Subnet tool covers conventional /8 through /30 only", "DHCP renewal, relays and error flows are not simulated"],
+  "nextReviewPriorities": ["Verify SQL and storage/RAID AP2 coverage against licensed current catalog when available", "Review remaining lesson explanations incrementally with original sources", "Keep school-specific modules and examination scope distinct", "Check local project rules, approved aids and dates before publishing date-specific advice"]
+}
