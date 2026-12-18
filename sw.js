@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v14-fuit-20261218';
+var CACHE = 'lernova-v15-fuit-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './ap-training.js?v=20261217-merged',
@@ -16,7 +16,7 @@ var PRECACHE = [
   './ap-question-trainer.js',
   './ap-question-trainer.css',
   './learning-archive.js',
-  './learning-library.js',
+  './learning-library.js?v=fuit14',
   './learning-fuit10.js',
   './assets/fu10/baum.png',
   './assets/fu10/bridge.png',
@@ -96,7 +96,7 @@ var PRECACHE = [
   './styles.css',
   './admin-panel.js',
   './appearance.js',
-  './auth.js',
+  './auth.js?v=fuit14',
   './explainers-data.js',
   './grades.js',
   './guide.js',
@@ -275,7 +275,9 @@ function networkFirstNavigation(request) {
 
 function staleWhileRevalidate(request) {
   return caches.open(CACHE).then(function (cache) {
-    return cache.match(request, { ignoreSearch: true }).then(function (cached) {
+    // The dashboard release pins its navigation, search and reader assets together.
+    var pinned = new URL(request.url).searchParams.get('v') === 'fuit14';
+    return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);
         return response;

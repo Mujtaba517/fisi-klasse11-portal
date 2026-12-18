@@ -71,3 +71,9 @@ for(const file of result){
 }
 console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, 48 images and 16 review prompts verified.');
 
+const precache=read('sw.js'), entry=read('index.html');
+for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css']){
+ const src=file+'?v=fuit14';
+ assert.ok(entry.includes('"'+src+'"'),src);
+ assert.ok(precache.includes("'./"+src+"'"),src);
+}
