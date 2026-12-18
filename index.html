@@ -13,7 +13,7 @@
 <script src="supabase-config.js"></script>
 <script src="supabase-lite.js"></script>
 <script src="auth.js?v=fuit14"></script>
-<link rel="stylesheet" href="lernraum.css?v=fu18">
+<link rel="stylesheet" href="lernraum.css?v=lang19">
 <link rel="stylesheet" href="learning-updates.css?v=20261218-nav">
 <link rel="stylesheet" href="learning-osi.css?v=1">
 <link rel="stylesheet" href="ap-training.css?v=20261217-merged">
@@ -27,14 +27,15 @@
 <script defer src="learning-labs.js?v=20261217"></script>
 <script defer src="learning-media.js?v=20261116-mobile-quality"></script>
 <script defer src="learning-osi.js?v=1"></script>
-<script defer src="ap-training.js?v=20261217-merged"></script>
+<script defer src="lernraum-languages.js?v=lang19"></script>
+<script defer src="ap-training.js?v=lang19"></script>
 <script defer src="mascot.js?v=20261116-cat"></script>
 <script defer src="lernraum-icons.js"></script>
 <script defer src="learning-archive.js"></script>
 <script defer src="fu10-diagrams.js?v=fu18"></script>
-<script defer src="learning-fuit10.js?v=fu18"></script>
-<script defer src="learning-library.js?v=fuit14"></script>
-<script defer src="lernraum.js?v=fu18"></script>
+<script defer src="learning-fuit10.js?v=lang19"></script>
+<script defer src="learning-library.js?v=lang19"></script>
+<script defer src="lernraum.js?v=lang19"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -54,7 +55,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v18-illustrations-20261218') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v19-languages-20261219') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });

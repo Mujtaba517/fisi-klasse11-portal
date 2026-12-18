@@ -849,7 +849,7 @@ function fu10Index(){
   const ids=group.keys.map(k=>'k10-fuit/'+k);
   const count=ids.filter(id=>state.done.includes(id)).length;
   return `<details class="fu-group"${chapter===group?' open':''}><summary><span class="fu-num">${num(i+1)}</span>
-   <span><b>${esc(group[state.lang])}</b><small>${group.extra?tr('Ergänzung','تکمیلی')+' · ':''}${num(count)} ${tr('von','از')} ${num(ids.length)} ${tr('gelesen','خوانده شده')}</small></span>${icon('down',18)}</summary>
+   <span><b>${esc(localName(group))}</b><small>${group.extra?tr('Ergänzung','تکمیلی')+' · ':''}${num(count)} ${tr('von','از')} ${num(ids.length)} ${tr('gelesen','خوانده شده')}</small></span>${icon('down',18)}</summary>
    <div class="rows">${ids.map(lessonRow).join('')}</div></details>`
  }).join('')}</div>`;
 }
@@ -857,7 +857,7 @@ function fu10Index(){
 const fu10Photos={rj45:'assets/fu10/rj45-detail.webp',nic:'assets/fu10/nic-copper.webp',nic2:'assets/fu10/nic-fiber.webp'};
 const fu10Failed=new Set();
 function fu10Art(key,original=false,eager=false){
- const pic=FU10.images[key],label=esc(pic[state.lang]);
+ const pic=FU10.images[key],label=esc(contentFor(pic));
  const diagram=!original&&typeof fu10Diagram==='function'?fu10Diagram(key,label):'';
  if(diagram)return diagram;
  if(!pic.src)return '';
@@ -870,7 +870,7 @@ function fu10Gallery(keys){
  if(!keys)return '';
  const adapters=keys==='nic nic2';
  return `<div class="fu-images${adapters?' fu-adapters':''}">${keys.split(' ').map(key=>{
-  const pic=FU10.images[key],label=esc(pic[state.lang]),art=fu10Art(key,false,adapters);
+  const pic=FU10.images[key],label=esc(contentFor(pic)),art=fu10Art(key,false,adapters);
   if(!art)return '';
   const enhanced=pic.src&&(art.startsWith('<svg')||art.includes('data-hd='));
   const credit=pic.ai||art.includes('data-hd=')?'<small>'+tr('KI-Illustration','تصویرسازی با هوش مصنوعی')+'</small>':'';
@@ -884,7 +884,7 @@ function fu10Gallery(keys){
 function fu10Open(key,original=false){
  const picture=FU10.images[key];
  if(!picture)return;
- const title=esc(picture[state.lang]);
+ const title=esc(contentFor(picture));
  const hd=fu10Photos[key]&&!fu10Failed.has(key);
  const drawing=fu10Art(key,false,true);
  if(!drawing)return;
