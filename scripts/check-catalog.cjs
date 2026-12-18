@@ -59,7 +59,8 @@ for (const item of [context.QUIZ_SUBJECTS,context.QUIZ_COUNTS,context.QUIZ_FILES
 }
 const questions = new Set(Object.values(context.QUIZ_PARTS).flat().map(x => x.id));
 assert.equal(questions.size,150);
-const cards = JSON.parse(read('flashcards.html').match(/const cards = (\[.*\]);/)[1]);
+assert.match(read('flashcards.html'), /src="learning-archive.js"/);
+const cards = context.LernovaArchive;
 assert.equal(cards.length,101);
 for (const file of fs.readdirSync(root).filter(f => f.endsWith('.html')).concat(['grades.js','guide.js','lesson.js','sw.js'])) {
   assert.doesNotMatch(read(file),hidden,file);

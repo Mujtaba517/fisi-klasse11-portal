@@ -6,15 +6,18 @@
 
   const auth = sessionStorage.getItem('fisi-auth');
   if (!auth) {
+    const view = window.location.hash.slice(1);
+    const login = ['lessons','courses','decks','archive','videos','cards','flashcards'].includes(view)
+      ? 'login.html?view=' + view : 'login.html';
     const saved = localStorage.getItem('lernova-sb-session');
     if (saved && window.LernovaSB) {
       document.documentElement.style.visibility = 'hidden';
       window.LernovaSB.restore().then(function(ok) {
         if (ok && sessionStorage.getItem('fisi-auth')) window.location.reload();
-        else window.location.href = 'login.html';
+        else window.location.href = login;
       });
     } else {
-      window.location.href = 'login.html';
+      window.location.href = login;
     }
     return;
   }

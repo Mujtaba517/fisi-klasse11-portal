@@ -1,7 +1,11 @@
 /* Grade catalog. Klasse 11 keeps the existing page URLs.
    Klasse 10 uses the reviewed lessons from the readable class materials.
-   Klasse 12 is an empty placeholder for now (no subjects yet). */
+   Klasse 12 links directly into Lernraum. */
 var GRADE_CATALOG = {
+  '12': {
+    id: '12', status: 'ready', home: 'index.html#lessons',
+    subjects: ['index.html#course/k12-server', 'index.html#course/k12-security', 'index.html#course/k12-projekt']
+  },
   '11': {
     id: '11',
     status: 'ready',
@@ -32,30 +36,31 @@ var GRADE_CATALOG = {
   }
 };
 
-/* Texts for the Klasse 12 placeholder. script.js is loaded before this file. */
 (function () {
   if (typeof translations === 'undefined') return;
   var extra = {
-    de: { grade12: 'Klasse 12', pathway12: 'Jahrgangsstufe 12 · drittes Ausbildungsjahr', grade12Title: 'Klasse 12', grade12EmptyTitle: 'Dieser Bereich ist noch leer', grade12Empty: 'Für Klasse 12 gibt es noch keine Fächer und Lektionen. Sie kommen später dazu.' },
-    en: { grade12: 'Year 12', pathway12: 'Year 12 · third training year', grade12Title: 'Year 12', grade12EmptyTitle: 'This section is still empty', grade12Empty: 'There are no subjects or lessons for year 12 yet. They will be added later.' },
-    fa: { grade12: 'کلاس ۱۲', pathway12: 'پایه ۱۲ · سال سوم آموزش', grade12Title: 'کلاس ۱۲', grade12EmptyTitle: 'این بخش هنوز خالی است', grade12Empty: 'برای کلاس ۱۲ هنوز مضمون و درسی نیست. بعداً اضافه می‌شود.' }
+    de: ['Klasse 12','Jahrgangsstufe 12 · drittes Ausbildungsjahr','Server & Automation','Betrieb & Sicherheit','IT-Projekt · Systemintegration','Methoden & KI','Karten'],
+    en: ['Grade 12','Grade 12 · third year','Servers & automation','Operations & security','IT project · system integration','Methods & AI','Cards'],
+    fa: ['صنف ۱۲','صنف ۱۲ · سال سوم آموزش','سرور و خودکارسازی','بهره‌برداری و امنیت','پروژهٔ IT و یکپارچه‌سازی سیستم','روش‌ها و هوش مصنوعی','کارت']
   };
   Object.keys(extra).forEach(function (lang) {
     if (!translations[lang]) return;
-    Object.keys(extra[lang]).forEach(function (key) { translations[lang][key] = extra[lang][key]; });
+    ['grade12','pathway12','server12','security12','project12','ihkMethods','countCards'].forEach(function(key,i){
+      translations[lang][key]=extra[lang][i];
+    });
+    translations[lang].grade12Title=translations[lang].grade12;
   });
 })();
 
 function selectedGrade() {
+  var selected = new URLSearchParams(location.search).get('grade');
+  if (['10','11','12'].includes(selected)) return selected;
   var saved = localStorage.getItem('fisi-grade');
-  return saved === '10' ? '10' : '11';
+  return ['10','11','12'].includes(saved) ? saved : '10';
 }
-
-/* Klasse 12 is only shown on this page. It is not saved as the chosen grade,
-   so other pages keep working with Klasse 10 or 11 until Klasse 12 has content. */
 function applyGrade(grade) {
-  var next = grade === '10' ? '10' : (grade === '12' ? '12' : '11');
-  if (next !== '12') localStorage.setItem('fisi-grade', next);
+  var next = ['10','11','12'].includes(grade) ? grade : '10';
+  localStorage.setItem('fisi-grade', next);
   var panel11 = document.getElementById('grade11Panel');
   var panel10 = document.getElementById('grade10Panel');
   var panel12 = document.getElementById('grade12Panel');

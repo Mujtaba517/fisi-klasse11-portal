@@ -12,6 +12,10 @@
   });
 })();
 
+function lessonDeck(page) {
+  return 'index.html#cards/' + page.replace(/\.html$/, '');
+}
+
 function lessonPack(page) {
   return (window.LESSON_PACKS && LESSON_PACKS[page]) || null;
 }
@@ -223,7 +227,7 @@ function lessonSteps(entry, page, id) {
       { key: 'exampleTitle', html: paragraphs(entry.example) + '<div id="erPlayer"></div>' + (window.lernovaErStatic ? lernovaErStatic() : '') },
       { key: 'tableTitle', html: tableHtml(entry.table) },
       { key: 'mistakeTitle', html: '<ul>' + (entry.mistakes || []).map(function (item) { return '<li>' + richText(item) + '</li>'; }).join('') + '</ul>' },
-      { key: 'lessonSummary', html: '<p>' + richText(entry.summary) + '</p><p class="source-note"><strong>' + escapeLesson(lessonLabel('sourcesTitle')) + '</strong> <bdi dir="ltr">' + escapeLesson(entry.sources || '') + '</bdi></p><p class="source-note"><a href="' + escapeLesson((lessonPack(page) && lessonPack(page).quiz) || 'quiz.html') + '">' + escapeLesson(lessonLabel('openQuiz')) + '</a> · <a href="' + escapeLesson((lessonPack(page) && lessonPack(page).cards) || 'flashcards.html') + '">' + escapeLesson(lessonLabel('openCards')) + '</a></p>' },
+      { key: 'lessonSummary', html: '<p>' + richText(entry.summary) + '</p><p class="source-note"><strong>' + escapeLesson(lessonLabel('sourcesTitle')) + '</strong> <bdi dir="ltr">' + escapeLesson(entry.sources || '') + '</bdi></p><p class="source-note"><a href="' + escapeLesson((lessonPack(page) && lessonPack(page).quiz) || 'quiz.html') + '">' + escapeLesson(lessonLabel('openQuiz')) + '</a> · <a href="' + escapeLesson(lessonDeck(page)) + '">' + escapeLesson(lessonLabel('openCards')) + '</a></p>' },
       { key: 'pathPractice', html: '<div id="practiceMount"><div class="skeleton"></div><div class="skeleton"></div></div>' }
     ];
   }
@@ -415,7 +419,7 @@ function renderLessonDocument(page, id, list, openPractice) {
   var subject = pack && pack.subject ? (pack.subject[lessonLang()] || pack.subject.de) : page;
   var gradeKey = pack && pack.grade === '10' ? 'grade10' : 'grade11';
   var quiz = (pack && pack.quiz) || 'quiz.html';
-  var cards = (pack && pack.cards) || 'flashcards.html';
+  var cards = lessonDeck(page);
   var banner = page === 'it-systeme.html'
     ? '<p class="placeholder-banner">' + escapeLesson(lessonLabel('placeholderBanner')) + '</p>'
     : '';

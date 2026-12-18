@@ -216,6 +216,10 @@
       document.querySelectorAll('#' + formId + ' button[type=submit]').forEach(b => { b.disabled = on; });
     }
 
+    const libraryView = new URLSearchParams(window.location.search).get('view');
+    const dashboard = ['lessons','courses','decks','archive','videos','cards','flashcards'].includes(libraryView)
+      ? 'index.html#' + libraryView : 'index.html';
+
     async function doLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
@@ -226,7 +230,7 @@
         const rec = await SB.establish();
         if (!rec) { SB.signOutLocal(); showMsg('error', t.noProfile); return false; }
         if (!rec.approved && rec.role !== 'admin') { SB.signOutLocal(); showMsg('pending', t.pending); return false; }
-        window.location.href = 'index.html';
+        window.location.href = dashboard;
       } catch (err) {
         showMsg('error', mapErr(err));
       } finally {
@@ -315,9 +319,9 @@
     })();
 
     if (sessionStorage.getItem('fisi-auth')) {
-      window.location.href = 'index.html';
+      window.location.href = dashboard;
     } else if (SB && SB.getSession() && !recoveryToken) {
-      SB.restore().then(ok => { if (ok) window.location.href = 'index.html'; });
+      SB.restore().then(ok => { if (ok) window.location.href = dashboard; });
     }
   </script>
   <script src="mascot.js?v=20261116cat"></script>

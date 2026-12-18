@@ -33,6 +33,8 @@ Login: Lumo-Design, nur Deutsch.
 
 The dashboard uses `lernraum.js` for grades 10–12. The current catalog contains 102 German and Persian lessons, 665 study cards and 71 captioned videos. The independent AP collection still connects through the private loader.
 
+Open the full indexes at `#lessons`, `#decks`, `#videos` and `#archive`. The archive includes the 101 original glossary entries with their translations, grouped by subject. It shares `learning-archive.js` with the standalone glossary. Its review IDs are separate from the 665 main cards. Run `node scripts/check-library.cjs` to verify all routes, per-class counts and practice filters.
+
 The Resources page links to the video library, previous quizzes, materials and progress. Progress displays count active lessons. Previously synced records are preserved.
 
 Run `node scripts/check-ihk.cjs` to check the full dashboard and `node scripts/check-learning.cjs` to check the 89 base lessons. Run `node scripts/check-catalog.cjs` to check the subject lists, practice banks, navigation and offline cache.
