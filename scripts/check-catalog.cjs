@@ -16,7 +16,7 @@ const store = new Map([
   ['fisi-activity', JSON.stringify(activity)],
   ['lernova-learning-guest-done', JSON.stringify(['englisch/noten', 'k10-englisch/mails', 'it-systeme/osi'])]
 ]);
-const context = vm.createContext({
+const context = require('./dashboard-fixture.cjs')({
   localStorage: {getItem: k => store.get(k) ?? null, setItem: (k,v) => store.set(k,v)},
   sessionStorage: {getItem: () => null}, document: {addEventListener() {}},
   QUIZ_PARTS: {}, LernovaCat: {html: () => ''}, assert, hidden
@@ -24,29 +24,29 @@ const context = vm.createContext({
 context.window = context;
 const run = (src, filename) => vm.runInContext(src, context, {filename});
 const load = file => run(read(file), file);
-for (const [,file] of read('index.html').matchAll(/<script src="([^"?]+)/g)) {
-  if (/^(lessons\/|learning-(?!app)|lumo-template)/.test(file)) load(file);
-}
-run(read('learning-app-v3.js').split("$('#langBtn').onclick=")[0], 'dashboard');
 run(String.raw`
   assert.equal(CATALOG.length,16);
   assert.equal(Object.keys(REVISED).length,102);
-  assert.equal(CARD_BANK.length,665);
-  assert.equal(done.join(','),'it-systeme/osi');
-  assert.doesNotMatch(JSON.stringify([CATALOG,REVISED,subjectInfo,CARD_BANK]),hidden);
+  assert.equal(cards.length,665);
+  assert.equal(state.done.join(','),'it-systeme/osi');
+  assert.doesNotMatch(JSON.stringify([CATALOG,REVISED,subjectInfo,cards]),hidden);
   for (const language of ['de','fa']) {
-    lang = language;
+    lang = state.lang = language;
     for (const [g,n] of [['10',30],['11',54],['12',18]]) {
-      grade = cardGrade = quizGrade = g;
-      assert.equal(courses().flatMap(c => c.order).length,n);
-      for (const id of ['all',...courses().map(c => c.id)]) {
-        cardSubject = quizSubject = id;
-        resetStudy();
-        resetQuiz();
-        assert.ok(studyDeck.length && quizDeck.length);
-        for (const view of [catalog(),flashcards(),quizPage(),resourcesPage(),progressPage()]) {
-          assert.doesNotMatch(view,hidden);
+      state.grade = g;
+      assert.equal(visible().flatMap(c => c.keys).length,n);
+      const pages = [home(),library(),studyPage(),resourcesPage(),progressPage(),listPage('videos'),listPage('saved'),accountPanel()];
+      for (const id of ['',...visible().map(c => c.id)]) {
+        for (const mode of ['cards','quiz']) {
+          setup(mode,id);
+          assert.ok(run.items.length);
+          assert.ok(run.items.every(x=>!id||x.course===id));
+          pages.push(round());
         }
+      }
+      for(const html of pages){
+        assert.doesNotMatch(html,hidden);
+        assert.doesNotMatch(html,/>undefined<|\[object Object\]|>NaN</);
       }
     }
   }
@@ -70,9 +70,10 @@ for (const id of retired) {
   }
 }
 const activityCode = read('script.js');
-run(activityCode.slice(activityCode.indexOf('var ACTIVITY_KEY'),activityCode.indexOf('function applySavedPreferences')), 'activity');
-assert.equal(context.latestActivity().page,'it-systeme.html');
-assert.equal(Object.keys(context.readActivity()).length,1);
-context.recordActivity('it-systeme.html','ip',{checked:true});
+const legacy = vm.createContext({localStorage:context.localStorage});
+vm.runInContext(activityCode.slice(activityCode.indexOf('var ACTIVITY_KEY'),activityCode.indexOf('function applySavedPreferences')), legacy);
+assert.equal(legacy.latestActivity().page,'it-systeme.html');
+assert.equal(Object.keys(legacy.readActivity()).length,1);
+legacy.recordActivity('it-systeme.html','ip',{checked:true});
 assert.ok(JSON.parse(store.get('fisi-activity'))['englisch.html'].noten.checked);
 console.log('Catalog, both study modes, extra quizzes, navigation, cache list and saved progress verified.');
