@@ -13,8 +13,7 @@ var GRADE_CATALOG = {
       'aeup.html',
       'bgwp.html',
       'fachpraxis.html',
-      'pug.html',
-      'englisch.html'
+      'pug.html'
     ]
   },
   '10': {
@@ -27,7 +26,6 @@ var GRADE_CATALOG = {
       'k10-ittechnik.html',
       'k10-aeup.html',
       'k10-bgwp.html',
-      'k10-englisch.html',
       'k10-projekt.html',
       'k10-pug.html'
     ]

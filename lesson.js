@@ -56,12 +56,10 @@ var QUIZ_SRC = {
   'bgwp.html': 'quiz/bgwp.js',
   'fachpraxis.html': 'quiz/fachpraxis.js',
   'pug.html': 'quiz/pug.js',
-  'englisch.html': 'quiz/englisch.js',
   'k10-fuit.html': 'quiz/k10-fuit.js',
   'k10-ittechnik.html': 'quiz/k10-ittechnik.js',
   'k10-aeup.html': 'quiz/k10-aeup.js',
   'k10-bgwp.html': 'quiz/k10-bgwp.js',
-  'k10-englisch.html': 'quiz/k10-englisch.js',
   'k10-projekt.html': 'quiz/k10-projekt.js',
   'k10-pug.html': 'quiz/k10-pug.js'
 };
