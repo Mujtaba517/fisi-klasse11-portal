@@ -31,8 +31,10 @@ Login: Lumo-Design, nur Deutsch.
 
 ## Lernova learning dashboard
 
-The dashboard uses `learning-app-v3.js` for grades 10–12. The current catalog contains 102 German and Persian lessons, 665 study cards and 71 captioned videos. The independent AP collection still connects through the private loader.
+The dashboard uses `lernraum.js` for grades 10–12. The current catalog contains 102 German and Persian lessons, 665 study cards and 71 captioned videos. The independent AP collection still connects through the private loader.
 
 The Resources page links to the video library, previous quizzes, materials and progress. Progress displays count active lessons. Previously synced records are preserved.
 
 Run `node scripts/check-ihk.cjs` to check the full dashboard and `node scripts/check-learning.cjs` to check the 89 base lessons. Run `node scripts/check-catalog.cjs` to check the subject lists, practice banks, navigation and offline cache.
+
+The Lernraum, Fokus and Bibliothek start views use the same live records and account settings. Run `node scripts/check-lernraum.cjs` to validate layout, video and practice integration.

@@ -189,7 +189,7 @@
       + '<span class="brand-text"><span class="brand-name">Lernova</span><span class="brand-tagline" data-i18n="tagline">Lernen. Weiter. Du.</span></span></a>'
       + '<nav class="sidenav">'
       + navItem('index.html', 'navDashboard', 'dashboard', section, 'home')
-      + navItem('index.html#subjects', 'navCourses', 'courses', section, 'book')
+      + navItem('index.html#courses', 'navCourses', 'courses', section, 'book')
       + navItem('quiz.html', 'navTasks', 'aufgaben', section, 'task')
       + navItem('progress.html', 'navStats', 'stats', section, 'chart')
       + '<div class="nav-divider" role="separator"></div>'

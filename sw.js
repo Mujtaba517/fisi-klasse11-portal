@@ -1,35 +1,37 @@
 /* Lernova service worker.
-   CACHE is the version. Activate deletes every other cache name.
+   CACHE is the version. Activate removes outdated Lernova caches.
    Install precaches the app shell and calls skipWaiting(); activate calls clients.claim()
    so an update takes control without waiting for every tab to close.
    HTML navigations are network-first and fall back to the cache, then offline.html.
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v9-catalog-20261218';
+var CACHE = 'lernova-v10-lernraum-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
-  './ap-training.js',
+  './ap-training.js?v=20261217-merged',
   './ap-training.css',
   './ap-training.html',
   './ap-private-loader.js',
   './ap-question-trainer.js',
   './ap-question-trainer.css',
-  './learning-app-v3.js',
-  './learning-osi.js',
+  './lernraum.js',
+  './lernraum-icons.js',
+  './lernraum.css',
+  './assets/lumo.webp',
+  './assets/mark.svg',
+  './learning-osi.js?v=1',
   './learning-osi.css',
-  './learning-ihk.js',
-  './learning-labs.js',
+  './learning-ihk.js?v=20261217',
+  './learning-labs.js?v=20261217',
   './learning-updates.css',
-  './learning-v2.css',
-  './learning-catalog.js',
-  './learning-revised.js',
-  './learning-expanded.js',
-  './learning-app.js',
-  './learning-media.js',
+  './learning-catalog.js?v=20261218-catalog',
+  './learning-revised.js?v=20261116-mobile-quality',
+  './learning-expanded.js?v=20261218-catalog',
+  './learning-media.js?v=20261116-mobile-quality',
   './lumo-template-v2.js',
   './lumo-motion-v2.js',
-  './mascot.js',
+  './mascot.js?v=20261116-cat',
   './assets/mascot/cat.webp',
 
   './',
@@ -51,6 +53,8 @@ var PRECACHE = [
   './lessons/aeup.js',
   './lessons/bgwp.js',
   './lessons/fachpraxis.js',
+  './lessons/fachpraxis-ios.js',
+  './learning-fachpraxis-ios.js',
   './lessons/grade-10/aeup.js',
   './lessons/grade-10/bgwp.js',
   './lessons/grade-10/fuit.js',
@@ -146,7 +150,7 @@ self.addEventListener('install', function (event) {
 function purgeOldCaches() {
   return caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (key) {
-      return key !== CACHE;
+      return key.startsWith('lernova-') && key !== CACHE;
     }).map(function (key) {
       return caches.delete(key);
     }));
