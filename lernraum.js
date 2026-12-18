@@ -624,6 +624,8 @@ function startNavigation(){
 }
 function toggle(arr,id){if(arr.includes(id))arr.splice(arr.indexOf(id),1);else arr.push(id)}
 document.addEventListener('input',e=>{if(e.target.id==='draft'&&run)run.written=e.target.value});
+document.addEventListener('error',event=>{if(event.target?.dataset?.hd)fu10Fallback(event.target)},true);
+window.addEventListener('resize',()=>{if(modal.open&&modal.dataset.panel==='fu-image')fu10Zoom(0)});
 modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()});
 document.addEventListener('change',e=>{
  const el=e.target,page=pathNow().split('/')[0];
@@ -662,14 +664,11 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(!b)return;
  const act=b.dataset.act;
  if(act==='fu-picture'){fu10Open(b.dataset.picture);return}
- if(act==='fu-zoom'){
-  const frame=modal.querySelector('.fu-scroll'),img=frame.querySelector('img');
-  frame.style.setProperty('--expanded',Math.max(frame.clientWidth*2,img.naturalWidth)+'px');
-  const zoom=frame.classList.toggle('zoom');
-  b.setAttribute('aria-pressed',String(zoom));
-  b.textContent=zoom?tr('Einpassen','اندازهٔ صفحه'):tr('Vergrößern','بزرگ‌نمایی');
+ if(act==='fu-source'){
+  if(b.getAttribute('aria-pressed')!=='true')fu10Open(b.closest('.fu-viewer').dataset.key,b.dataset.version==='original');
   return;
  }
+ if(act==='fu-zoom'){fu10Zoom(Number(b.dataset.step));return}
  if(act==='back'){backOne();return}
  if(act==='close')modal.close();
  if(act==='logout'){
