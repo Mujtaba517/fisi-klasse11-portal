@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v17-gallery-20261218';
+var CACHE = 'lernova-v18-illustrations-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './ap-training.js?v=20261217-merged',
@@ -17,8 +17,20 @@ var PRECACHE = [
   './ap-question-trainer.css',
   './learning-archive.js',
   './learning-library.js?v=fuit14',
-  './fu10-diagrams.js?v=fu17',
-  './learning-fuit10.js?v=fu17',
+  './fu10-diagrams.js?v=fu18',
+  './learning-fuit10.js?v=fu18',
+  './assets/fu10/accesspoint.webp',
+  './assets/fu10/dom-print.jpg',
+  './assets/fu10/lanrack.webp',
+  './assets/fu10/light-pattern.jpg',
+  './assets/fu10/phone-a.jpg',
+  './assets/fu10/phone-b.jpg',
+  './assets/fu10/rj45-detail.webp',
+  './assets/fu10/shield.png',
+  './assets/fu10/speaker-a.jpg',
+  './assets/fu10/speaker-b.jpg',
+  './assets/fu10/translator-a.jpg',
+  './assets/fu10/translator-b.jpg',
   './assets/fu10/baum.png',
   './assets/fu10/bridge.png',
   './assets/fu10/buero.png',
@@ -69,9 +81,9 @@ var PRECACHE = [
   './assets/fu10/strecke.png',
   './assets/fu10/switch.png',
   './assets/fu10/web.jpg',
-  './lernraum.js?v=fu17',
+  './lernraum.js?v=fu18',
   './lernraum-icons.js',
-  './lernraum.css?v=fu17',
+  './lernraum.css?v=fu18',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',
