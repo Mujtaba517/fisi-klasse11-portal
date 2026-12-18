@@ -25,7 +25,15 @@ const result=vm.runInContext(`(()=>{
    assert.doesNotMatch(reader,/undefined|NaN|sharepoint[.]com|graph[.]microsoft|data:image/);
    assert.ok(reader.includes('#test/'+key+'"'));
    assert.ok(reader.includes('#course/k10-fuit'));
-   if(k==='nic')assert.ok(reader.includes('/nic.png')&&reader.includes('/nic2.png'));
+   if(k==='nic'){
+    const photos=reader.slice(reader.indexOf('</h1>'),reader.indexOf('<p class="lead">'));
+    for(const src of ['/nic.png','/nic2.png']){
+     assert.ok(photos.includes(src));
+     assert.equal(reader.split(src).length,2);
+    }
+    assert.equal(photos.split('loading="eager"').length,3);
+    assert.ok(!photos.includes('<details'));
+   }
    for(const a of reader.matchAll(/data-picture="([^"]+)"/g)){
     const pic=FU10.images[a[1]];valid(pic[lang]);assert.ok(reader.includes(pic.src));used.add(pic.src);
    }
@@ -72,8 +80,36 @@ for(const file of result){
 console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, 48 images and 16 review prompts verified.');
 
 const precache=read('sw.js'), entry=read('index.html');
-for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css']){
- const src=file+'?v=fuit14';
+for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css','learning-fuit10.js']){
+ const src=file+'?v='+(['auth.js','learning-library.js'].includes(file)?'fuit14':'fu16');
  assert.ok(entry.includes('"'+src+'"'),src);
  assert.ok(precache.includes("'./"+src+"'"),src);
+}
+
+// Simulate an older cache during the first visit after deployment.
+const sw={self:{addEventListener(){}},URL};
+vm.runInNewContext(precache,sw);
+for(const asset of ['lernraum.js','lernraum.css','learning-fuit10.js']){
+ const url='https://example.test/portal/'+asset+'?v=next';
+ let options;
+ sw.caches={open(){return{then(fn){return fn({match(_,opts){options=opts;return{then(){}}}})}}}};
+ sw.staleWhileRevalidate({url});
+ assert.equal(options.ignoreSearch,false,asset);
+}
+const guard=entry.match(/<script>\s*\/\* An older offline worker[\s\S]*?<\/script>/)[0].slice(8,-9);
+for(const [hash,images,dialog,expected] of [
+ ['#lesson/k10-fuit/nic',false,false,1],
+ ['#lesson/k10-fuit/nic',true,false,0],
+ ['#lesson/k10-fuit/nic',false,true,0],
+ ['#test/k10-fuit/nic',false,false,0],
+ ['#course/k10-fuit',false,false,0]
+]){
+ let reloads=0,onMessage;
+ vm.runInNewContext(guard,{
+  navigator:{serviceWorker:{addEventListener(type,fn){assert.equal(type,'message');onMessage=fn}}},
+  location:{hash,reload(){reloads++}},
+  document:{querySelector:s=>s==='#content .reader'||(s==='.fu-adapters img'?images:dialog)}
+ });
+ onMessage({data:{type:'lernova-sw-active',cache:sw.CACHE}});
+ assert.equal(reloads,expected);
 }

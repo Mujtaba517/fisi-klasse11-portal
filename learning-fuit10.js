@@ -823,10 +823,13 @@ function fu10Index(){
 }
 function fu10Gallery(keys){
  if(!keys)return '';
- return `<div class="fu-images">${keys.split(' ').map(key=>{
+ const adapters=keys==='nic nic2';
+ const load=adapters?'loading="eager" fetchpriority="high"':'loading="lazy"';
+ return `<div class="fu-images${adapters?' fu-adapters':''}">${keys.split(' ').map(key=>{
   const {src,width,height,...caption}=FU10.images[key];
   const label=esc(caption[state.lang]);
-  return `<figure><button class="fu-picture" type="button" data-act="fu-picture" data-picture="${key}" aria-label="${tr('Vergrößern','بزرگ‌نمایی')} · ${label}"><img width="${width}" height="${height}" loading="lazy" decoding="async" src="${src}" alt="${label}"><span>${icon('search',16)}</span></button><figcaption>${label}</figcaption></figure>`;
+  const short=key==='nic'?tr('RJ45 · Kupfer','کابل مسی · RJ45'):tr('Glasfaser','فیبر نوری');
+  return `<figure><button class="fu-picture" type="button" data-act="fu-picture" data-picture="${key}" aria-label="${tr('Vergrößern','بزرگ‌نمایی')} · ${label}"><img width="${width}" height="${height}" ${load} decoding="async" src="${src}" alt="${label}"><span>${icon('search',16)}</span></button><figcaption>${adapters?short:label}</figcaption></figure>`;
  }).join('')}</div>`;
 }
 function fu10Open(key){
