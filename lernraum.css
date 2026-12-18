@@ -704,6 +704,14 @@ main .more-links a:hover{background:var(--soft)}
 .fu-images figure:not(:only-child) .fu-picture{height:clamp(150px,22vw,205px)}
 .fu-images figure:not(:only-child) img{height:100%;width:100%;object-fit:contain;min-height:0}
 .fu-picture{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.fu-adapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2vw,14px);margin:14px auto 20px}
+.fu-adapters figure:not(:only-child) .fu-picture{height:auto;aspect-ratio:1.55;padding:clamp(5px,1vw,12px)}
+.reader .fu-adapters figcaption{font-size:.875rem;line-height:1.45;font-weight:600;padding:9px 5px}
+@media(max-width:540px){
+ .fu-adapters figure:not(:only-child) .fu-picture{aspect-ratio:1.19;padding:19px 4px 3px}
+ .fu-adapters .fu-picture span{height:20px;width:20px;inset-block-start:3px;inset-inline-end:3px}
+ .fu-adapters .icon{height:13px;width:13px}
+}
 .fu-picture:focus-visible{outline-offset:-4px}
 .fu-picture span{position:absolute;inset-block-start:5px;inset-inline-end:5px;width:28px;height:28px;display:grid;place-items:center;border-radius:10px;color:#0d664f;background:#e6f4ece6}
 .fu-images figcaption{font-size:.9rem;line-height:1.6;text-align:center;padding:11px 14px;overflow-wrap:anywhere}

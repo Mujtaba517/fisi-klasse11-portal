@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v15-fuit-20261218';
+var CACHE = 'lernova-v16-photos-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './ap-training.js?v=20261217-merged',
@@ -17,7 +17,7 @@ var PRECACHE = [
   './ap-question-trainer.css',
   './learning-archive.js',
   './learning-library.js?v=fuit14',
-  './learning-fuit10.js',
+  './learning-fuit10.js?v=fu16',
   './assets/fu10/baum.png',
   './assets/fu10/bridge.png',
   './assets/fu10/buero.png',
@@ -66,9 +66,9 @@ var PRECACHE = [
   './assets/fu10/strecke.png',
   './assets/fu10/switch.png',
   './assets/fu10/web.jpg',
-  './lernraum.js?v=fuit14',
+  './lernraum.js?v=fu16',
   './lernraum-icons.js',
-  './lernraum.css?v=fuit14',
+  './lernraum.css?v=fu16',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',
@@ -275,8 +275,11 @@ function networkFirstNavigation(request) {
 
 function staleWhileRevalidate(request) {
   return caches.open(CACHE).then(function (cache) {
-    // The dashboard release pins its navigation, search and reader assets together.
-    var pinned = new URL(request.url).searchParams.get('v') === 'fuit14';
+    // Match versioned dashboard assets exactly, including the first request
+    // for a future release. Other documents keep their offline fallback.
+    var url = new URL(request.url);
+    var pinned = url.searchParams.has('v') &&
+      /\/(?:lernraum\.(?:js|css)|learning-fuit10\.js|learning-library\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);

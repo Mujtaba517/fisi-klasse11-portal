@@ -334,9 +334,10 @@ function lessonView(id){
  const textSection=(h,t,cl='')=>t?`<section class="${cl}"><h2>${h}</h2>${paragraphs(t)}</section>`:'';
  return `<article class="reader"><div class="trail">${link('course/'+c.id,icon('book',18)+esc(label(c)),'textlink')}<div>${button('size','Aa','plain',`aria-label="${tr('Schriftgröße ändern','اندازهٔ نوشته')}"`)}${button('save',icon('save',22),'plain save-btn',`aria-pressed="${saved}" aria-label="${tr('Lektion merken','ذخیرهٔ درس')}"`)}</div></div>
  ${c.id==='k10-fuit'?fu10Note(k):''}<h1>${esc(title(id))}</h1>
+ ${id==='k10-fuit/nic'?fu10Visual(k):''}
  ${LernovaOSI.keys.includes(id)?LernovaOSI.blocks(l,state.lang,id).map(([,html])=>'<section>'+html+'</section>').join(''):`<p class="lead">${esc(l.definition)}</p>
  ${l.goal?`<p class="goal"><strong>${tr('Lernziel','هدف درس')}</strong> · ${esc(l.goal)}</p>`:''}
- ${c.id==='k10-fuit'?fu10Visual(k):lessonVisual(c,k)}
+ ${c.id==='k10-fuit'?(k==='nic'?'':fu10Visual(k)):lessonVisual(c,k)}
  ${textSection(tr('So funktioniert es','چطور کار می‌کند؟'),l.sections?.length&&l.sections.every(x=>l.explanation.includes(x.body))?'':l.explanation)}
  ${l.sections?.length?`<div class="parts">${l.sections.map(s=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p>${s.pictures&&c.id==='k10-fuit'&&!['nic','pt'].includes(k)?fu10Gallery(s.pictures):''}</details>`).join('')}</div>`:''}
  ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}${id==='it-systeme/subnet'?subnetExample():''}`}
