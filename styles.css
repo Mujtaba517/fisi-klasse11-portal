@@ -1141,6 +1141,7 @@ body.has-custom-bg .ex-pick {
 .practice-options button[aria-pressed="true"] { border-color: var(--primary-strong); background: color-mix(in srgb, var(--primary) 18%, var(--surface)); }
 .practice-feedback { margin-top: 0.7rem; padding: 0.75rem 0.85rem; border-radius: 0.85rem; background: var(--bg); }
 .step-actions, .practice-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.hero-guide .guide { width:100% }
 .hero-guide { position: absolute; inset-inline-end: 0.4rem; top: 0; width: 3.4rem; }
 .studio-hero { position: relative; }
 .studio-hero h1, .studio-hero .lede { padding-inline-end: 4rem; }
@@ -1391,3 +1392,30 @@ body.has-shell .stats-table th { background: color-mix(in srgb, var(--muted) 8%,
 body.dark .portal-back, [data-theme=dark] .portal-back { background:#91e7cd; color:#11342b }
 @media print { .portal-back { display:none!important } }
 body.has-shell .panel > .portal-back { position:sticky; top:8px; z-index:3; margin-bottom:15px; box-shadow:0 0 0 4px var(--card) }
+
+/* Smaller screens in the profile, settings and materials pages. */
+@media(max-width:860px){
+  body.has-shell .panel{min-width:0;padding:clamp(14px,4vw,22px);min-height:calc(100dvh - 56px);overflow-wrap:anywhere}
+  body.has-shell .page-heading{flex-basis:155px}
+  body.has-shell .page-header{gap:10px}
+  body.has-shell .search-global,body.has-shell .search-global input{min-width:0}
+  body.has-shell .search-global{height:44px}
+  body.has-shell .search-global input,body.has-shell select.ref-select{font-size:16px}
+  body.has-shell :is(.tab,.icon-btn,.ref-select){min-height:44px}
+  body.has-shell .icon-btn{min-width:44px}
+  body.has-shell .setting-row,.setting-row .row-main{flex-wrap:wrap}
+  body.has-shell .settings-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+  body.has-shell .panel :is(.settings-card,.pf,.pf-grid,.pf-card,.pf-card>*,.pf-row>*,.pf-hero>*,.pf-stat,.pf-mc,.pf-btn,.pf input,.section-head>*,.section,.grid,.card-link,.card-link>*){min-width:0;max-width:100%}
+  body.has-shell .panel .pf-card{padding:clamp(14px,4vw,20px);grid-template-columns:minmax(0,1fr)}
+  body.has-shell .pf-btn{white-space:normal;min-height:44px}
+  body.has-shell .pf input:not([type=file]){font-size:16px}
+  body.has-shell .pf-medals{grid-template-columns:repeat(auto-fit,minmax(min(100%,66px),1fr))}
+  body.has-shell .pf-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+  body.has-shell .panel .pf-hero{padding:18px}
+  body.has-shell .panel .pf-level{flex-wrap:wrap}
+  body.has-shell .panel .pf-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+  body.has-shell .panel .grade-switch button{min-height:44px}
+  body.has-shell .lm-range input[type=range]{width:100%;min-width:0;margin-inline:0}
+  body.has-shell .panel .section-head h2{hyphens:auto}
+  body.has-shell .panel .grid, body.has-shell .panel .tool-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+}
