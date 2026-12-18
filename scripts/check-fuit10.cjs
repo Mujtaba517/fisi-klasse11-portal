@@ -31,6 +31,7 @@ const result=vm.runInContext(`(()=>{
      assert.ok(photos.includes(src));
      assert.equal(reader.split(src).length,2);
     }
+    for(const file of ['nic-copper.webp','nic-fiber.webp'])assert.ok(photos.includes('src="assets/fu10/'+file+'"'));
     assert.equal(photos.split('loading="eager"').length,3);
     assert.ok(!photos.includes('<details'));
    }
@@ -68,11 +69,33 @@ const result=vm.runInContext(`(()=>{
   }
  }
  assert.equal(used.size,48);
+ const artKeys=Object.keys(FU10.images);
+ assert.equal(artKeys.filter(k=>fu10Diagram(k,'')).length,20);
+ for(const k of artKeys){
+  const pic=FU10.images[k],art=fu10Art(k),original=fu10Art(k,true);
+  assert.ok(original.includes('src="'+pic.src+'"'));
+  assert.ok(art.includes(esc(pic[lang])));
+  assert.doesNotMatch(art,/undefined|NaN|<script/);
+  if(art.includes('<svg'))assert.match(art,/viewBox="0 0 [0-9]+ [0-9]+"/);
+ }
+ for(const [key,expected] of Object.entries({
+  'dom-a':{hub:3,pc:3}, 'dom-b':{hub:2,pc:6,switch:1,router:1},
+  'dom-c':{pc:4,switch:3,router:1}, dom:{pc:8,hub:1,switch:4,router:2},
+  router:{pc:4,switch:2,router:1}, switch:{pc:6,switch:3,server:1}
+ })){
+  const drawing=fu10Art(key);
+  for(const [type,count] of Object.entries(expected))assert.equal(drawing.split('data-node="'+type+'"').length-1,count,key+' '+type);
+ }
+ for(const k of ['nic','nic2']){
+  fu10Failed.add(k);
+  assert.ok(fu10Art(k).includes(FU10.images[k].src));
+  fu10Failed.delete(k);
+ }
  assert.equal(fu10Recall.zuordnung.length,10);
  assert.equal(fu10Recall.dienste.length,6);
  return [...used];
 })()`,ctx);
-for(const file of result){
+for(const file of [...result,'assets/fu10/nic-copper.webp','assets/fu10/nic-fiber.webp']){
  const src=path.join(__dirname,'..',file);
  assert.ok(fs.statSync(src).size>500,file);
  assert.ok(read('sw.js').includes("'./"+file+"'"),file);
@@ -80,8 +103,8 @@ for(const file of result){
 console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, 48 images and 16 review prompts verified.');
 
 const precache=read('sw.js'), entry=read('index.html');
-for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css','learning-fuit10.js']){
- const src=file+'?v='+(['auth.js','learning-library.js'].includes(file)?'fuit14':'fu16');
+for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css','fu10-diagrams.js','learning-fuit10.js']){
+ const src=file+'?v='+(['auth.js','learning-library.js'].includes(file)?'fuit14':'fu17');
  assert.ok(entry.includes('"'+src+'"'),src);
  assert.ok(precache.includes("'./"+src+"'"),src);
 }
@@ -89,7 +112,7 @@ for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css',
 // Simulate an older cache during the first visit after deployment.
 const sw={self:{addEventListener(){}},URL};
 vm.runInNewContext(precache,sw);
-for(const asset of ['lernraum.js','lernraum.css','learning-fuit10.js']){
+for(const asset of ['lernraum.js','lernraum.css','fu10-diagrams.js','learning-fuit10.js']){
  const url='https://example.test/portal/'+asset+'?v=next';
  let options;
  sw.caches={open(){return{then(fn){return fn({match(_,opts){options=opts;return{then(){}}}})}}}};
@@ -108,7 +131,7 @@ for(const [hash,images,dialog,expected] of [
  vm.runInNewContext(guard,{
   navigator:{serviceWorker:{addEventListener(type,fn){assert.equal(type,'message');onMessage=fn}}},
   location:{hash,reload(){reloads++}},
-  document:{querySelector:s=>s==='#content .reader'||(s==='.fu-adapters img'?images:dialog)}
+  document:{querySelector:s=>s==='#content .reader'||(s==='.fu-adapters .fu-stage img'?images:dialog)}
  });
  onMessage({data:{type:'lernova-sw-active',cache:sw.CACHE}});
  assert.equal(reloads,expected);

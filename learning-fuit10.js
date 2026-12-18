@@ -821,25 +821,95 @@ function fu10Index(){
    <div class="rows">${ids.map(lessonRow).join('')}</div></details>`
  }).join('')}</div>`;
 }
+// The original scan is always available, including when a larger image fails to load.
+const fu10Photos={nic:'assets/fu10/nic-copper.webp',nic2:'assets/fu10/nic-fiber.webp'};
+const fu10Failed=new Set();
+function fu10Art(key,original=false,eager=false){
+ const pic=FU10.images[key],label=esc(pic[state.lang]);
+ const diagram=!original&&typeof fu10Diagram==='function'?fu10Diagram(key,label):'';
+ if(diagram)return diagram;
+ const hd=!original&&!fu10Failed.has(key)&&fu10Photos[key];
+ return `<img width="${hd?1536:pic.width}" height="${hd?1024:pic.height}" ${eager?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" src="${hd||pic.src}" alt="${label}"${hd?' data-hd="'+key+'"':''}>`;
+}
+const fu10Expand='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>';
 function fu10Gallery(keys){
  if(!keys)return '';
  const adapters=keys==='nic nic2';
- const load=adapters?'loading="eager" fetchpriority="high"':'loading="lazy"';
  return `<div class="fu-images${adapters?' fu-adapters':''}">${keys.split(' ').map(key=>{
-  const {src,width,height,...caption}=FU10.images[key];
-  const label=esc(caption[state.lang]);
-  const short=key==='nic'?tr('RJ45 · Kupfer','کابل مسی · RJ45'):tr('Glasfaser','فیبر نوری');
-  return `<figure><button class="fu-picture" type="button" data-act="fu-picture" data-picture="${key}" aria-label="${tr('Vergrößern','بزرگ‌نمایی')} · ${label}"><img width="${width}" height="${height}" ${load} decoding="async" src="${src}" alt="${label}"><span>${icon('search',16)}</span></button><figcaption>${adapters?short:label}</figcaption></figure>`;
+  const pic=FU10.images[key],label=esc(pic[state.lang]),art=fu10Art(key,false,adapters);
+  const enhanced=art.startsWith('<svg')||art.includes('data-hd=');
+  const caption=key==='nic'?tr('Kupfer · RJ45','کابل مسی · RJ45'):key==='nic2'?tr('Glasfaser','فیبر نوری'):label;
+  return `<figure><button class="fu-picture" type="button" data-act="fu-picture" data-picture="${key}" ${enhanced?'data-original="'+pic.src+'"':''} aria-haspopup="dialog" aria-label="${tr('Vergrößern','بزرگ‌نمایی')} · ${label}">
+   <span class="fu-stage">${art}</span>
+   <span class="fu-caption"><bdi>${caption}</bdi><span class="fu-expand">${fu10Expand}</span></span>
+  </button></figure>`
  }).join('')}</div>`;
 }
-function fu10Open(key){
+function fu10Open(key,original=false){
  const picture=FU10.images[key];
  if(!picture?.src)return;
  const title=esc(picture[state.lang]);
- modal.innerHTML=`<div class="fu-viewer"><header><h2 id="modalTitle">${title}</h2>${button('close',icon('close',21),'plain','aria-label="'+tr('Schließen','بستن')+'"')}</header>
- <div class="fu-scroll" tabindex="0"><img src="${picture.src}" alt="${title}" width="${picture.width}" height="${picture.height}"></div>
- <div class="actions">${button('fu-zoom',tr('Vergrößern','بزرگ‌نمایی'),'secondary','aria-pressed="false"')}${button('close',tr('Schließen','بستن'),'primary')}</div></div>`;
- modal.showModal();
+ const hd=fu10Photos[key]&&!fu10Failed.has(key);
+ const drawing=fu10Art(key,false,true);
+ const diagram=drawing.startsWith('<svg');
+ const isOriginal=original||!(hd||diagram);
+ const label=hd?tr('KI-Illustration','بازسازی با هوش مصنوعی'):tr('Schaubild','نمودار');
+ const options=(hd||diagram)?`<div class="fu-versions" role="group" aria-label="${tr('Ansicht','نمای تصویر')}">
+  ${button('fu-source',label,'','data-version="drawing" aria-pressed="'+!isOriginal+'"')}
+  ${button('fu-source',tr('Original','تصویر اصلی'),'','data-version="original" aria-pressed="'+isOriginal+'"')}
+ </div>`:'';
+ const controls=tr('Bildgröße','اندازهٔ تصویر');
+ const step=(text,what,n)=>button('fu-zoom',text,'','data-step="'+n+'" aria-label="'+what+'" title="'+what+'"');
+ modal.dataset.panel='fu-image';
+ modal.innerHTML=`<div class="fu-viewer" data-key="${key}" data-original="${isOriginal}">
+  <header><h2 id="modalTitle">${title}</h2>${button('close',icon('close',22),'plain','autofocus aria-label="'+tr('Schließen','بستن')+'"')}</header>
+  <div class="fu-scroll" tabindex="0" role="region" aria-label="${title}">${isOriginal?fu10Art(key,true,true):drawing}</div>
+  <div class="fu-controls">${options}<div class="fu-scale" dir="ltr" role="group" aria-label="${controls}">
+   ${step('−',tr('Verkleinern','کوچک‌نمایی'),-1)}
+   ${step('100%',tr('Einpassen','اندازهٔ اولیه'),0)}
+   ${step('+',tr('Vergrößern','بزرگ‌نمایی'),1)}
+  </div></div></div>`;
+ if(!modal.open)modal.showModal();
+ else (modal.querySelector('[aria-pressed=true]')||modal.querySelector('[data-act=close]')).focus({preventScroll:true});
+ fu10Zoom(0);
+}
+function fu10Zoom(direction){
+ const frame=modal.querySelector('.fu-scroll');
+ if(!frame)return;
+ const art=frame.firstElementChild,levels=[1,1.5,2,3,4];
+ const old=Number(frame.dataset.level||0);
+ const x=(frame.scrollLeft+frame.clientWidth/2)/Math.max(1,frame.scrollWidth);
+ const y=(frame.scrollTop+frame.clientHeight/2)/Math.max(1,frame.scrollHeight);
+ frame.classList.remove('zoom');
+ const pixels=Number(art.getAttribute('width'));
+ const ratio=pixels/Number(art.getAttribute('height'));
+ const base=Math.min(frame.clientWidth,frame.clientHeight*ratio,art.tagName==='IMG'?pixels:Infinity);
+ // Do not make a small raster look large by default. Allow an intentional closer look.
+ const limit=art.tagName==='IMG'?pixels*2:Infinity;
+ const last=Math.max(0,levels.filter(n=>base*n<=limit+1).length-1);
+ const level=direction?Math.min(last,Math.max(0,old+direction)):0;
+ frame.dataset.level=level;
+ if(level){
+  frame.style.setProperty('--expanded',base*levels[level]+'px');
+  frame.classList.add('zoom');
+  frame.scrollLeft=x*frame.scrollWidth-frame.clientWidth/2;
+  frame.scrollTop=y*frame.scrollHeight-frame.clientHeight/2;
+ }else frame.scrollTo(0,0);
+ const [minus,reset,plus]=modal.querySelectorAll('[data-step]');
+ minus.disabled=!level;plus.disabled=level===last;
+ reset.textContent=num(levels[level]*100)+'%';
+ reset.setAttribute('aria-label',tr('Einpassen','اندازهٔ اولیه')+' · '+reset.textContent);
+}
+function fu10Fallback(img){
+ const key=img.dataset?.hd;
+ if(!key||!fu10Photos[key])return;
+ fu10Failed.add(key);
+ for(const target of document.querySelectorAll('img[data-hd="'+key+'"]')){
+  const pic=FU10.images[key];
+  delete target.dataset.hd;
+  target.width=pic.width;target.height=pic.height;target.src=pic.src;
+ }
+ if(modal.open&&modal.querySelector('.fu-viewer')?.dataset.key===key)fu10Open(key,true);
 }
 function fu10Note(k){
  const group=FU10.chapters.find(g=>g.keys.includes(k));

@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v16-photos-20261218';
+var CACHE = 'lernova-v17-gallery-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './ap-training.js?v=20261217-merged',
@@ -17,7 +17,8 @@ var PRECACHE = [
   './ap-question-trainer.css',
   './learning-archive.js',
   './learning-library.js?v=fuit14',
-  './learning-fuit10.js?v=fu16',
+  './fu10-diagrams.js?v=fu17',
+  './learning-fuit10.js?v=fu17',
   './assets/fu10/baum.png',
   './assets/fu10/bridge.png',
   './assets/fu10/buero.png',
@@ -44,6 +45,8 @@ var PRECACHE = [
   './assets/fu10/masche.png',
   './assets/fu10/module.jpg',
   './assets/fu10/netz.png',
+  './assets/fu10/nic-copper.webp',
+  './assets/fu10/nic-fiber.webp',
   './assets/fu10/nic.png',
   './assets/fu10/nic2.png',
   './assets/fu10/optik.jpg',
@@ -66,9 +69,9 @@ var PRECACHE = [
   './assets/fu10/strecke.png',
   './assets/fu10/switch.png',
   './assets/fu10/web.jpg',
-  './lernraum.js?v=fu16',
+  './lernraum.js?v=fu17',
   './lernraum-icons.js',
-  './lernraum.css?v=fu16',
+  './lernraum.css?v=fu17',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',
@@ -279,7 +282,7 @@ function staleWhileRevalidate(request) {
     // for a future release. Other documents keep their offline fallback.
     var url = new URL(request.url);
     var pinned = url.searchParams.has('v') &&
-      /\/(?:lernraum\.(?:js|css)|learning-fuit10\.js|learning-library\.js|auth\.js)$/.test(url.pathname);
+      /\/(?:lernraum\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);

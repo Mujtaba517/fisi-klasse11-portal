@@ -13,7 +13,7 @@
 <script src="supabase-config.js"></script>
 <script src="supabase-lite.js"></script>
 <script src="auth.js?v=fuit14"></script>
-<link rel="stylesheet" href="lernraum.css?v=fu16">
+<link rel="stylesheet" href="lernraum.css?v=fu17">
 <link rel="stylesheet" href="learning-updates.css?v=20261218-nav">
 <link rel="stylesheet" href="learning-osi.css?v=1">
 <link rel="stylesheet" href="ap-training.css?v=20261217-merged">
@@ -31,9 +31,10 @@
 <script defer src="mascot.js?v=20261116-cat"></script>
 <script defer src="lernraum-icons.js"></script>
 <script defer src="learning-archive.js"></script>
-<script defer src="learning-fuit10.js?v=fu16"></script>
+<script defer src="fu10-diagrams.js?v=fu17"></script>
+<script defer src="learning-fuit10.js?v=fu17"></script>
 <script defer src="learning-library.js?v=fuit14"></script>
-<script defer src="lernraum.js?v=fu16"></script>
+<script defer src="lernraum.js?v=fu17"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -53,9 +54,9 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v16-photos-20261218') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v17-gallery-20261218') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
-        !document.querySelector('.fu-adapters img') && !document.querySelector('dialog[open]')) location.reload();
+        !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });
 }
 </script>
