@@ -217,7 +217,7 @@
     }
 
     const libraryView = new URLSearchParams(window.location.search).get('view');
-    const dashboard = ['lessons','courses','decks','archive','videos','cards','flashcards'].includes(libraryView)
+    const dashboard = ['lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(libraryView)
       ? 'index.html#' + libraryView : 'index.html';
 
     async function doLogin(e) {

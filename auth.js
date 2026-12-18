@@ -7,7 +7,7 @@
   const auth = sessionStorage.getItem('fisi-auth');
   if (!auth) {
     const view = window.location.hash.slice(1);
-    const login = ['lessons','courses','decks','archive','videos','cards','flashcards'].includes(view)
+    const login = ['lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(view)
       ? 'login.html?view=' + view : 'login.html';
     const saved = localStorage.getItem('lernova-sb-session');
     if (saved && window.LernovaSB) {
