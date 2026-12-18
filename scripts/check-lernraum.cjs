@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const fixture=require('./dashboard-fixture.cjs');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const index=read('index.html');
-assert.ok(index.includes('src="auth.js"') && index.indexOf('auth.js')<index.indexOf('lernraum.js'));
+assert.ok(index.includes('src="auth.js?v=fuit14"') && index.indexOf('auth.js')<index.indexOf('lernraum.js'));
 assert.ok(index.includes('src="ap-training.js') && read('lernraum.js').includes('window.LernovaAP.mount('));
 assert.doesNotMatch(index,/sidebar|learning-app-v3|catalog\.js["']><\/script><script src="icons/);
 assert.doesNotMatch(read('lernraum.js'),/Beispielprofil|examItems|Hallo, Mujtaba|lernova-design-3/);
