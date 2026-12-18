@@ -6,19 +6,20 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v18-illustrations-20261218';
+var CACHE = 'lernova-v19-languages-20261219';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
-  './ap-training.js?v=20261217-merged',
+  './lernraum-languages.js?v=lang19',
+  './ap-training.js?v=lang19',
   './ap-training.css',
   './ap-training.html',
   './ap-private-loader.js',
-  './ap-question-trainer.js',
-  './ap-question-trainer.css',
+  './ap-question-trainer.js?v=lang19',
+  './ap-question-trainer.css?v=lang19',
   './learning-archive.js',
-  './learning-library.js?v=fuit14',
+  './learning-library.js?v=lang19',
   './fu10-diagrams.js?v=fu18',
-  './learning-fuit10.js?v=fu18',
+  './learning-fuit10.js?v=lang19',
   './assets/fu10/accesspoint.webp',
   './assets/fu10/dom-print.jpg',
   './assets/fu10/lanrack.webp',
@@ -81,9 +82,9 @@ var PRECACHE = [
   './assets/fu10/strecke.png',
   './assets/fu10/switch.png',
   './assets/fu10/web.jpg',
-  './lernraum.js?v=fu18',
+  './lernraum.js?v=lang19',
   './lernraum-icons.js',
-  './lernraum.css?v=fu18',
+  './lernraum.css?v=lang19',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',
@@ -294,7 +295,7 @@ function staleWhileRevalidate(request) {
     // for a future release. Other documents keep their offline fallback.
     var url = new URL(request.url);
     var pinned = url.searchParams.has('v') &&
-      /\/(?:lernraum\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|auth\.js)$/.test(url.pathname);
+      /\/(?:lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);

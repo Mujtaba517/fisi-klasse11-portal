@@ -4,7 +4,7 @@ function archiveBank(){
  return window.LernovaArchive.map(({de,def,lesson})=>{
   const c=courseOf(lesson);
   return {id:'archive/'+c.id+'/'+encodeURIComponent(de),lesson,grade:c.grade,course:c.id,
-   type:'term',front:{de,fa:de},back:{de:def.de,fa:def.fa}};
+   type:'term',front:{de,fa:de},back:{de:def.de,fa:def.fa,en:def.en}};
  });
 }
 function className(g){return tr('Klasse ','صنف ')+num(g)}
@@ -35,7 +35,7 @@ function courseKeywords(c){return [c.subject.de,c.subject.fa,courseName(c),c.id,
 function lessonKeywords(id){
  const l=lessons[id];
  const chapter=l.course==='k10-fuit'?FU10.chapters.find(g=>g.keys.includes(id.split('/')[1])):null;
- return [title(id),l.de.title,l.fa.title,chapter?.de,chapter?.fa,courseKeywords(courseOf(id)),...(l.de.terms||[]).flat(),...(l.fa.terms||[]).flat()].join(' ');
+ return [title(id),l.de.title,l.fa.title,overviews.get(id)?.title,chapter?.de,chapter?.fa,courseKeywords(courseOf(id)),...(l.de.terms||[]).flat(),...(l.fa.terms||[]).flat()].join(' ');
 }
 function collectionResults(page,query=''){
  const archive=page==='archive',cardList=archive||page==='decks',videos=page==='videos';
@@ -47,13 +47,13 @@ function collectionResults(page,query=''){
   for(const c of coursesIn(grade)){
    const all=cardList?bank.filter(x=>x.course===c.id):c.keys.filter(id=>!videos||lessons[id].video);
    const items=!needle?all:all.filter(item=>normalized(cardList?
-    [item.front.de,item.front.fa,courseKeywords(c),lessons[item.lesson].de.title,lessons[item.lesson].fa.title].join(' '):
+    [item.front.de,item.front.fa,item.front.en,title(item.lesson),courseKeywords(c),lessons[item.lesson].de.title,lessons[item.lesson].fa.title].join(' '):
     lessonKeywords(item)).includes(needle));
    if(!items.length)continue;
    count+=items.length;
    const route=cardList?'cards/'+(archive?'archive/':'')+c.id:'course/'+c.id;
    const list=items.map((item,i)=>cardList?
-     link('cards/'+item.id,`<span>${num(i+1)}</span><bdi>${esc(item.front[state.lang])}</bdi>${icon('right',16)}`,'index-item'):
+     link('cards/'+item.id,`<span>${num(i+1)}</span><bdi>${esc(contentFor(item.front))}</bdi>${icon('right',16)}`,'index-item'):
      link('lesson/'+item,`${icon(videos?'video':state.done.includes(item)?'yes':'book',17)}<bdi>${esc(title(item))}</bdi>${icon('right',16)}`,'index-item')).join('');
    groups+=`<details class="index-group" ${needle?'open':''}><summary>${subjectIcon(c)}<span>${esc(courseName(c))}</span><b>${num(items.length)}</b>${icon('down',18)}</summary>
     <div class="index-list">${link(route,(cardList?tr('Fach üben','تمرین مضمون'):tr('Zum Fach','مشاهدهٔ مضمون'))+icon('right',16),'textlink')}${list}</div></details>`;
