@@ -5,3 +5,21 @@
 .embedded>header{display:none}.embedded main{padding:18px 12px}.source-panel{background:#edf3ee;border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0}.source-panel p{max-width:950px}.source-panel button{font-size:14px}.dark{--green:#92d2b2;--text:#e5eee7;--muted:#b4c8bd;--line:#3a5146;--bg:#12221b;color-scheme:dark}.dark .start-panel,.dark .question-card,.dark .bank-card,.dark select,.dark input[type=text],.dark textarea,.dark header{background:#1b3026;color:var(--text)}.dark .question-rail,.dark .source-panel,.dark .pending,.dark .results{background:#20392e}.dark .secondary{background:#1b3026;color:var(--green)}.dark .bank-card.selected,.dark .choice.chosen,.dark .rail-question.current{background:#294736}.dark .topic,.dark .badges span,.dark .native-table th{background:#274935;color:#e5eee7}.dark .guidance,.dark .feedback{background:#203a35;color:var(--text)}.dark .scenario{background:#3a3522}.dark .choice .letter{background:#314b3e}.dark .feedback.right{background:#214932}.dark .feedback.wrong{background:#4b3329}
 
 .embedded .question-rail nav{max-height:540px}@media(max-width:850px){.embedded .question-rail nav{max-height:none}}
+
+/* A stable target in the reading direction, even on a narrow phone. */
+.portal-back {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; padding:0 16px 0 12px; box-sizing:border-box;
+  background:#086951; color:#fff; border:0; border-radius:12px;
+  font:inherit; font-size:1rem; line-height:1.35; font-weight:650;
+  text-decoration:none; white-space:nowrap; cursor:pointer; touch-action:manipulation;
+}
+.portal-back:hover { background:#07533f; color:#fff }
+.portal-back:focus-visible { outline:3px solid #ca8720; outline-offset:3px }
+[dir=rtl] .portal-back { padding-inline:12px 16px }
+[dir=rtl] .portal-back svg { transform:scaleX(-1) }
+body.dark .portal-back, [data-theme=dark] .portal-back { background:#91e7cd; color:#11342b }
+@media print { .portal-back { display:none!important } }
+#portalReturn { position:sticky; top:0; z-index:4; padding:8px max(5vw,20px); background:var(--bg,#f7faf9) }
+.embedded #portalReturn { display:none }
+@media print { #portalReturn { display:none } }

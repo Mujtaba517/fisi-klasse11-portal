@@ -1,0 +1,34 @@
+/* A worked example, read from top to bottom in both writing directions. */
+.osi-unit { --tone:var(--green,var(--accent)); --wash:var(--soft); overflow-wrap:anywhere; break-inside:avoid }
+section .osi-unit h2 { display:flex; align-items:center; gap:13px; font-size:1.28rem; line-height:1.4; margin:0 0 12px; color:inherit }
+.osi-unit p bdi { white-space:nowrap }
+.osi-unit h2 small { display:block; font-size:.88rem; font-weight:550; margin-top:3px; color:var(--muted); text-align:left }
+[dir=rtl] .osi-unit h2 small { text-align:right }
+section .osi-unit p { margin:0; font-size:1.04rem; line-height:1.86; color:inherit; max-width:74ch }
+section .osi-unit .osi-key { color:var(--tone); margin:0 0 5px; font-weight:680; font-size:1.08rem }
+section .osi-unit .osi-aside { margin:14px 0 0; color:var(--muted); font-size:.95rem; line-height:1.7 }
+.osi-no { background:var(--tone); color:var(--surf,var(--surface)); flex:none; width:42px; height:42px; display:grid; place-items:center; border-radius:14px; font-size:1.25rem }
+.osi-case { margin-top:15px; padding:14px 18px; border-radius:12px; border-inline-start:4px solid var(--tone); background:var(--wash) }
+.osi-case strong { display:block; margin-bottom:4px; font-size:.9rem; color:var(--tone) }
+section .osi-unit .osi-path { display:grid; grid-template-columns:repeat(4,1fr); list-style:none; margin:20px 0; padding:18px 0; background:var(--wash); color:var(--tone); border-radius:15px }
+.osi-unit .osi-path li { position:relative; margin:0; padding:0 2px; min-width:0; text-align:center; font-size:.86rem; font-weight:650; line-height:1.5 }
+.osi-path svg { display:block; margin:0 auto 8px }
+.osi-path li:not(:last-child)::after { content:'→'; position:absolute; font-size:1.25rem; top:0; inset-inline-end:0; transform:translateX(50%) }
+[dir=rtl] .osi-path li:not(:last-child)::after { content:'←'; transform:translateX(-50%) }
+.osi-address { margin:0 }
+.osi-address div { display:flex; align-items:baseline; gap:12px 20px; flex-wrap:wrap; padding-block:14px; border-bottom:1px solid var(--line) }
+.osi-address dt { min-width:9rem; color:var(--tone); font-weight:700; font-size:1rem }
+.osi-unit .osi-address dd { flex:1 1 235px; line-height:1.65; margin:0; padding:0; font-size:1rem }
+.osi-address strong { display:block }
+.osi-packet,.osi-packet div { border:1px solid var(--tone); padding:7px 12px 12px; border-radius:12px; font-size:.94rem; color:var(--tone); margin-top:6px; background:var(--wash) }
+.osi-packet { margin-top:16px }
+.osi-packet div div div { text-align:center; padding:10px; background:var(--tone); color:var(--surf,var(--surface)) }
+@media(max-width:500px){
+ section .osi-unit h2 { font-size:1.13rem; gap:9px }
+ .osi-unit h2 small { font-size:.8rem }
+ .osi-unit .osi-path li { font-size:.75rem; hyphens:auto }
+ .osi-case { padding:12px 14px }
+ .osi-no { width:36px; height:36px; border-radius:12px }
+ .osi-address div { gap:3px }
+ .osi-packet,.osi-packet div { padding:5px 8px 8px }
+}

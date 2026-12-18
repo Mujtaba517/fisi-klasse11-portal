@@ -28,3 +28,27 @@
 .model-mobile{display:none}.model-node,.model-decision,.model-branches>div{padding:14px;border:2px solid currentColor;border-radius:12px;text-align:center;font-size:1rem}.model-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.model-branches span,.model-branches strong{display:block}.model-branches strong{margin-bottom:8px}.model-mobile>div+div{margin-top:16px}.model-decision{border-style:dashed;background:var(--soft)}@media(max-width:480px){.method-diagram svg{display:none}.model-mobile{display:block}.model-branches>div{padding:12px 8px;font-size:.875rem;overflow-wrap:anywhere}}
 
 .lab-form select{appearance:none;direction:ltr;text-align:left;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23657674' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}
+
+/* A stable target in the reading direction, even on a narrow phone. */
+.portal-back {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; padding:0 16px 0 12px; box-sizing:border-box;
+  background:#086951; color:#fff; border:0; border-radius:12px;
+  font:inherit; font-size:1rem; line-height:1.35; font-weight:650;
+  text-decoration:none; white-space:nowrap; cursor:pointer; touch-action:manipulation;
+}
+.portal-back:hover { background:#07533f; color:#fff }
+.portal-back:focus-visible { outline:3px solid #ca8720; outline-offset:3px }
+[dir=rtl] .portal-back { padding-inline:12px 16px }
+[dir=rtl] .portal-back svg { transform:scaleX(-1) }
+body.dark .portal-back, [data-theme=dark] .portal-back { background:#91e7cd; color:#11342b }
+@media print { .portal-back { display:none!important } }
+#portalReturn { position:sticky; top:0; z-index:3; background:var(--bg); box-shadow:0 1px var(--line) }
+#portalReturn[hidden] { display:none }
+.portal-width { margin:0 auto; max-width:1390px; padding:8px 42px }
+#portalReturn:not([hidden]) + main { padding-top:20px }
+#portalReturn:not([hidden]) + main .lesson-toc { top:76px; max-height:calc(100vh - 94px) }
+#main :is(section,details,summary,button,input,select,a,[id]) { scroll-margin-block-start:74px }
+@media(max-width:1150px) { .portal-width { padding-inline:28px } }
+@media(max-width:760px) { .portal-width { padding-inline:19px } }
+@media print { #portalReturn { display:none!important } }
