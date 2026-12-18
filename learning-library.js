@@ -34,7 +34,8 @@ const normalized=s=>String(s).toLowerCase().normalize('NFKC').replace(/ي/g,'ی'
 function courseKeywords(c){return [c.subject.de,c.subject.fa,courseName(c),c.id,...(shortcuts[c.id]||[])].join(' ')}
 function lessonKeywords(id){
  const l=lessons[id];
- return [title(id),l.de.title,l.fa.title,courseKeywords(courseOf(id)),...(l.de.terms||[]).flat(),...(l.fa.terms||[]).flat()].join(' ');
+ const chapter=l.course==='k10-fuit'?FU10.chapters.find(g=>g.keys.includes(id.split('/')[1])):null;
+ return [title(id),l.de.title,l.fa.title,chapter?.de,chapter?.fa,courseKeywords(courseOf(id)),...(l.de.terms||[]).flat(),...(l.fa.terms||[]).flat()].join(' ');
 }
 function collectionResults(page,query=''){
  const archive=page==='archive',cardList=archive||page==='decks',videos=page==='videos';

@@ -7,9 +7,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const ctx=require('./dashboard-fixture.cjs')({assert});
 vm.runInContext(String.raw`
  assert.equal(study.limit,'all');
- assert.equal(cardById.size,766);
+ assert.equal(cardById.size,952);
  assert.equal(archiveCards.length,101);
- for(const [grade,subjects,n,m,a] of [['10',6,30,187,30],['11',7,54,334,71],['12',3,18,144,0]]){
+ for(const [grade,subjects,n,m,a] of [['10',6,58,373,30],['11',7,54,334,71],['12',3,18,144,0]]){
   state.grade=grade;
   assert.equal(visible().length,subjects);
   assert.equal(visible().flatMap(c=>c.keys).length,n);
@@ -63,7 +63,7 @@ vm.runInContext(String.raw`
  assert.ok(collectionResults('lessons','FU IT').includes('#lesson/k10-fuit/osi'));
  assert.ok(collectionResults('decks','Präfix').includes('Präfix'));
  assert.ok(collectionResults('lessons','پایگاه داده').includes('#lesson/aeup/er'));
- for(const [id,n] of [['all',665],['archive',101]]){
+ for(const [id,n] of [['all',851],['archive',101]]){
   study.limit='all';
   setup('cards',id);
   assert.equal(new Set(run.items.map(x=>x.id)).size,n);
@@ -84,7 +84,7 @@ for(const id of ['ihk-methoden','k12-server','k12-security','k12-projekt']){
 }
 assert.doesNotMatch(materials,/grade12Empty/);
 const login=read('login.html');
-for(const view of ['lessons','decks','archive','videos','flashcards','unrecognized']){
+for(const view of ['lessons','decks','archive','videos','flashcards','course/k10-fuit','lesson/k10-fuit/nic','unrecognized']){
  const location={pathname:'/index.html',hash:'#'+view};
  vm.runInNewContext(read('auth.js'),{window:{location},sessionStorage:{getItem(){}},localStorage:{getItem(){}}});
  const target=new URL(location.href,'https://example.test/');
@@ -92,5 +92,5 @@ for(const view of ['lessons','decks','archive','videos','flashcards','unrecogniz
  const result=vm.runInNewContext(fragment+'dashboard',{URLSearchParams,window:{location:target}});
  assert.equal(result,'index.html'+(view==='unrecognized'?'':'#'+view));
 }
-console.log('Verified the complete library, course filters, all 766 card routes in both languages and sign-in destinations.');
+console.log('Verified the complete library, course filters, all 952 card routes in both languages and sign-in destinations.');
 

@@ -31,12 +31,14 @@ Login: Lumo-Design, nur Deutsch.
 
 ## Lernova learning dashboard
 
-The dashboard uses `lernraum.js` for grades 10–12. The current catalog contains 102 German and Persian lessons, 665 study cards and 71 captioned videos. The independent AP collection still connects through the private loader.
+The dashboard uses `lernraum.js` for grades 10–12. The current catalog contains 130 German and Persian lessons, 851 study cards and 71 captioned videos. The independent AP collection still connects through the private loader.
 
-Open the full indexes at `#lessons`, `#decks`, `#videos` and `#archive`. The archive includes the 101 original glossary entries with their translations, grouped by subject. It shares `learning-archive.js` with the standalone glossary. Its review IDs are separate from the 665 main cards. Run `node scripts/check-library.cjs` to verify all routes, per-class counts and practice filters.
+Open the full indexes at `#lessons`, `#decks`, `#videos` and `#archive`. The archive includes the 101 original glossary entries with their translations, grouped by subject. It shares `learning-archive.js` with the standalone glossary. Its review IDs are separate from the 851 main cards. Run `node scripts/check-library.cjs` to verify all routes, per-class counts and practice filters.
 
 The Resources page links to the video library, previous quizzes, materials and progress. Progress displays count active lessons. Previously synced records are preserved.
 
 Run `node scripts/check-ihk.cjs` to check the full dashboard and `node scripts/check-learning.cjs` to check the 89 base lessons. Run `node scripts/check-catalog.cjs` to check the subject lists, practice banks, navigation and offline cache.
 
 The Lernraum, Fokus and Bibliothek start views use the same live records and account settings. Run `node scripts/check-lernraum.cjs` to validate layout, video and practice integration.
+
+Grade 10 FU-IT uses `learning-fuit10.js` and `assets/fu10`. The eleven chapters retain the original lesson IDs. The last four chapters are independent supplementary material. Run `node scripts/check-fuit10.cjs` to validate the chapter order, bilingual quizzes, illustrations and preserved cards.

@@ -14,7 +14,7 @@ const subjectInfo={
 Object.assign(subjectInfo,{
 'k10-aeup':{icon:'⟨/⟩',color:'#e7eef8',ink:'#4e77a2',desc:['Programmieren mit Python: vom ersten Wert bis zu Schleifen und Listen.','برنامه‌نویسی با Python؛ از اولین مقدار تا حلقه‌ها و فهرست‌ها.']},
 'k10-bgwp':{icon:'▤',color:'#f8efdf',ink:'#af8543',desc:['Wirtschaft verstehen: Märkte, Unternehmensgründung, Rechtsformen und Vollmachten.','اقتصاد را بفهم؛ بازار، تأسیس شرکت، شکل حقوقی و اختیار نمایندگی.']},
-'k10-fuit':{icon:'⌘',color:'#e8f1eb',ink:'#36745a',desc:['Netzwerkgeräte, OSI-Schichten und Verkabelung von Grund auf verstehen.','دستگاه‌های شبکه، لایه‌های OSI و کابل‌کشی را از پایه بفهم.']},
+'k10-fuit':{icon:'⌘',color:'#e8f1eb',ink:'#36745a',desc:['11 Themen von der Netzwerkkarte bis zum WLAN. Lerne mit Bildern, Rechenwegen und Packet Tracer.','۱۱ موضوع از کارت شبکه تا وای‌فای، همراه با عکس، مثال‌های محاسباتی و تمرین Packet Tracer.']},
 'k10-ittechnik':{icon:'▦',color:'#eeeafa',ink:'#7b62ab',desc:['Wie ein Computer arbeitet: EVA, Mainboard, Chipsatz und Schnittstellen.','کامپیوتر چگونه کار می‌کند؟ EVA، مادربورد، چیپ‌ست و رابط‌ها.']},
 'k10-projekt':{icon:'◈',color:'#e3f2ef',ink:'#37897d',desc:['Projekte erkennen, Ziele planen und Aufgaben Schritt für Schritt umsetzen.','پروژه را بشناس، هدف را مشخص کن و کارها را مرحله‌به‌مرحله پیش ببر.']},
 'k10-pug':{icon:'⚑',color:'#eaf0e2',ink:'#71864c',desc:['Duale Ausbildung, Vertrag und Rechte im Ausbildungsalltag kennenlernen.','آموزش دوگانه، قرارداد و حقوق دوران آموزش را بشناس.']}
@@ -36,7 +36,7 @@ const MOTIVATION = [
 ];
 let motivationIndex;try{motivationIndex=Number(sessionStorage.getItem(userStorage+'motivation')??-1)}catch{motivationIndex=-1}if(!Number.isInteger(motivationIndex)||motivationIndex<0||motivationIndex>=MOTIVATION.length){motivationIndex=((Number(read('motivation-last',-1))||0)+1)%MOTIVATION.length;try{sessionStorage.setItem(userStorage+'motivation',motivationIndex)}catch{}}
 save('motivation-last',motivationIndex);
-function buildCardBank(){const out=[],seen=new Set();for(const c of CATALOG){for(const k of c.order){const r=REVISED[c.id+'/'+k];if(!r)continue;const d=r.de,f=r.fa;const entries=(d.terms||[]).map((x,i)=>({front:{de:x[0],fa:x[0]},back:{de:x[1],fa:f.terms?.[i]?.[1]||x[1]},type:'term'}));entries.push({front:{de:'Was ist '+d.title+'?',fa:'«'+f.title+'» چیست؟'},back:{de:d.definition,fa:f.definition},type:'concept'});if(d.q)entries.push({front:{de:d.q,fa:f.q},back:{de:d.options[d.answer]+' — '+d.feedback,fa:f.options[f.answer]+' — '+f.feedback},type:'practice'});for(let i=0;i<entries.length;i++){let x=entries[i],identity=c.id+'/'+x.front.de.trim().toLowerCase();if(seen.has(identity))continue;seen.add(identity);out.push({...x,id:c.id+'/'+k+'/'+i,course:c.id,grade:String(c.grade),lesson:c.id+'/'+k})}}}return out}
+function buildCardBank(){const out=[],seen=new Set();for(const c of CATALOG){for(const k of c.order){const r=REVISED[c.id+'/'+k];if(!r)continue;const d=r.de,f=r.fa;const entries=(d.terms||[]).map((x,i)=>({front:{de:x[0],fa:x[0]},back:{de:x[1],fa:f.terms?.[i]?.[1]||x[1]},type:'term'}));entries.push({front:{de:d.cardPrompt||'Was ist '+d.title+'?',fa:f.cardPrompt||'«'+f.title+'» چیست؟'},back:{de:d.definition,fa:f.definition},type:'concept'});if(d.q)entries.push({front:{de:d.q,fa:f.q},back:{de:d.options[d.answer]+' — '+d.feedback,fa:f.options[f.answer]+' — '+f.feedback},type:'practice'});for(let i=0;i<entries.length;i++){let x=entries[i],identity=c.id+'/'+x.front.de.trim().toLowerCase();if(seen.has(identity))continue;seen.add(identity);out.push({...x,id:c.id+'/'+k+'/'+i,course:c.id,grade:String(c.grade),lesson:c.id+'/'+k})}}}return out}
 const escapeText=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esc=escapeText;
 // The same account, course records and study history are used in each layout.
@@ -222,7 +222,7 @@ function course(c){
  const materials=c.grade!=='12'&&c.id!=='ihk-methoden'
   ?'<a class="textlink" href="'+c.id+'.html">'+icon('layers',18)+tr('Unterrichtsmaterial','مطالب تکمیلی درس')+'</a>':'';
  return head(esc(courseName(c)),esc(tr(...c.desc)),grades())+`<div class="actions gap">${link('cards/'+c.id,icon('cards')+tally(bankFor(c.grade,c.id).length,'Karteikarten','فلش‌کارت'),'secondary')}${link('quiz/'+c.id,icon('training')+tr('Quiz starten','شروع آزمون'),'secondary')}${materials}</div>
- <div class="rows">${c.keys.map(lessonRow).join('')}</div>`;
+ ${c.id==='k10-fuit'?fu10Index():'<div class="rows">'+c.keys.map(lessonRow).join('')+'</div>'}`;
 }
 function moreLinks(){
  return `<div class="more-links">
@@ -333,13 +333,14 @@ function lessonView(id){
  const next=c.keys[c.keys.indexOf(id)+1];
  const textSection=(h,t,cl='')=>t?`<section class="${cl}"><h2>${h}</h2>${paragraphs(t)}</section>`:'';
  return `<article class="reader"><div class="trail">${link('course/'+c.id,icon('book',18)+esc(label(c)),'textlink')}<div>${button('size','Aa','plain',`aria-label="${tr('Schriftgröße ändern','اندازهٔ نوشته')}"`)}${button('save',icon('save',22),'plain save-btn',`aria-pressed="${saved}" aria-label="${tr('Lektion merken','ذخیرهٔ درس')}"`)}</div></div>
- <h1>${esc(title(id))}</h1>
+ ${c.id==='k10-fuit'?fu10Note(k):''}<h1>${esc(title(id))}</h1>
  ${LernovaOSI.keys.includes(id)?LernovaOSI.blocks(l,state.lang,id).map(([,html])=>'<section>'+html+'</section>').join(''):`<p class="lead">${esc(l.definition)}</p>
  ${l.goal?`<p class="goal"><strong>${tr('Lernziel','هدف درس')}</strong> · ${esc(l.goal)}</p>`:''}
- ${lessonVisual(c,k)}
+ ${c.id==='k10-fuit'?fu10Visual(k):lessonVisual(c,k)}
  ${textSection(tr('So funktioniert es','چطور کار می‌کند؟'),l.sections?.length&&l.sections.every(x=>l.explanation.includes(x.body))?'':l.explanation)}
- ${l.sections?.length?`<div class="parts">${l.sections.map(s=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p></details>`).join('')}</div>`:''}
+ ${l.sections?.length?`<div class="parts">${l.sections.map(s=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p>${s.pictures&&c.id==='k10-fuit'&&!['nic','pt'].includes(k)?fu10Gallery(s.pictures):''}</details>`).join('')}</div>`:''}
  ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}${id==='it-systeme/subnet'?subnetExample():''}`}
+ ${c.id==='k10-fuit'?fu10After(k):''}
  ${media(id)}
  ${textSection(tr('Häufiger Fehler','اشتباه رایج'),LernovaOSI.keys.includes(id)?'':l.mistake)}
  ${l.terms?.length&&!LernovaOSI.keys.includes(id)?`<details open><summary>${tr('Fachbegriffe','واژه‌های تخصصی')}${icon('down',18)}</summary><dl>${l.terms.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
@@ -659,6 +660,15 @@ document.addEventListener('click',e=>{
  }
  const b=e.target.closest('button[data-act]');if(!b)return;
  const act=b.dataset.act;
+ if(act==='fu-picture'){fu10Open(b.dataset.picture);return}
+ if(act==='fu-zoom'){
+  const frame=modal.querySelector('.fu-scroll'),img=frame.querySelector('img');
+  frame.style.setProperty('--expanded',Math.max(frame.clientWidth*2,img.naturalWidth)+'px');
+  const zoom=frame.classList.toggle('zoom');
+  b.setAttribute('aria-pressed',String(zoom));
+  b.textContent=zoom?tr('Einpassen','اندازهٔ صفحه'):tr('Vergrößern','بزرگ‌نمایی');
+  return;
+ }
  if(act==='back'){backOne();return}
  if(act==='close')modal.close();
  if(act==='logout'){

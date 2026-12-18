@@ -683,3 +683,45 @@ main .more-links a:hover{background:var(--soft)}
 .subnet-example>div strong{color:var(--surf);background:var(--green)}
 .subnet-example figcaption{margin-top:8px;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
 @media(max-width:365px){.subnet-example>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* FU-IT lesson chapters, illustrated steps and full-size technical drawings */
+.fu-index{margin-top:24px;display:grid;gap:12px}
+.fu-group{background:var(--surf);border:1px solid var(--line);border-radius:16px;min-width:0;box-shadow:var(--shadow)}
+.fu-group summary{display:flex;align-items:center;gap:14px;padding:17px 20px;list-style:none}
+.fu-group summary::-webkit-details-marker{display:none}
+.fu-group summary span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.fu-group summary b{display:block;font-weight:650;font-size:1.04rem}
+.fu-group .fu-num{border-radius:12px;background:var(--soft);color:var(--green);display:grid;place-items:center;min-width:40px;height:40px;font-weight:700}
+.fu-group small{font-size:.875rem;display:block;color:var(--muted);margin-top:2px}
+.fu-group[open] .down{transform:rotate(180deg)}
+.fu-group .rows{box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+.fu-index .row{padding-block:15px}
+.reader p.fu-source{display:inline-block;font-size:.92rem;color:var(--green);margin:0 0 12px}
+.fu-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:20px auto}
+.fu-images figure{padding:0;margin:0;min-width:0;overflow:hidden;border:1px solid var(--line);background:var(--paper);border-radius:14px}
+.fu-picture{display:grid;place-items:center;width:100%;position:relative;background:white;padding:13px;cursor:zoom-in}
+.fu-picture img{display:block;max-width:100%;width:auto;height:auto;max-height:17rem;object-fit:contain}
+.fu-images figure:not(:only-child) .fu-picture{height:clamp(150px,22vw,205px)}
+.fu-images figure:not(:only-child) img{height:100%;width:100%;object-fit:contain;min-height:0}
+.fu-picture{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.fu-picture:focus-visible{outline-offset:-4px}
+.fu-picture span{position:absolute;inset-block-start:5px;inset-inline-end:5px;width:28px;height:28px;display:grid;place-items:center;border-radius:10px;color:#0d664f;background:#e6f4ece6}
+.fu-images figcaption{font-size:.9rem;line-height:1.6;text-align:center;padding:11px 14px;overflow-wrap:anywhere}
+#dialog:has(.fu-viewer){width:min(980px,calc(100% - var(--safe-left) - var(--safe-right) - 24px));padding:16px}
+.fu-viewer header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.fu-viewer h2{font-size:1.07rem;line-height:1.5;margin:0}
+.fu-scroll{overflow:auto;max-height:60dvh;background:white;direction:ltr;border-radius:10px;overscroll-behavior:contain}
+.fu-scroll img{display:block;margin:auto;width:auto;height:auto;max-width:100%;max-height:60dvh;object-fit:contain}
+.fu-scroll.zoom img{width:var(--expanded);max-width:none;max-height:none}
+.fu-viewer .actions{margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+.fu-pinout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px;gap:10px}
+.fu-pinout>div{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:12px}
+.fu-pinout ol{padding:0;list-style:none;margin:8px 0 0}
+.fu-pinout li{display:flex;align-items:center;font-size:.86rem;gap:7px;line-height:1.4;padding:5px 0;overflow-wrap:anywhere}
+.fu-pinout i{background:var(--wire);width:18px;flex-shrink:0;height:12px;border:1px solid var(--wire);border-radius:3px}
+.fu-pinout i.striped{background:repeating-linear-gradient(120deg,#fff 0 4px,var(--wire) 4px 8px)}
+.fu-path{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:24px 0}
+.fu-path span{display:flex;align-items:center;gap:6px;border-radius:10px;background:var(--soft);padding:10px;color:var(--green)}
+@media(max-width:540px){.fu-group summary{gap:10px;padding:14px 12px}.fu-group .fu-num{min-width:32px;height:34px}.fu-pinout{grid-template-columns:1fr}.fu-index{grid-template-columns:minmax(0,1fr)}}
+
+.fu-recall>div{padding-block:14px 0}.fu-recall details summary{color:var(--green)}.fu-recall details details{border:0;background:var(--soft);border-radius:12px;padding:0 12px 4px;margin-block:10px}
