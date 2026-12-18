@@ -185,7 +185,7 @@
     sidebar.id = 'sidebar';
     sidebar.setAttribute('aria-label', 'Lernova');
     sidebar.innerHTML = ''
-      + '<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M4 13.2 16 7l12 6.2-12 6.3L4 13.2Z" fill="#1a5fd6"/><path d="M8.2 15.4v5.1c0 .4.3 1.2 1.4 2 1.2.8 3.4 1.7 6.4 1.7s5.2-.9 6.4-1.7c1.1-.8 1.4-1.6 1.4-2v-5.1" fill="none" stroke="#1a5fd6" stroke-width="1.8" stroke-linecap="round"/><path d="M26.4 14.6V21" fill="none" stroke="#1a5fd6" stroke-width="1.8" stroke-linecap="round"/></svg></span>'
+      + '<a class="brand" href="index.html"><img class="brand-mark" src="assets/mark.svg" width="32" height="30" alt="">'
       + '<span class="brand-text"><span class="brand-name">Lernova</span><span class="brand-tagline" data-i18n="tagline">Lernen. Weiter. Du.</span></span></a>'
       + '<nav class="sidenav">'
       + navItem('index.html', 'navDashboard', 'dashboard', section, 'home')

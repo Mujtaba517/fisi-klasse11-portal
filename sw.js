@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v11-mobile-20261218';
+var CACHE = 'lernova-v12-book-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './ap-training.js?v=20261217-merged',
@@ -17,7 +17,7 @@ var PRECACHE = [
   './ap-question-trainer.css',
   './lernraum.js',
   './lernraum-icons.js',
-  './lernraum.css',
+  './lernraum.css?v=book12',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',
@@ -90,10 +90,10 @@ var PRECACHE = [
   './theme-init.js',
   './users-tab.js',
   './users.js',
-  './assets/icons/apple-touch-icon.png',
-  './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './assets/icons/icon-maskable-512.png',
+  './assets/icons/apple-touch-icon.png?v=book12',
+  './assets/icons/icon-192.png?v=book12',
+  './assets/icons/icon-512.png?v=book12',
+  './assets/icons/icon-maskable-512.png?v=book12',
   './assets/icons/icon-maskable-source.svg',
   './assets/icons/icon-source.svg',
   './admin.html',
