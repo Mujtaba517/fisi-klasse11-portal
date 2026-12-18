@@ -1,10 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    .ink { fill: #101418; }
-    @media (prefers-color-scheme: dark) { .ink { fill: #e8edf2; } }
-  </style>
-  <path class="ink" d="M7 25.2c-.9 0-1.6-.7-1.6-1.6V8.4c0-.9.7-1.6 1.6-1.6h1.1c.9 0 1.6.7 1.6 1.6V22h11.6c.9 0 1.6.7 1.6 1.6s-.7 1.6-1.6 1.6H7z"/>
-  <circle class="ink" cx="11.2" cy="20.2" r="2"/>
-  <circle class="ink" cx="18" cy="14.6" r="2"/>
-  <circle class="ink" cx="24.6" cy="9.2" r="2"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="43" viewBox="0 0 46 43" fill="none">
+<path d="M22.8 39C16 34 8 33.5 3.7 33.1 2.6 33 2 32.5 2 31.3V10.8c0-1.1.9-1.8 1.9-1.6C11 10 16.9 12.5 21.3 16.6l1.5 22.4Z" fill="#148569"/>
+<path d="M23 39c6.8-5.3 14.8-5.5 19.3-5.9 1.1-.1 1.7-.7 1.7-1.8V10.8c0-1.1-.9-1.8-1.9-1.6-7.1.8-12.8 3.3-17.5 7.4L23 39Z" fill="#0b5847"/>
+<path d="M23 36.2C21.7 28 17.8 24 11 21.2V2.8c7.1 2.3 12.8 7.7 12.8 15.2L23 36.2Z" fill="#68ba88" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M23 36.5c1.7-8 5-12.4 12.3-15.3V3.3C28 5.2 23 10.1 23 18.5v18Z" fill="#26a079" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>

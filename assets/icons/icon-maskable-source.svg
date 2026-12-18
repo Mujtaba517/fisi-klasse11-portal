@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <!-- Lernova cap. Paths match the mark in shell.js. Drawn here for the PWA icon. -->
-  <rect width="512" height="512" fill="#1a5fd6"/>
-  <g transform="translate(256 258) scale(11.2) translate(-16 -15.6)">
-    
-    <path d="M4 13.2 16 7l12 6.2-12 6.3L4 13.2Z" fill="#ffffff" stroke="none"/>
-    <path d="M8.2 15.4v5.1c0 .4.3 1.2 1.4 2 1.2.8 3.4 1.7 6.4 1.7s5.2-.9 6.4-1.7c1.1-.8 1.4-1.6 1.4-2v-5.1" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
-    <path d="M26.4 14.6V21" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
-
+  <!-- App tile using the paths in assets/mark.svg. -->
+  <rect width="512" height="512" fill="#ecf8f0"/>
+  <g transform="translate(256 256) scale(8) translate(-23 -20.5)" fill="none">
+<path d="M22.8 39C16 34 8 33.5 3.7 33.1 2.6 33 2 32.5 2 31.3V10.8c0-1.1.9-1.8 1.9-1.6C11 10 16.9 12.5 21.3 16.6l1.5 22.4Z" fill="#148569"/>
+<path d="M23 39c6.8-5.3 14.8-5.5 19.3-5.9 1.1-.1 1.7-.7 1.7-1.8V10.8c0-1.1-.9-1.8-1.9-1.6-7.1.8-12.8 3.3-17.5 7.4L23 39Z" fill="#0b5847"/>
+<path d="M23 36.2C21.7 28 17.8 24 11 21.2V2.8c7.1 2.3 12.8 7.7 12.8 15.2L23 36.2Z" fill="#68ba88" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M23 36.5c1.7-8 5-12.4 12.3-15.3V3.3C28 5.2 23 10.1 23 18.5v18Z" fill="#26a079" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
   </g>
 </svg>
