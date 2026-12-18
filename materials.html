@@ -51,7 +51,7 @@
         <a href="pug.html">PuG</a>
         <span class="nav-sep" aria-hidden="true"></span>
         <a href="explainers.html" data-i18n="navExplain">توضیح‌گر</a>
-        <a href="flashcards.html" data-i18n="navFlash">فلش‌کارت</a>
+        <a href="index.html#decks" data-i18n="navFlash">فلش‌کارت</a>
         <a href="quiz.html" data-i18n="navQuiz">کوییز</a>
       </nav>
     </div>
@@ -60,11 +60,11 @@
   <main id="main" class="container home-flow">
     <section class="page-intro studio-hero">
       <p class="eyebrow">Lernova</p>
-      <h1 data-i18n="homeHeading">خوش آمدی؛ آینده‌ات با قدم بعدی تو ساخته می‌شود.</h1>
+      <h1 data-i18n="materialsTitle">منابع درسی</h1>
       <p class="lede" data-i18n="homeLead">لازم نیست همه‌چیز را از همان ابتدا بدانی. کنجکاو بمان، با سرعت خودت پیش برو و همراه لرنووا توانایی‌هایت را کشف کن. هر نکته‌ای که یاد می‌گیری، قدمی رو به جلوست.</p>
       <p class="session-line" id="sessionLine" hidden><span data-i18n="signedIn">وارد شده:</span> <strong id="sessionName"></strong></p>
       <div class="cluster">
-        <a href="#subjects" class="btn btn-primary" data-i18n="btnStart">شروع یادگیری</a>
+        <a href="index.html#lessons" class="btn btn-primary" data-i18n="btnStart">شروع یادگیری</a>
         <a href="quiz.html" class="btn btn-soft" data-i18n="btnQuiz">آزمون</a>
       </div>
       <aside id="continueCard" class="continue-card" hidden></aside>
@@ -91,10 +91,10 @@
           <p data-i18n="explainDesc">درس‌های ۱ دقیقه‌ای</p>
           <div class="meta" data-i18n="tagOpen">مطالعه کن</div>
         </a>
-        <a class="card-link" href="flashcards.html" data-search-item>
+        <a class="card-link" href="index.html#decks" data-search-item>
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/></svg></div>
-          <h3 data-i18n="flashTitle">فلش‌کارت</h3>
-          <p data-i18n="flashDesc">واژگان فنی آلمانی</p>
+          <h3 data-i18n="allDecks">فلش‌کارت</h3>
+          <p data-i18n="allDecksDesc">مرور کارت‌ها به تفکیک مضمون و صنف</p>
           <div class="meta" data-i18n="tagOpen">مطالعه کن</div>
         </a>
         <a class="card-link" href="quiz.html" data-search-item>
@@ -110,13 +110,13 @@
       <p class="eyebrow" id="grade-switch-label" data-i18n="gradeSwitch">انتخاب کلاس</p>
       <p class="browser-note" data-i18n="browserOnly">پیشرفت فقط در همین مرورگر ذخیره می‌شود.</p>
       <div class="grade-switch" role="group" aria-labelledby="grade-switch-label">
-        <button type="button" data-grade="10" data-i18n="grade10" aria-pressed="false">Klasse 10</button>
-        <button type="button" data-grade="11" data-i18n="grade11" aria-pressed="true">Klasse 11</button>
+        <button type="button" data-grade="10" data-i18n="grade10" aria-pressed="true">Klasse 10</button>
+        <button type="button" data-grade="11" data-i18n="grade11" aria-pressed="false">Klasse 11</button>
         <button type="button" data-grade="12" data-i18n="grade12" aria-pressed="false">Klasse 12</button>
       </div>
     </section>
 
-        <div id="grade10Panel" hidden>
+        <div id="grade10Panel">
       <section class="section" data-search-group aria-labelledby="grade10-title">
         <div class="section-head">
           <div>
@@ -172,7 +172,7 @@
       </section>
     </div>
 
-    <div id="grade11Panel">
+    <div id="grade11Panel" hidden>
     <section id="subjects" class="section" data-search-group aria-labelledby="subjects-title">
       <div class="section-head">
         <div>
@@ -214,7 +214,7 @@
           <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L3 18l3 3 5.5-5.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3z"/></svg></div>
           <h3>Fachpraxis</h3>
           <p data-i18n="cardFp">کار عملی سوئیچ، روتر و DHCP</p>
-          <p class="course-count"><bdi dir="ltr">5</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">11</bdi> <span data-i18n="countQuestions">Fragen</span></p>
+          <p class="course-count"><bdi dir="ltr">15</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">11</bdi> <span data-i18n="countQuestions">Fragen</span></p>
           <div class="meta" data-i18n="tagOpen">مطالعه کن</div>
         </a>
         <a class="card-link" href="pug.html" data-search-item>
@@ -223,6 +223,11 @@
           <p data-i18n="cardPuG">سیاست، جامعه و WiSo</p>
           <p class="course-count"><bdi dir="ltr">5</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">12</bdi> <span data-i18n="countQuestions">Fragen</span></p>
           <div class="meta" data-i18n="tagOpen">مطالعه کن</div>
+        </a>
+        <a class="card-link" href="index.html#course/ihk-methoden" data-search-item>
+          <h3 data-i18n="ihkMethods">Methoden &amp; KI</h3>
+          <p class="course-count"><bdi dir="ltr">3</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">15</bdi> <span data-i18n="countCards">Karten</span></p>
+          <div class="meta" data-i18n="tagOpen">Öffnen</div>
         </a>
       </div>
     </section>
@@ -256,16 +261,29 @@
     </div>
 
     <div id="grade12Panel" hidden>
-      <section class="section" aria-labelledby="grade12-title">
+      <section class="section" data-search-group aria-labelledby="grade12-title">
         <div class="section-head">
           <div>
             <p class="pathway" data-i18n="pathway12">Jahrgangsstufe 12 · drittes Ausbildungsjahr</p>
             <h2 id="grade12-title" data-i18n="grade12Title">Klasse 12</h2>
           </div>
         </div>
-        <div class="empty-grade">
-          <h2 data-i18n="grade12EmptyTitle">Dieser Bereich ist noch leer</h2>
-          <p data-i18n="grade12Empty">Für Klasse 12 gibt es noch keine Fächer und Lektionen. Sie kommen später dazu.</p>
+        <div class="grid">
+        <a class="card-link" href="index.html#course/k12-server" data-search-item>
+          <h3 data-i18n="server12">Server &amp; Automation</h3>
+          <p class="course-count"><bdi dir="ltr">6</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">48</bdi> <span data-i18n="countCards">Karten</span></p>
+          <div class="meta" data-i18n="tagOpen">Öffnen</div>
+        </a>
+        <a class="card-link" href="index.html#course/k12-security" data-search-item>
+          <h3 data-i18n="security12">Betrieb &amp; Sicherheit</h3>
+          <p class="course-count"><bdi dir="ltr">6</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">48</bdi> <span data-i18n="countCards">Karten</span></p>
+          <div class="meta" data-i18n="tagOpen">Öffnen</div>
+        </a>
+        <a class="card-link" href="index.html#course/k12-projekt" data-search-item>
+          <h3 data-i18n="project12">IT-Projekt · Systemintegration</h3>
+          <p class="course-count"><bdi dir="ltr">6</bdi> <span data-i18n="countLessons">Lektionen</span> · <bdi dir="ltr">48</bdi> <span data-i18n="countCards">Karten</span></p>
+          <div class="meta" data-i18n="tagOpen">Öffnen</div>
+        </a>
         </div>
       </section>
     </div>

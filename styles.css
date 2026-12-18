@@ -994,7 +994,8 @@ body.has-custom-bg .ex-pick {
 .studio-hero .lede { font-size: 0.95rem; line-height: 1.4; }
 .home-flow > .grade-block { order: 2; padding-top: 0.15rem; padding-bottom: 0; }
 .home-flow > #grade10Panel,
-.home-flow > #grade11Panel { order: 3; }
+.home-flow > #grade11Panel,
+.home-flow > #grade12Panel { order: 3; }
 .home-flow > .search-block,
 .home-flow > .tool-block { order: 4; }
 .studio-hero h1 {

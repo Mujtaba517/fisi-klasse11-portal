@@ -126,7 +126,10 @@ const label=c=>shortcuts[c.id]?tr(...shortcuts[c.id]):c.subject[state.lang];
 const byId=id=>courses.find(c=>c.id===id);
 const courseOf=id=>byId(lessons[id].course);
 const order=['k10-fuit','k10-aeup','k10-ittechnik','k10-bgwp','it-systeme','aeup','fachpraxis','k12-server','k12-security'];
-const visible=()=>courses.filter(c=>c.grade===state.grade).sort((a,b)=>(order.indexOf(a.id)+1||50)-(order.indexOf(b.id)+1||50));
+const coursesIn=grade=>courses.filter(c=>c.grade===grade).sort((a,b)=>(order.indexOf(a.id)+1||50)-(order.indexOf(b.id)+1||50));
+const visible=()=>coursesIn(state.grade);
+const archiveCards=archiveBank();
+const cardById=new Map([...cards,...archiveCards].map(c=>[c.id,c]));
 const unit=()=>state.last[state.grade];
 const complete=c=>c.keys.filter(k=>state.done.includes(k)).length;
 const views=()=>[['garten',tr('Lernraum','فضای یادگیری'),'home'],['fokus',tr('Fokus','تمرکز'),'book'],['bibliothek',tr('Bibliothek','کتابخانه'),'layers']];
@@ -155,7 +158,7 @@ function chrome(page){
  $('#return-bar').hidden=page==='home';
  $('#back-label').textContent=tr('Zurück','برگشت');
  const pages=[['home','home',tr('Übersicht','خانه')],['courses','book',tr('Fächer','درس‌ها')],['practice','training',tr('Üben','تمرین')],['ap','ap',tr('AP-Training','آزمون AP')]];
- const current=({cards:'practice',quiz:'practice',course:'courses',lesson:'courses',videos:'courses'})[page]||page;
+ const current=({decks:'practice',archive:'practice',lessons:'courses',cards:'practice',quiz:'practice',course:'courses',lesson:'courses',videos:'courses'})[page]||page;
  $('#skip').textContent=tr('Zum Inhalt','رفتن به محتوا');
  $('#bar').innerHTML=`<div class="top wrap"><a class="brand" dir="ltr" href="#home"><img src="assets/mark.svg" width="39" height="38" alt="">Lernova</a>
  <nav aria-label="${tr('Hauptmenü','منوی اصلی')}">${pages.map(([r,i,t])=>`<a href="#${r}" ${current===r?'aria-current="page"':''}>${icon(i)}<span>${t}</span></a>`).join('')}</nav>
@@ -177,8 +180,8 @@ function quick(){
  return `<div class="quick">${[['cards',tr('Karteikarten','فلش‌کارت‌ها'),tr('Begriffe wiederholen','مرور اصطلاحات')],['quiz',tr('Kurzquiz','آزمون کوتاه'),tr('5 Fragen zum Üben','۵ سؤال تمرینی')],['ap',tr('AP-Training','تمرین AP'),tr('AP1 und AP2 üben','تمرین AP1 و AP2')]].map(([k,h,p])=>link(k,artwork(k)+`<div><h3>${h}</h3><span>${p}</span></div>`+icon('right',19),'quicklink')).join('')}</div>`;
 }
 function subjectRow(c){
- const n=complete(c);
- return link('course/'+c.id,subjectIcon(c)+`<div class="bodycol"><h3>${esc(label(c))}</h3><span>${num(n)} ${tr('von','از')} ${num(c.keys.length)} ${tr('Lektionen','درس')}</span></div>${progress(n,c.keys.length)}${icon('right',18)}`,'row');
+ const n=complete(c), count=bankFor(c.grade,c.id).length;
+ return link('course/'+c.id,subjectIcon(c)+`<div class="bodycol"><h3>${esc(courseName(c))}</h3><span>${num(n)}/${num(c.keys.length)} ${tr('Lektionen','درس')} · ${tally(count,'Karten','کارت')}</span></div>${progress(n,c.keys.length)}${icon('right',18)}`,'row');
 }
 const sectionHead=(name,action='')=>`<div class="section-head"><h2>${name}</h2>${action}</div>`;
 function home(){
@@ -186,36 +189,39 @@ function home(){
  if(variant==='bibliothek')return library();
  const cs=visible();
  return head((profileName?tr('Hallo, ','سلام، ')+'<bdi>'+esc(profileName)+'</bdi>!':tr('Hallo!','سلام!'))+sunny, esc(tr(...MOTIVATION[motivationIndex])),grades())+
- hero(unit())+`<section class="block">${sectionHead(tr('Schnell üben','تمرین سریع'))}${quick()}</section>
- <section class="block">${sectionHead(tr('Meine Fächer','درس‌های من'),link('courses',tr('Alle Fächer','همهٔ درس‌ها'),'textlink'))}<div class="rows">${cs.slice(0,3).map(subjectRow).join('')}</div></section>`;
+ hero(unit())+libraryNav()+`<section class="block">${sectionHead(tr('Schnell üben','تمرین سریع'))}${quick()}</section>
+ <section class="block">${sectionHead(tr('Meine Fächer','درس‌های من'),link('courses',tr('Alle Fächer','همهٔ درس‌ها'),'textlink'))}<div class="rows">${cs.map(subjectRow).join('')}</div></section>`;
 }
 function focusHome(){
  const id=unit(),c=courseOf(id),l=lessons[id][state.lang];
  return `<div class="focus-top"><span>${icon('book')}${tr('Deine nächste Lektion','درس بعدی تو')}</span>${grades()}</div>
  <div class="focus-sheet"><div class="cover"></div><div class="focus-copy"><span class="over">${esc(label(c))} <i></i> ${num(minutes(id))} ${tr('Min.','دقیقه')}</span><h1>${esc(title(id))}</h1><p>${esc(l.definition)}</p>
  <div class="actions">${link('lesson/'+id,icon('book')+tr('Lektion lesen','مطالعهٔ درس'),'primary')}${link('quiz/'+c.id, tr('Wissen testen','خودآزمایی'),'secondary')}</div></div></div>
+ ${libraryNav()}
  <section class="block">${sectionHead(esc(label(c)),link('course/'+c.id,tr('Zum Fach','فهرست درس‌ها'),'textlink'))}<div class="rows">${c.keys.map(lessonRow).join('')}</div></section>`;
 }
-function searchbox(){
- return `<label class="searchbox">${icon('search',21)}<input type="search" id="find" autocomplete="off" placeholder="${tr('Thema oder Fach suchen','جستجوی موضوع یا مضمون')}" aria-label="${tr('Suchen','جستجو')}"></label>`;
+function searchbox(placeholder=tr('Thema oder Fach suchen','جستجوی موضوع یا مضمون')){
+ return `<label class="searchbox">${icon('search',21)}<input type="search" id="find" autocomplete="off" placeholder="${esc(placeholder)}" aria-label="${tr('Suchen','جستجو')}"></label>`;
 }
 function library(){
  const cs=visible();
- return `<div class="libhead">${head(tr('Was möchtest du lernen?','چه می‌خواهی یاد بگیری؟'),'',grades())}${searchbox()}</div>
+ return `<div class="libhead">${head(tr('Was möchtest du lernen?','چه می‌خواهی یاد بگیری؟'),classStats(state.grade),grades())}${libraryNav()}${searchbox()}</div>
  <div id="matches"><div class="library-layout"><div><h2>${tr('Meine Fächer','درس‌های من')}</h2><div class="rows">${cs.map(subjectRow).join('')}</div></div>
  <aside><h2>${tr('Weiterlernen','ادامهٔ درس')}</h2>${link('lesson/'+unit(),`<div class="cover"></div><div><h3>${esc(title(unit()))}</h3><span>${esc(label(courseOf(unit())))} · ${num(minutes(unit()))} ${tr('Min.','دقیقه')}</span></div>`,'mini-lesson')}${link('saved',icon('save')+tr('Gemerkt','ذخیره‌شده‌ها'),'aside-link')}${link('videos',icon('video')+tr('Lernvideos','ویدیوهای درسی'),'aside-link')}${moreLinks()}</aside></div></div>`;
 }
 function lessonRow(id){
  const checked=state.done.includes(id);
- return link('lesson/'+id,`<span class="done ${checked?'on':''}">${checked?icon('yes',16):icon('book',17)}</span><div class="bodycol"><h3>${esc(title(id))}</h3><span>${esc(label(courseOf(id)))} · ${num(minutes(id))} ${tr('Min.','دقیقه')}${checked?' · '+tr('Gelesen','خوانده شده'):''}</span></div>${lessons[id].video?icon('video',19):''}${icon('right',18)}`,'row');
+ return link('lesson/'+id,`<span class="done ${checked?'on':''}">${checked?icon('yes',16):icon('book',17)}</span><div class="bodycol"><h3>${esc(title(id))}</h3><span>${className(courseOf(id).grade)} · ${esc(courseName(courseOf(id)))} · ${num(minutes(id))} ${tr('Min.','دقیقه')}${checked?' · '+tr('Gelesen','خوانده شده'):''}</span></div>${lessons[id].video?icon('video',19):''}${icon('right',18)}`,'row');
 }
-const filterResults=(q,ids)=>ids.filter(id=>[title(id),lessons[id].de.title,lessons[id].fa.title,label(courseOf(id)),courseOf(id).subject.de,...(lessons[id].de.terms||[]).map(x=>x[0]),...(lessons[id].fa.terms||[]).map(x=>x[0])].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
+const filterResults=(q,ids)=>ids.filter(id=>normalized(lessonKeywords(id)).includes(normalized(q)));
 function showResults(q,all=false){
  const ids=filterResults(q,all?Object.keys(lessons):visible().flatMap(c=>c.keys));
  return `<div class="rows">${ids.map(lessonRow).join('')||`<p class="empty">${tr('Kein Treffer. Versuche ein anderes Stichwort.','نتیجه‌ای نبود. واژهٔ دیگری را امتحان کن.')}</p>`}</div>`;
 }
 function course(c){
- return head(esc(label(c)),esc(tr(...c.desc)),grades())+`<div class="actions gap">${link('cards/'+c.id,icon('cards')+tr('Karteikarten','فلش‌کارت‌ها'),'secondary')}${link('quiz/'+c.id,icon('training')+tr('Quiz starten','شروع آزمون'),'secondary')}</div>
+ const materials=c.grade!=='12'&&c.id!=='ihk-methoden'
+  ?'<a class="textlink" href="'+c.id+'.html">'+icon('layers',18)+tr('Unterrichtsmaterial','مطالب تکمیلی درس')+'</a>':'';
+ return head(esc(courseName(c)),esc(tr(...c.desc)),grades())+`<div class="actions gap">${link('cards/'+c.id,icon('cards')+tally(bankFor(c.grade,c.id).length,'Karteikarten','فلش‌کارت'),'secondary')}${link('quiz/'+c.id,icon('training')+tr('Quiz starten','شروع آزمون'),'secondary')}${materials}</div>
  <div class="rows">${c.keys.map(lessonRow).join('')}</div>`;
 }
 function moreLinks(){
@@ -227,10 +233,13 @@ function moreLinks(){
 }
 function resourcesPage(){
  const entries=[
+  ['#lessons','book','Alle Lektionen','همهٔ درس‌ها'],
+  ['#decks','cards','Alle Karteikarten','همهٔ فلش‌کارت‌ها'],
+  ['#archive','layers','Kartenarchiv','آرشیو فلش‌کارت‌ها'],
   ['#videos','video','Lernvideos','ویدیوهای درسی'],
   ['#saved','save','Gemerkt','ذخیره‌شده‌ها'],
-  ['materials.html','layers','Materialsammlung','مجموعهٔ منابع'],
-  ['flashcards.html','cards','Weitere Karteikarten','فلش‌کارت‌های بیشتر'],
+  ['materials.html?grade='+state.grade,'layers','Materialsammlung','مجموعهٔ منابع'],
+  ['flashcards.html','cards','Klassischer Kartenstapel','مرور کارت‌ها به روش قدیمی'],
   ['quiz.html','training','Weitere Quizfragen','سؤال‌های بیشتر'],
   ['explainers.html','light','Kurzerklärungen','توضیح‌های کوتاه'],
   ['progress.html','chart','Lernverlauf','سابقهٔ مطالعه']
@@ -315,6 +324,10 @@ function paragraphs(value){
  }
  return out.map(p=>'<p dir="auto">'+esc(p.trim())+'</p>').join('')
 }
+function subnetExample(){
+ return '<figure class="subnet-example"><div dir="ltr"><span>0–63</span><strong>64–127<br>↑ .77</strong><span>128–191</span><span>192–255</span></div>'+
+  '<figcaption>'+tr('Die Adresse <bdi>192.168.10.77/26</bdi> liegt im zweiten Block.','آدرس <bdi dir="ltr">192.168.10.77/26</bdi> در بازهٔ دوم قرار می‌گیرد.')+'</figcaption></figure>';
+}
 function lessonView(id){
  const l=lessons[id][state.lang],c=courseOf(id),k=id.split('/')[1],done=state.done.includes(id),saved=state.saved.includes(id);
  const next=c.keys[c.keys.indexOf(id)+1];
@@ -325,37 +338,41 @@ function lessonView(id){
  ${l.goal?`<p class="goal"><strong>${tr('Lernziel','هدف درس')}</strong> · ${esc(l.goal)}</p>`:''}
  ${lessonVisual(c,k)}
  ${textSection(tr('So funktioniert es','چطور کار می‌کند؟'),l.sections?.length&&l.sections.every(x=>l.explanation.includes(x.body))?'':l.explanation)}
- ${l.sections?.length?`<div class="parts">${l.sections.map(s=>`<details><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p></details>`).join('')}</div>`:''}
- ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}`}
+ ${l.sections?.length?`<div class="parts">${l.sections.map(s=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p></details>`).join('')}</div>`:''}
+ ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}${id==='it-systeme/subnet'?subnetExample():''}`}
  ${media(id)}
  ${textSection(tr('Häufiger Fehler','اشتباه رایج'),LernovaOSI.keys.includes(id)?'':l.mistake)}
- ${l.terms?.length&&!LernovaOSI.keys.includes(id)?`<details><summary>${tr('Fachbegriffe','واژه‌های تخصصی')}${icon('down',18)}</summary><dl>${l.terms.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
+ ${l.terms?.length&&!LernovaOSI.keys.includes(id)?`<details open><summary>${tr('Fachbegriffe','واژه‌های تخصصی')}${icon('down',18)}</summary><dl>${l.terms.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
  ${l.remember?.length&&!LernovaOSI.keys.includes(id)?`<section><h2>${tr('Zum Mitnehmen','نکات کلیدی')}</h2><ul>${l.remember.map(x=>`<li dir="auto">${esc(x)}</li>`).join('')}</ul></section>`:''}
  ${l.summary&&!l.remember?.includes(l.summary)?textSection(tr('Kurz zusammengefasst','خلاصهٔ درس'),l.summary):''}
  ${lessonExamContext(c,k)}
- <div class="actions">${button('done',icon('yes',19)+tr(done?'Gelesen':'Als gelesen markieren',done?'خوانده شد':'خواندم'),'primary',`aria-pressed="${done}"`)}${link('test/'+id,tr('Verständnis prüfen','سؤال این درس'),'secondary')}${next?link('lesson/'+next,tr('Nächste Lektion','درس بعدی'),'textlink'):''}</div>
+ <div class="actions">${button('done',icon('yes',19)+tr(done?'Gelesen':'Als gelesen markieren',done?'خوانده شد':'خواندم'),'primary',`aria-pressed="${done}"`)}${link('test/'+id,tr('Verständnis prüfen','سؤال این درس'),'secondary')}${link('cards/'+c.id,icon('cards')+tr('Karteikarten','فلش‌کارت‌ها'),'textlink')}${next?link('lesson/'+next,tr('Nächste Lektion','درس بعدی'),'textlink'):''}</div>
  <p class="source">${tr('Quelle','منبع')} · ${sources(id)}</p></article>`;
 }
 function listPage(type){
- const videos=type==='videos';
- const ids=videos?visible().flatMap(c=>c.keys).filter(id=>lessons[id].video):state.saved;
- return head(videos?tr('Lernvideos','ویدیوهای درسی'):tr('Gemerkt','ذخیره‌شده‌ها'),videos?tr('Öffne eine Lektion und wähle „Lernvideo ansehen“.','در صفحهٔ درس «دیدن ویدیوی درس» را باز کن.'):'',videos?grades():'')+
- `<div class="rows">${ids.map(lessonRow).join('')||`<div class="empty">${videos?tr('Für diese Klasse sind noch keine Videos verfügbar.','این صنف هنوز ویدیو ندارد.'):tr('Tippe in einer Lektion auf das Lesezeichen, um sie hier zu speichern.','برای ذخیرهٔ درس، نشانهٔ بالای آن را بزن.')} ${link('courses',tr('Fächer öffnen','مشاهدهٔ درس‌ها'),'textlink')}</div>`}</div>`;
+ if(type==='videos')return collectionPage('videos');
+ return head(tr('Gemerkt','ذخیره‌شده‌ها'))+'<div class="rows">'+(state.saved.map(lessonRow).join('')||
+  '<div class="empty">'+tr('Tippe in einer Lektion auf das Lesezeichen, um sie hier zu speichern.','برای ذخیرهٔ درس، نشانهٔ بالای آن را بزن.')+' '+link('courses',tr('Fächer öffnen','مشاهدهٔ درس‌ها'),'textlink')+'</div>')+'</div>';
 }
 function studyPage(){
- return head(tr('Was möchtest du üben?','چه تمرین می‌کنی؟'),tr('Wähle eine Übungsform und dann dein Fach.','نوع تمرین و بعد مضمون را انتخاب کن.'),grades())+quick()+`<section class="block">${sectionHead(tr('Dein Fortschritt','پیشرفت تو'))}<div class="rows">${visible().map(subjectRow).join('')}</div></section>${moreLinks()}`;
+ const supplements='<div class="actions"><a class="secondary" href="quiz.html">'+icon('training',18)+tr('Weitere Quizfragen','سؤال‌های بیشتر')+'</a>'+
+  '<a class="textlink" href="explainers.html">'+icon('light',18)+tr('Kurzerklärungen','توضیح‌های کوتاه')+'</a></div>';
+ return head(tr('Was möchtest du üben?','چه تمرین می‌کنی؟'),tr('Wähle eine Übungsform und dann dein Fach.','نوع تمرین و بعد مضمون را انتخاب کن.'),grades())+quick()+libraryNav()+supplements+`<section class="block">${sectionHead(tr('Dein Fortschritt','پیشرفت تو'))}<div class="rows">${visible().map(subjectRow).join('')}</div></section>${moreLinks()}`;
 }
 const choose=(arr,n)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
 let run=null;
-const study={mode:'flip',limit:'10',dueOnly:false,quizLimit:'5'};
-function setup(mode,id){
+const study={mode:'flip',limit:'all',dueOnly:false,quizLimit:'5'};
+function setup(mode,id,first){
  const cs=visible().filter(c=>!id||id===c.id);
- const pool=bankFor(state.grade,id||'all');
+ const pool=mode==='cards'?cardSelection(id).available:bankFor(state.grade,id||'all');
  const available=study.dueOnly?pool.filter(due):pool;
  let items;
  if(mode==='test') items=[lessons[id]];
  else if(mode==='quiz') items=choose(cs.flatMap(c=>c.keys).map(k=>lessons[k]),Number(study.quizLimit));
- else items=choose(available,study.limit==='all'?available.length:Number(study.limit));
+ else {
+  const size=study.limit==='all'?available.length:Number(study.limit);
+  items=first&&available.includes(first)?[first,...choose(available.filter(c=>c!==first),size-1)]:choose(available,size);
+ }
  run={mode,id,items,index:0,correct:0,flip:false,hints:0,pick:-1,checked:false,reveal:false,wrong:[],solved:false,written:'',pool:pool.length,available:available.length};
  if(mode==='cards'&&study.mode==='match'){
   const unique=new Set();
@@ -374,8 +391,9 @@ function selectLimit(id,options,value,title){
  ${options.map(n=>`<option value="${n}" ${String(n)===value?'selected':''}>${n==='all'?tr('Alle','همه'):num(n)}</option>`).join('')}</select>${icon('down',16)}</label>`;
 }
 function optionsBar(){
+ if(run.mode==='cards')return cardPickers(run.id);
  if(run.mode==='test')return link('lesson/'+run.id,tr('Zur Lektion','بازگشت به درس'),'textlink');
- return `<div class="filters">${grades()}${inputs([['',tr('Alle Fächer','همهٔ مضمون‌ها')],...visible().map(c=>[c.id,label(c)])],run.id||'','','subject')}
+ return `<div class="filters">${grades()}${inputs([['',tr('Alle Fächer','همهٔ مضمون‌ها')],...visible().map(c=>[c.id,courseName(c)])],run.id||'','','subject')}
  ${run.mode==='quiz'?selectLimit('quizLimit',[5,10,20],study.quizLimit,tr('Fragen','سؤال')):''}</div>`;
 }
 function cardControls(){
@@ -413,17 +431,18 @@ function pickPair(i){
 function round(){
  const mode=run.mode,flash=mode==='cards',count=run.items.length,item=run.items[run.index];
  const name=flash?tr('Karteikarten','فلش‌کارت‌ها'):mode==='test'?tr('Verständnis prüfen','سؤال این درس'):tr('Kurzquiz','آزمون کوتاه');
- const heading=head(name,flash?num(run.pool)+' '+tr('Karten in deiner Auswahl','کارت در انتخاب تو'):'',optionsBar())+(flash?cardControls():'');
+ const archive=flash&&cardSelection(run.id).archive;
+ const heading=head(archive?tr('Kartenarchiv','آرشیو فلش‌کارت‌ها'):name,flash?tally(run.pool,'Karten in deiner Auswahl','کارت در انتخاب تو'):'',optionsBar())+(flash?bankLinks(archive)+cardControls():'');
  if(flash&&!count)return heading+`<p class="empty">${tr('Für jetzt bist du fertig. Deaktiviere „Nur fällige“, um alle Karten zu üben.','فعلاً کارتی برای مرور نمانده. گزینهٔ «فقط موعد مرور» را بردار تا همه را تمرین کنی.')}</p>`;
  if(flash&&study.mode==='match')return heading+pairExercise();
  const top=`<div class="round-top"><span>${flash?tr('Karte','کارت'):tr('Frage','سؤال')} ${num(run.index+1)} / ${num(count)}</span>${progress(run.index,count)}</div>`;
  if(!item)return heading+`<div class="exercise finish"><h2>${tr('Runde geschafft','دور تمام شد')}</h2><p>${num(run.correct)} / ${num(count)} ${flash?tr('gewusst','بلد بودی'):tr('beim ersten Versuch richtig','در تلاش اول درست بود')}</p><div class="actions">${run.wrong.length?button('mistakes',tr('Unsicheres wiederholen','مرور اشتباه‌ها'),'primary'):''}${button('restart',tr('Neue Runde','دور جدید'),'secondary')}</div></div>`;
  if(flash){
   const write=study.mode==='write';
-  const face=`<small>${esc(label(byId(item.course)))}</small><strong dir="auto">${esc((run.flip?item.back:item.front)[state.lang])}</strong>`;
+  const face=`<small>${esc(courseName(byId(item.course)))}</small><strong dir="auto">${esc((run.flip?item.back:item.front)[state.lang])}</strong>`;
   const panel=write?`<div class="flip writing">${face}</div><label class="draft">${tr('Deine Antwort','پاسخ تو')}<textarea id="draft" dir="auto" rows="3" ${run.flip?'readonly':''}>${esc(run.written)}</textarea></label>`:
     `<button type="button" class="flip" data-act="flip">${face}<span>${tr('Zum Umdrehen tippen','برای برگرداندن کارت بزن')}</span></button>`;
-  return heading+`<section class="exercise">${top}${panel}<div class="actions">${run.flip?button('again',tr('Noch üben','مرور دوباره'),'secondary')+button('known',tr('Gewusst','بلد بودم'),'primary'):button('flip',write?tr('Antwort vergleichen','مقایسهٔ پاسخ'):tr('Karte umdrehen','برگرداندن کارت'),'primary')}</div></section>`;
+  return heading+`<section class="exercise">${top}${panel}<div class="actions">${run.flip?button('again',tr('Noch üben','مرور دوباره'),'secondary')+button('known',tr('Gewusst','بلد بودم'),'primary'):button('flip',write?tr('Antwort vergleichen','مقایسهٔ پاسخ'):tr('Karte umdrehen','برگرداندن کارت'),'primary')}${link('lesson/'+item.lesson,icon('book',17)+tr('Zur Lektion','رفتن به درس'),'textlink')}</div></section>`;
  }
  return heading+`<section class="exercise">${top}${question(item)}</section>`;
 }
@@ -476,13 +495,18 @@ function render(scroll=false){
  const [page,...parts]=pathNow().split('/'),id=parts.join('/');
  if(modal.open)modal.close();
  if(['lesson','test'].includes(page)&&lessons[id]){state.grade=courseOf(id).grade;state.last[state.grade]=id;persist()}
- if(['course','cards','quiz'].includes(page)&&byId(id)){state.grade=byId(id).grade;persist()}
+ const first=page==='cards'?cardById.get(id):null;
+ const scope=first?(first.id.startsWith('archive/')?'archive/':'')+first.course:id;
+ const selected=page==='cards'?cardSelection(scope):null;
+ if(selected&&validGrade(selected.grade)){state.grade=selected.grade;persist()}
+ if(['course','quiz'].includes(page)&&byId(id)){state.grade=byId(id).grade;persist()}
  chrome(page);
  const exercise=['quiz','test','cards'].includes(page);
  if(!exercise)run=null;
  if(page==='lesson'&&lessons[id])root.innerHTML=lessonView(id);
  else if(page==='course'&&byId(id))root.innerHTML=course(byId(id));
  else if(page==='courses')root.innerHTML=library();
+ else if(['lessons','decks','archive'].includes(page))root.innerHTML=collectionPage(page);
  else if(page==='practice')root.innerHTML=studyPage();
  else if(page==='ihk')root.innerHTML=examCenter();
  else if(page==='progress')root.innerHTML=progressPage();
@@ -493,14 +517,21 @@ function render(scroll=false){
  }
  else if(['saved','videos'].includes(page))root.innerHTML=listPage(page);
  else if(exercise&&(page!=='test'||lessons[id])){
-   const field=page==='test'||byId(id)?id:'';
-   if(!run||run.mode!==page||run.id!==field)setup(page,field);
+   const field=page==='cards'?scope:page==='test'||byId(id)?id:'';
+   if(!run||run.mode!==page||run.id!==field){
+    if(first){study.mode='flip';study.dueOnly=false}
+    setup(page,field,first);
+   }
    refreshRound()
  }else root.innerHTML=home();
  document.title=(page==='ap'?tr('AP-Training','تمرین AP'):root.querySelector('h1')?.textContent||'Lernraum')+' · Lernova';
  if($('#find')){
   const was=$('#matches').innerHTML;
-  $('#find').oninput=e=>$('#matches').innerHTML=e.target.value.trim()?showResults(e.target.value):was;
+  const directory=['lessons','decks','archive','videos'].includes(page);
+  $('#find').oninput=e=>{
+   const q=e.target.value.trim();
+   $('#matches').innerHTML=!q?was:directory?collectionResults(page,q):showResults(q,true);
+  };
  }
  if(scroll){window.scrollTo(0,0);root.focus({preventScroll:true})}
 }
@@ -552,6 +583,9 @@ function restoreVisit(){
 function navigate(route,replace=false){
  if(route===pathNow()){if(modal.open)modal.close();return}
  if(!replace)rememberVisit();
+ if((route==='cards/all'||route==='cards/archive')&&!replace){
+  study.limit='all';study.mode='flip';study.dueOnly=false;
+ }
  setVisit(route,replace?activeVisit.previous:activeVisit.route,!replace);
  run=null;
  render(true);
@@ -560,7 +594,10 @@ function parentRoute(route){
  const [page,...parts]=route.split('/'),id=parts.join('/');
  if(page==='test'&&lessons[id])return 'lesson/'+id;
  if(page==='lesson'&&lessons[id])return 'course/'+courseOf(id).id;
- if(page==='course')return 'courses';
+ if(page==='course'||page==='lessons')return 'courses';
+ if(page==='decks'||page==='archive')return 'practice';
+ if(page==='cards'&&cardById.has(id))return id.startsWith('archive/')?'archive':'decks';
+ if(page==='cards'&&id.startsWith('archive'))return 'archive';
  if(['cards','quiz'].includes(page))return byId(id)?'course/'+id:'practice';
  return 'home';
 }
@@ -591,6 +628,10 @@ document.addEventListener('change',e=>{
  if(['cardLimit','quizLimit','dueOnly'].includes(el.id)&&run){
   study[el.id==='cardLimit'?'limit':el.id]=el.id==='dueOnly'?el.checked:el.value;
   setup(run.mode,run.id);refreshRound();return;
+ }
+ if(page==='cards'&&run&&(el.id==='grade'||el.id==='subject')){
+  selectCardScope(el.value||cardSelection(run.id).grade);
+  return;
  }
  if(el.id==='grade'){
   state.grade=el.value;persist();run=null;
