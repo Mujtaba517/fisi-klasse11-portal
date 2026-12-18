@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v8-navigation-20261218';
+var CACHE = 'lernova-v9-catalog-20261218';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './ap-training.js',
@@ -50,11 +50,9 @@ var PRECACHE = [
   './lesson.js',
   './lessons/aeup.js',
   './lessons/bgwp.js',
-  './lessons/englisch.js',
   './lessons/fachpraxis.js',
   './lessons/grade-10/aeup.js',
   './lessons/grade-10/bgwp.js',
-  './lessons/grade-10/englisch.js',
   './lessons/grade-10/fuit.js',
   './lessons/grade-10/ittechnik.js',
   './lessons/grade-10/projekt.js',
@@ -69,13 +67,11 @@ var PRECACHE = [
   './quiz-index.js',
   './quiz/aeup.js',
   './quiz/bgwp.js',
-  './quiz/englisch.js',
   './quiz/fachpraxis.js',
   './quiz/it-systeme.js',
   './quiz/it-technik.js',
   './quiz/k10-aeup.js',
   './quiz/k10-bgwp.js',
-  './quiz/k10-englisch.js',
   './quiz/k10-fuit.js',
   './quiz/k10-ittechnik.js',
   './quiz/k10-projekt.js',
@@ -103,7 +99,6 @@ var PRECACHE = [
   './assets/fonts/vazirmatn-arabic.woff2',
   './assets/lernova-mark.svg',
   './bgwp.html',
-  './englisch.html',
   './explainers.html',
   './fachpraxis.html',
   './flashcards.html',
@@ -111,7 +106,6 @@ var PRECACHE = [
   './it-technik.html',
   './k10-aeup.html',
   './k10-bgwp.html',
-  './k10-englisch.html',
   './k10-fuit.html',
   './k10-ittechnik.html',
   './k10-projekt.html',

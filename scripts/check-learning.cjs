@@ -45,6 +45,6 @@ if(MOTIVATION.length<10)throw new Error('Motivational message pool too small');
 if(Object.keys(LESSON_VIDEOS).length!==71)throw new Error('Video catalog missing files');
 this.checks=checks;
 `,sandbox);
-assert.equal(sandbox.checks.lessons,99);
-assert.equal(sandbox.checks.rendered,198);
+assert.equal(sandbox.checks.lessons,89);
+assert.equal(sandbox.checks.rendered,178);
 console.log(JSON.stringify(sandbox.checks));

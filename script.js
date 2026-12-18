@@ -136,7 +136,6 @@ var translations = {
     lf7Desc: 'سیستم‌های سایبر-فیزیکی · ۷۲ ساعت',
     lf8Desc: 'داده، مدل‌ها و رابط‌ها · ۹۶ ساعت',
     lf9Desc: 'شبکه و سرویس‌ها · ۹۶ ساعت',
-    cardEn: 'زبان‌های کامپیوتر، واژگان فنی و اخبار IT',
     cardITSys: 'شبکه، VLAN، DHCP، DNS، Subnetting و امنیت',
     cardITTec: 'سیستم‌های سایبر-فیزیکی، ESP32، MQTT و IoT',
     cardAEuP: 'داده، مدل ER و مدل رابطه‌ای از جزوه AEuP11',
@@ -147,7 +146,6 @@ var translations = {
     cardK10Tec: "اصل ورودی-پردازش-خروجی، جعبه، برد اصلی، چیپ‌ست، PCIe و USB. برگه‌های بعدی خوانا نبودند و تکمیل نشدند.",
     cardK10Aeup: "پایتون را بخوان و بنویس: متغیر، نوع داده، خطا، شاخه، حلقه و فهرست.",
     cardK10Bgwp: "چرخه اقتصادی، شکل بازار، تأسیس، شکل حقوقی و اختیار. این اقتصاد است، نه ITIL.",
-    cardK10En: "واژگان کارآموزی، بخش‌ها، فعل وجهی، ایمیل، هجی و تلفن.",
     cardK10Pm: "از کجا پروژه را می‌شناسی، چرا شکست می‌خورد و چه مراحلی را می‌گذراند.",
     cardK10Pug: "چرا آموزش هست، در قرارداد آموزش چه می‌آید، نظام دوگانه و حمایت از جوانان در کار.",
     tagOpen: 'مطالعه کن',
@@ -301,7 +299,6 @@ var translations = {
     lf7Desc: 'Cyber-physische Systeme · 72 Std.',
     lf8Desc: 'Daten, Modelle und Schnittstellen · 96 Std.',
     lf9Desc: 'Netzwerke und Dienste · 96 Std.',
-    cardEn: 'Computer Languages, Fachvokabular und IT-News',
     cardITSys: 'Netzwerke, VLAN, DHCP, DNS, Subnetting und Sicherheit',
     cardITTec: 'Cyber-physische Systeme, ESP32, MQTT und IoT',
     cardAEuP: 'Daten, ER-Modell und relationales Modell aus dem Heft AEuP11',
@@ -312,7 +309,6 @@ var translations = {
     cardK10Tec: "EVA-Prinzip, Gehäuse, Mainboard, Chipsatz, PCIe und USB. Spätere Arbeitsblätter waren nicht lesbar und sind nicht ergänzt.",
     cardK10Aeup: "Python lesen und schreiben: Variablen, Datentypen, Fehler, Verzweigung, Schleifen und Listen.",
     cardK10Bgwp: "Wirtschaftskreislauf, Marktformen, Gründung, Rechtsformen und Vollmachten. Das ist Wirtschaftslehre, nicht ITIL.",
-    cardK10En: "Ausbildungswortschatz, Abteilungen, Modalverben, E-Mails, Buchstabieren und Telefonate.",
     cardK10Pm: "Woran du ein Projekt erkennst, warum es scheitert und welche Phasen es durchläuft.",
     cardK10Pug: "Warum es Ausbildung gibt, was im Ausbildungsvertrag steht, das duale System und der Schutz Jugendlicher bei der Arbeit.",
     tagOpen: 'Öffnen',
@@ -466,7 +462,6 @@ var translations = {
     lf7Desc: 'Cyber-physical systems · 72 hours',
     lf8Desc: 'Data, models and interfaces · 96 hours',
     lf9Desc: 'Networks and services · 96 hours',
-    cardEn: 'Computer languages, technical vocabulary and IT news',
     cardITSys: 'Networks, VLAN, DHCP, DNS, Subnetting and security',
     cardITTec: 'Cyber-physical systems, ESP32, MQTT and IoT',
     cardAEuP: 'Data, the ER model and the relational model from the AEuP11 handout',
@@ -477,7 +472,6 @@ var translations = {
     cardK10Tec: "IPO principle, cases, motherboard, chipset, PCIe and USB. Later worksheets were not readable and were not filled in.",
     cardK10Aeup: "Read and write Python: variables, data types, errors, branches, loops and lists.",
     cardK10Bgwp: "The economic cycle, market forms, founding, legal forms and powers of attorney. This is economics, not ITIL.",
-    cardK10En: "Apprenticeship vocabulary, departments, modal verbs, emails, spelling and phone calls.",
     cardK10Pm: "How you recognise a project, why it fails and which phases it goes through.",
     cardK10Pug: "Why training exists, what is in the training contract, the dual system and the protection of young people at work.",
     tagOpen: 'Open',
@@ -566,13 +560,21 @@ function toggleTheme() {
 
 var ACTIVITY_KEY = 'fisi-activity';
 
-function readActivity() {
+function readStoredActivity() {
   try { return JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || {}; }
   catch (e) { return {}; }
 }
 
+// Hide retired subjects in progress and resume links without erasing any synced history.
+function readActivity() {
+  var all = readStoredActivity();
+  delete all['englisch.html'];
+  delete all['k10-englisch.html'];
+  return all;
+}
+
 function recordActivity(page, id, extra) {
-  var all = readActivity();
+  var all = readStoredActivity();
   if (!all[page]) all[page] = {};
   var row = all[page][id] || {};
   if (extra) Object.keys(extra).forEach(function (key) { row[key] = extra[key]; });

@@ -58,12 +58,10 @@
     'bgwp.html': '<svg viewBox="0 0 64 48"><path d="M12 14h28a4 4 0 0 1 4 4v4a6 6 0 0 0 0 8v4a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4v-4a6 6 0 0 0 0-8v-4a4 4 0 0 1 4-4z"/><path d="M20 22h16M20 28h10"/></svg>',
     'fachpraxis.html': '<svg viewBox="0 0 64 48"><rect x="8" y="16" width="16" height="16" rx="2"/><path d="M24 24 H40 M40 18 V30 M46 18 V30 M52 18 V30"/></svg>',
     'pug.html': '<svg viewBox="0 0 64 48"><path d="M8 40 V22 L20 12 L32 22 V40 M32 40 V18 L44 10 L56 18 V40"/><path d="M14 40 V30 H20 V40 M38 40 V28 H46 V40"/></svg>',
-    'englisch.html': '<svg viewBox="0 0 64 48"><path d="M10 10h28a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H22l-8 8v-8h-4a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z"/><path d="M18 20h16M18 26h10"/></svg>',
     'k10-fuit.html': '<svg viewBox="0 0 64 48"><rect x="6" y="16" width="14" height="16" rx="2"/><rect x="44" y="16" width="14" height="16" rx="2"/><path d="M20 24 H44"/><circle cx="32" cy="24" r="3"/></svg>',
     'k10-ittechnik.html': '<svg viewBox="0 0 64 48"><rect x="10" y="10" width="44" height="28" rx="3"/><rect x="16" y="16" width="14" height="10"/><circle cx="42" cy="28" r="4"/></svg>',
     'k10-aeup.html': '<svg viewBox="0 0 64 48"><path d="M24 12 L12 24 L24 36 M40 12 L52 24 L40 36 M28 38 L36 10"/></svg>',
     'k10-bgwp.html': '<svg viewBox="0 0 64 48"><path d="M18 16a14 14 0 0 1 22 4 M46 32a14 14 0 0 1-22-4"/><path d="M40 12 L44 20 L36 20 M20 36 L16 28 L24 28"/></svg>',
-    'k10-englisch.html': '<svg viewBox="0 0 64 48"><path d="M12 34 L20 12 H26 L34 34 M16 26 H30"/><path d="M40 14 H54 M40 24 H52 M40 34 H48"/></svg>',
     'k10-projekt.html': '<svg viewBox="0 0 64 48"><path d="M10 36 H54"/><path d="M16 36 V22 M32 36 V16 M48 36 V26"/><path d="M16 22 H24 V16 H16z"/></svg>',
     'k10-pug.html': '<svg viewBox="0 0 64 48"><rect x="16" y="8" width="28" height="32" rx="2"/><path d="M22 16 H38 M22 22 H38 M22 28 H32"/></svg>'
   };
