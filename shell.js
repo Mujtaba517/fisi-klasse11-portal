@@ -228,6 +228,28 @@
       + '<button type="button" class="icon-btn bell-btn" id="bellBtn" aria-expanded="false" aria-controls="notifPanel" data-i18n-aria="bellLabel">' + icon('bell') + '</button>'
       + '<div class="notif-panel" id="notifPanel" hidden role="region"><p data-i18n="bellEmpty"></p></div></div>';
     main.insertBefore(header, main.firstChild);
+    // Keep an ordinary home link when opened from a bookmark or another site.
+    if (section !== 'dashboard') {
+      var back = document.createElement('a');
+      back.href = 'index.html#home';
+      back.className = 'portal-back';
+      back.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>';
+      function translateBack() { back.lastElementChild.textContent = lang() === 'fa' ? 'برگشت' : 'Zurück'; }
+      translateBack();
+      document.addEventListener('fisi-lang', translateBack);
+      var from = document.referrer && new URL(document.referrer);
+      var base = new URL('.', location.href);
+      if (from && from.origin === base.origin && from.pathname.startsWith(base.pathname) &&
+          !from.pathname.endsWith('/login.html') && history.length > 1) {
+        back.addEventListener('click', function (e) {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          history.back();
+        });
+      }
+      header.after(back);
+    }
+
     document.querySelectorAll('.page-head').forEach(function (head) {
       header.after(head);
     });
