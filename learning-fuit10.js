@@ -31,6 +31,38 @@ const FU10 = (() => {
   wlan:['BSI · Gäste-WLAN','https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/Broschueren/Wegweiser_Checklisten_Flyer/SfS-Anleitung_Gaeste_WLAN.pdf?__blob=publicationFile&v=9']
  };
  const images={
+  "roles":{"de": "Gleichberechtigte PCs tauschen Daten aus. Ein Client fragt beim Server einen Dienst an.", "fa": "دو کامپیوتر هم‌نقش داده مبادله می‌کنند. کلاینت از سرور خدمات می‌خواهد.", "vector": true},
+  "access":{"de": "Ein Gast sieht die Website, ein Partner das Extranet. Beschäftigte erreichen das Intranet über ein VPN.", "fa": "مهمان وب‌سایت و شریک کاری اکسترانت را می‌بیند. کارمند از راه VPN به شبکهٔ داخلی می‌رسد.", "vector": true},
+  "osi-stack":{"de": "Beim Senden geht es von 7 nach 1, beim Empfangen von 1 nach 7.", "fa": "فرستنده از لایهٔ ۷ به ۱ می‌رود و گیرنده از ۱ به ۷.", "vector": true},
+  "osi-map":{"de": "Sieben OSI-Schichten und ihre Zuordnung zu den vier TCP/IP-Ebenen", "fa": "ارتباط هفت لایهٔ OSI با چهار لایهٔ TCP/IP", "vector": true},
+  "phone-model":{"de": "Am Telefon entscheidet die Person über den Inhalt. Die Übersetzung ändert die Sprache, das Telefon überträgt den Ton.", "fa": "شخص پیام را انتخاب می‌کند، مترجم زبان را تغییر می‌دهد و تلفن صدا را منتقل می‌کند.", "vector": true},
+  "speaker-a":{"de": "Gesprächspartner A · Inhalt wählen", "fa": "طرف اول گفت‌وگو · انتخاب پیام", "src": "assets/fu10/speaker-a.jpg", "width": 535, "height": 494},
+  "speaker-b":{"de": "Gesprächspartner B · Inhalt verstehen", "fa": "طرف دوم گفت‌وگو · درک پیام", "src": "assets/fu10/speaker-b.jpg", "width": 264, "height": 198},
+  "translator-a":{"de": "Sprachmittlung auf der Senderseite", "fa": "ترجمه در سمت فرستنده", "src": "assets/fu10/translator-a.jpg", "width": 433, "height": 244},
+  "translator-b":{"de": "Sprachmittlung auf der Empfängerseite", "fa": "ترجمه در سمت گیرنده", "src": "assets/fu10/translator-b.jpg", "width": 564, "height": 564},
+  "phone-a":{"de": "Telefon auf der Senderseite", "fa": "تلفن فرستنده", "src": "assets/fu10/phone-a.jpg", "width": 500, "height": 500},
+  "phone-b":{"de": "Telefon auf der Empfängerseite", "fa": "تلفن گیرنده", "src": "assets/fu10/phone-b.jpg", "width": 472, "height": 472},
+  "encap":{"de": "TCP verpackt die Nutzdaten. Darum liegen IP-Paket und Ethernet-Rahmen.", "fa": "داده در قطعهٔ TCP قرار می‌گیرد. بستهٔ IP و قاب اترنت آن را در بر می‌گیرند.", "vector": true},
+  "mac48":{"de": "Sechs Bytes einer global vergebenen MAC-Adresse im MA-L-Beispiel", "fa": "شش بایت آدرس مک با پیشوند سازنده در مثال MA-L", "vector": true},
+  "mac-bits":{"de": "Im ersten Byte 02 ist U/L gesetzt und I/G bleibt 0. Die Adresse ist lokal und individuell.", "fa": "در بایت اول 02 بیت U/L یک و I/G صفر است. آدرس محلی و تکی است.", "vector": true},
+  "gateway-check":{"de": "Gleiche die Änderung mit der Dokumentation ab. Auch ein Routertausch kann sie erklären.", "fa": "تغییر را با مستندات مقایسه کن. تعویض روتر هم می‌تواند دلیل آن باشد.", "vector": true},
+  "lanrack":{"de": "Das kurze Patchkabel verbindet das Patchpanel oben mit dem Switch unten.", "fa": "پچ‌کابل کوتاه، پچ‌پنل بالا را به سوئیچ پایین وصل می‌کند.", "src": "assets/fu10/lanrack.webp", "width": 1536, "height": 1024, "ai": true},
+  "poe-budget":{"de": "Vier Access Points und zwei Telefone belegen 94 von 100 Watt. Für 10 weitere Watt reicht die Reserve nicht.", "fa": "چهار اکسس‌پوینت و دو تلفن ۹۴ وات از ۱۰۰ وات را می‌گیرند. برای دستگاه ۱۰ واتی جای کافی نیست.", "vector": true},
+  "octet":{"de": "Der Wert 192 im ersten Oktett entsteht aus 128 und 64.", "fa": "عدد ۱۹۲ در بخش اول آدرس از جمع ۱۲۸ و ۶۴ ساخته می‌شود.", "vector": true},
+  "and26":{"de": "Letztes Oktett bei /26 · Nur die beiden linken Bits gehören noch zum Netz.", "fa": "در آخرین بایت با پیشوند ‎/26‎ فقط دو بیت سمت چپ به شبکه تعلق دارند.", "vector": true},
+  "block27":{"de": "Ausschnitt aus dem letzten Oktett · .101 liegt zwischen Netzadresse .96 und Broadcast .127.", "fa": "بخشی از بایت آخر · آدرس ‎.101‎ بین آدرس شبکهٔ ‎.96‎ و برودکست ‎.127‎ است.", "vector": true},
+  "two-lans":{"de": "Die beiden PCs liegen in verschiedenen /26-Netzen und brauchen einen Router.", "fa": "این دو کامپیوتر در دو شبکهٔ ‎/26‎ جدا قرار دارند و به روتر نیاز دارند.", "vector": true},
+  "red-flags":{"de": "Warnzeichen bei einer Zahlungsanfrage · Prüfe die Änderung über einen unabhängigen Kontaktweg.", "fa": "نشانه‌های خطر در درخواست پرداخت · تغییر را از راه تماس مستقل بررسی کن.", "vector": true},
+  "accesspoint":{"de": "Ein WLAN-Access-Point an der Zimmerdecke", "fa": "اکسس‌پوینت وای‌فای روی سقف کلاس", "src": "assets/fu10/accesspoint.webp", "width": 1536, "height": 1024, "ai": true},
+  "roaming":{"de": "Beim Wechsel zwischen zwei Funkzellen kann die SSID gleich bleiben, die BSSID wechselt.", "fa": "هنگام جابه‌جایی بین دو محدودهٔ پوشش، نام شبکه می‌تواند ثابت بماند و BSSID تغییر می‌کند.", "vector": true},
+  "vlan-path":{"de": "Das Gastnetz erlaubt Internetzugang und sperrt den internen Server.", "fa": "شبکهٔ مهمان به اینترنت دسترسی دارد و راه رسیدن به سرور داخلی بسته است.", "vector": true},
+  "signal":{"de": "Beispielmessung · Hinter zwei Wänden ist das Signal mit −78 dBm schwächer als im Flur mit −52 dBm.", "fa": "نمونهٔ اندازه‌گیری · سیگنال ‎−78 dBm‎ پشت دو دیوار از سیگنال ‎−52 dBm‎ در راهرو ضعیف‌تر است.", "vector": true},
+  "shield":{"de": "Kupferkabel im Querschnitt · Braun markiert das äußere Geflecht, Blau die Folie um jedes Adernpaar.", "fa": "برش کابل مسی · حلقهٔ قهوه‌ای محافظ بافته‌شدهٔ بیرونی و حلقه‌های آبی فویل دور هر زوج‌اند.", "src": "assets/fu10/shield.png", "width": 582, "height": 133},
+  "patch-pins":{"de": "Links liegen die Pins gerade gegenüber. Rechts kreuzt A auf B die Paare 1/2 und 3/6.", "fa": "سمت چپ اتصال مستقیم است. سمت راست در اتصال A به B زوج‌های ۱ و ۲ با ۳ و ۶ جابه‌جا شده‌اند.", "vector": true},
+  "light-pattern":{"de": "Lichtverteilung am Faserende · Oben Singlemode, unten Multimode", "fa": "الگوی نور در انتهای فیبر · بالا تک‌حالته و پایین چندحالته", "src": "assets/fu10/light-pattern.jpg", "width": 415, "height": 864},
+  "autohaus":{"de": "Autohaus · Beide Switches sind über 30 m Glasfaser verbunden. Jeder PC und jeder Drucker hat eine eigene Leitung.", "fa": "نمایشگاه خودرو · دو سوئیچ با ۳۰ متر فیبر به هم وصل‌اند. هر کامپیوتر و چاپگر کابل جدا دارد.", "vector": true},
+  "hotel":{"de": "Hotel · Vom Gebäudeverteiler führt eine eigene Leitung zu jedem Etagenverteiler.", "fa": "هتل · از توزیع‌کنندهٔ ساختمان برای توزیع‌کنندهٔ هر طبقه یک مسیر جدا کشیده شده است.", "vector": true},
+  "campus":{"de": "Fitnessstudio und Schwimmbad · 82 und 68 Anschlusspunkte ergeben 150. Die Gebäude verbindet Glasfaser.", "fa": "باشگاه و استخر · ۸۲ و ۶۸ نقطهٔ اتصال، در مجموع ۱۵۰ نقطه. فیبر دو ساختمان را به هم وصل می‌کند.", "vector": true},
   "netz":{"src": "assets/fu10/netz.png", "width": 862, "height": 558, "de": "Vernetzte Arbeitsplätze", "fa": "کامپیوترهای متصل به شبکه"},
   "buero":{"src": "assets/fu10/buero.png", "width": 1296, "height": 860, "de": "Büro und Lager mit Switches, Access Points und zentralen Diensten", "fa": "نقشهٔ دفتر و انبار با سوئیچ، اکسس‌پوینت و سرور"},
   "lanwan":{"src": "assets/fu10/lanwan.png", "width": 880, "height": 274, "de": "Zwei LANs über eine WAN-Verbindung", "fa": "دو شبکهٔ محلی با یک ارتباط گسترده"},
@@ -822,14 +854,16 @@ function fu10Index(){
  }).join('')}</div>`;
 }
 // The original scan is always available, including when a larger image fails to load.
-const fu10Photos={nic:'assets/fu10/nic-copper.webp',nic2:'assets/fu10/nic-fiber.webp'};
+const fu10Photos={rj45:'assets/fu10/rj45-detail.webp',nic:'assets/fu10/nic-copper.webp',nic2:'assets/fu10/nic-fiber.webp'};
 const fu10Failed=new Set();
 function fu10Art(key,original=false,eager=false){
  const pic=FU10.images[key],label=esc(pic[state.lang]);
  const diagram=!original&&typeof fu10Diagram==='function'?fu10Diagram(key,label):'';
  if(diagram)return diagram;
+ if(!pic.src)return '';
+ const highRes=key==='dom'?' srcset="assets/fu10/dom-print.jpg 1x"':'';
  const hd=!original&&!fu10Failed.has(key)&&fu10Photos[key];
- return `<img width="${hd?1536:pic.width}" height="${hd?1024:pic.height}" ${eager?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" src="${hd||pic.src}" alt="${label}"${hd?' data-hd="'+key+'"':''}>`;
+ return `<img width="${hd?1536:key==='dom'?486:pic.width}" height="${hd?1024:key==='dom'?257:pic.height}" ${eager?'loading="eager" fetchpriority="high"':'loading="lazy"'} decoding="async" src="${hd||pic.src}"${highRes} alt="${label}"${hd?' data-hd="'+key+'"':''}>`;
 }
 const fu10Expand='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>';
 function fu10Gallery(keys){
@@ -837,24 +871,28 @@ function fu10Gallery(keys){
  const adapters=keys==='nic nic2';
  return `<div class="fu-images${adapters?' fu-adapters':''}">${keys.split(' ').map(key=>{
   const pic=FU10.images[key],label=esc(pic[state.lang]),art=fu10Art(key,false,adapters);
-  const enhanced=art.startsWith('<svg')||art.includes('data-hd=');
+  if(!art)return '';
+  const enhanced=pic.src&&(art.startsWith('<svg')||art.includes('data-hd='));
+  const credit=pic.ai||art.includes('data-hd=')?'<small>'+tr('KI-Illustration','تصویرسازی با هوش مصنوعی')+'</small>':'';
   const caption=key==='nic'?tr('Kupfer · RJ45','کابل مسی · RJ45'):key==='nic2'?tr('Glasfaser','فیبر نوری'):label;
   return `<figure><button class="fu-picture" type="button" data-act="fu-picture" data-picture="${key}" ${enhanced?'data-original="'+pic.src+'"':''} aria-haspopup="dialog" aria-label="${tr('Vergrößern','بزرگ‌نمایی')} · ${label}">
    <span class="fu-stage">${art}</span>
-   <span class="fu-caption"><bdi>${caption}</bdi><span class="fu-expand">${fu10Expand}</span></span>
+   <span class="fu-caption"><span><bdi>${caption}</bdi>${credit}</span><span class="fu-expand">${fu10Expand}</span></span>
   </button></figure>`
  }).join('')}</div>`;
 }
 function fu10Open(key,original=false){
  const picture=FU10.images[key];
- if(!picture?.src)return;
+ if(!picture)return;
  const title=esc(picture[state.lang]);
  const hd=fu10Photos[key]&&!fu10Failed.has(key);
  const drawing=fu10Art(key,false,true);
+ if(!drawing)return;
  const diagram=drawing.startsWith('<svg');
- const isOriginal=original||!(hd||diagram);
+ const compare=!!picture.src&&(hd||diagram);
+ const isOriginal=compare&&original;
  const label=hd?tr('KI-Illustration','بازسازی با هوش مصنوعی'):tr('Schaubild','نمودار');
- const options=(hd||diagram)?`<div class="fu-versions" role="group" aria-label="${tr('Ansicht','نمای تصویر')}">
+ const options=compare?`<div class="fu-versions" role="group" aria-label="${tr('Ansicht','نمای تصویر')}">
   ${button('fu-source',label,'','data-version="drawing" aria-pressed="'+!isOriginal+'"')}
   ${button('fu-source',tr('Original','تصویر اصلی'),'','data-version="original" aria-pressed="'+isOriginal+'"')}
  </div>`:'';
@@ -907,6 +945,7 @@ function fu10Fallback(img){
  for(const target of document.querySelectorAll('img[data-hd="'+key+'"]')){
   const pic=FU10.images[key];
   delete target.dataset.hd;
+  target.closest('.fu-picture')?.querySelector('.fu-caption small')?.remove();
   target.width=pic.width;target.height=pic.height;target.src=pic.src;
  }
  if(modal.open&&modal.querySelector('.fu-viewer')?.dataset.key===key)fu10Open(key,true);
@@ -915,8 +954,27 @@ function fu10Note(k){
  const group=FU10.chapters.find(g=>g.keys.includes(k));
  return group.extra?`<p class="fu-source">${tr('Ergänzung zum Unterricht · Eigenständige Lektion zum genannten Thema.','تکمیلی · این درس جداگانه براساس عنوان موضوع نوشته شده است.')}</p>`:'';
 }
+// Place new visuals with their worked examples, leaving existing section content intact.
+const fu10StepArt={
+ dienste:{0:'roles'},netzplan:{2:'access'},schichten:{0:'phone-model',3:'encap'},
+ mac:{0:'mac48',1:'mac-bits'},schutz:{2:'gateway-check'},
+ rj45:{3:'patch-pins'},kupfer:{1:'shield'},lwl:{1:'light-pattern'},poe:{1:'poe-budget'},
+ planung:{0:'autohaus',1:'hotel',3:'campus'},ipv4:{0:'octet'},maske:{1:'and26'},
+ 'ipv4-uebung':{1:'block27'},'ip-praxis':{2:'two-lans'},phishing:{0:'red-flags'},
+ wlan:{0:'roaming',2:'vlan-path'},funk:{1:'signal'}
+};
+function fu10StepVisual(key,index,pictures){
+ let html=pictures&&key!=='nic'&&key!=='pt'?fu10Gallery(pictures):'';
+ html+=fu10Gallery(fu10StepArt[key]?.[index]);
+ if(key==='schichten'&&index===0){
+  html+=`<details class="fu-analogy"><summary>${tr('Telefonbeispiel · Bilder aus dem Unterricht','مثال تلفن · تصویرهای کلاس')}${icon('down',18)}</summary>
+  ${fu10Gallery('speaker-a speaker-b translator-a translator-b phone-a phone-b')}</details>`;
+ }
+ return html;
+}
 function fu10Visual(k){
- return fu10Gallery(({geraete:'netz',netzarten:'lanwan',kopplung:'repeater hub bridge switch',verkabelung:'strecke',nic:'nic nic2',pt:'pt'})[k]);
+ if(k==='verkabelung')return fu10Gallery('lanrack')+fu10Gallery('strecke');
+ return fu10Gallery(({geraete:'netz',netzarten:'lanwan',kopplung:'repeater hub bridge switch',wlan:'accesspoint',zuordnung:'osi-map',nic:'nic nic2',pt:'pt'})[k]);
 }
 function fu10Pins(){
  const palette={o:['#eb8921','Orange','نارنجی'],g:['#279456','Grün','سبز'],b:['#277ad7','Blau','آبی'],r:['#815036','Braun','قهوه‌ای']};

@@ -13,7 +13,7 @@ const result=vm.runInContext(`(()=>{
   for(let i=0;i<n;i++)assert.equal(cardById.get(id+'/'+k+'/'+i)?.lesson,id+'/'+k);
  }
  const valid=x=>assert.ok(typeof x==='string'&&x.trim().length);
- const used=new Set();
+ const used=new Set(),shown=new Set();
  for(const language of ['de','fa']){
   state.grade='10';state.lang=lang=language;
   const html=course(c);
@@ -35,8 +35,11 @@ const result=vm.runInContext(`(()=>{
     assert.equal(photos.split('loading="eager"').length,3);
     assert.ok(!photos.includes('<details'));
    }
+   assert.ok(reader.includes('data-picture="'),key);
    for(const a of reader.matchAll(/data-picture="([^"]+)"/g)){
-    const pic=FU10.images[a[1]];valid(pic[lang]);assert.ok(reader.includes(pic.src));used.add(pic.src);
+    const pic=FU10.images[a[1]];valid(pic[lang]);shown.add(a[1]);
+    if(pic.src){assert.ok(reader.includes(pic.src));used.add(pic.src)}
+    else assert.ok(pic.vector&&reader.includes(fu10Diagram(a[1],esc(pic[lang]))));
    }
    if(!l.cardPrompt)continue;
    for(const x of [l.title,l.goal,l.definition,l.explanation,l.example,l.mistake,l.summary,l.q,l.feedback,l.cardPrompt])valid(x);
@@ -68,12 +71,13 @@ const result=vm.runInContext(`(()=>{
    for(const line of questions)for(const part of line){assert.equal(part.split('|').length,2);part.split('|').forEach(valid)}
   }
  }
- assert.equal(used.size,48);
+ assert.equal(used.size,58);
+ assert.equal(shown.size,Object.keys(FU10.images).length);
  const artKeys=Object.keys(FU10.images);
- assert.equal(artKeys.filter(k=>fu10Diagram(k,'')).length,20);
+ assert.equal(artKeys.filter(k=>fu10Diagram(k,'')).length,44);
  for(const k of artKeys){
   const pic=FU10.images[k],art=fu10Art(k),original=fu10Art(k,true);
-  assert.ok(original.includes('src="'+pic.src+'"'));
+  if(pic.src)assert.ok(original.includes('src="'+pic.src+'"'));
   assert.ok(art.includes(esc(pic[lang])));
   assert.doesNotMatch(art,/undefined|NaN|<script/);
   if(art.includes('<svg'))assert.match(art,/viewBox="0 0 [0-9]+ [0-9]+"/);
@@ -81,12 +85,13 @@ const result=vm.runInContext(`(()=>{
  for(const [key,expected] of Object.entries({
   'dom-a':{hub:3,pc:3}, 'dom-b':{hub:2,pc:6,switch:1,router:1},
   'dom-c':{pc:4,switch:3,router:1}, dom:{pc:8,hub:1,switch:4,router:2},
+  pt:{pc:4,switch:3,router:1,server:1}, autohaus:{pc:8,printer:4,switch:2},
   router:{pc:4,switch:2,router:1}, switch:{pc:6,switch:3,server:1}
  })){
   const drawing=fu10Art(key);
   for(const [type,count] of Object.entries(expected))assert.equal(drawing.split('data-node="'+type+'"').length-1,count,key+' '+type);
  }
- for(const k of ['nic','nic2']){
+ for(const k of ['nic','nic2','rj45']){
   fu10Failed.add(k);
   assert.ok(fu10Art(k).includes(FU10.images[k].src));
   fu10Failed.delete(k);
@@ -95,16 +100,16 @@ const result=vm.runInContext(`(()=>{
  assert.equal(fu10Recall.dienste.length,6);
  return [...used];
 })()`,ctx);
-for(const file of [...result,'assets/fu10/nic-copper.webp','assets/fu10/nic-fiber.webp']){
+for(const file of [...result,'assets/fu10/nic-copper.webp','assets/fu10/nic-fiber.webp','assets/fu10/rj45-detail.webp','assets/fu10/dom-print.jpg']){
  const src=path.join(__dirname,'..',file);
  assert.ok(fs.statSync(src).size>500,file);
  assert.ok(read('sw.js').includes("'./"+file+"'"),file);
 }
-console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, 48 images and 16 review prompts verified.');
+console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, gallery coverage for all lessons and 16 review prompts verified.');
 
 const precache=read('sw.js'), entry=read('index.html');
 for(const file of ['auth.js','learning-library.js','lernraum.js','lernraum.css','fu10-diagrams.js','learning-fuit10.js']){
- const src=file+'?v='+(['auth.js','learning-library.js'].includes(file)?'fuit14':'fu17');
+ const src=file+'?v='+(['auth.js','learning-library.js'].includes(file)?'fuit14':'fu18');
  assert.ok(entry.includes('"'+src+'"'),src);
  assert.ok(precache.includes("'./"+src+"'"),src);
 }
