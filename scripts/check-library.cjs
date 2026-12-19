@@ -61,7 +61,7 @@ vm.runInContext(String.raw`
   }
  }
  assert.ok(collectionResults('lessons','FU IT').includes('#lesson/k10-fuit/osi'));
- assert.ok(collectionResults('decks','Präfix').includes('Präfix'));
+ for(const [locale,term] of Object.entries({de:'Präfix',fa:'پیشوند',en:'Prefix'})){state.lang=lang=locale;assert.ok(collectionResults('decks','Präfix').includes(term));} state.lang=lang='fa';
  assert.ok(collectionResults('lessons','پایگاه داده').includes('#lesson/aeup/er'));
  for(const [id,n] of [['all',851],['archive',101]]){
   study.limit='all';

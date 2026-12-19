@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v20-practice-20261219';
+var CACHE = 'lernova-v21-trilingual-20261219';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './lernraum-languages.js?v=lang19',
@@ -17,9 +17,9 @@ var PRECACHE = [
   './ap-question-trainer.js?v=lang19',
   './ap-question-trainer.css?v=lang19',
   './learning-archive.js',
-  './learning-library.js?v=practice20',
+  './learning-library.js?v=tri21',
   './fu10-diagrams.js?v=fu18',
-  './learning-fuit10.js?v=lang19',
+  './learning-fuit10.js?v=tri21',
   './assets/fu10/accesspoint.webp',
   './assets/fu10/dom-print.jpg',
   './assets/fu10/lanrack.webp',
@@ -83,8 +83,9 @@ var PRECACHE = [
   './assets/fu10/switch.png',
   './assets/fu10/web.jpg',
   './lesson-practice-data.js?v=practice20',
-  './lesson-practice.js?v=practice20',
-  './lernraum.js?v=practice20',
+  './lesson-practice-i18n.js?v=tri21',
+  './lesson-practice.js?v=tri21',
+  './lernraum.js?v=tri21',
   './lernraum-icons.js',
   './lernraum.css?v=practice20',
   './assets/lumo.webp',
@@ -297,7 +298,7 @@ function staleWhileRevalidate(request) {
     // for a future release. Other documents keep their offline fallback.
     var url = new URL(request.url);
     var pinned = url.searchParams.has('v') &&
-      /\/(?:lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data)?\.js|auth\.js)$/.test(url.pathname);
+      /\/(?:lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data|-i18n)?\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);
