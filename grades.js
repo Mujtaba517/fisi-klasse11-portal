@@ -14,9 +14,9 @@ var GRADE_CATALOG = {
     subjects: [
       'it-systeme.html',
       'it-technik.html',
-      'aeup.html',
-      'bgwp.html',
       'fachpraxis.html',
+      'bgwp.html',
+      'aeup.html',
       'pug.html'
     ]
   },
@@ -48,6 +48,7 @@ var GRADE_CATALOG = {
     ['grade12','pathway12','server12','security12','project12','ihkMethods','countCards'].forEach(function(key,i){
       translations[lang][key]=extra[lang][i];
     });
+    translations[lang].supplement11 = {de:'Zusatzmodul', fa:'بخش تکمیلی', en:'Extra module'}[lang];
     translations[lang].grade12Title=translations[lang].grade12;
   });
 })();

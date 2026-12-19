@@ -12,8 +12,8 @@
 <meta name="description" content="Lernova – Fachinformatik verstehen und üben. Klassen 10, 11 und 12.">
 <script src="supabase-config.js"></script>
 <script src="supabase-lite.js"></script>
-<script src="auth.js?v=fuit14"></script>
-<link rel="stylesheet" href="lernraum.css?v=lang19">
+<script src="auth.js?v=practice20"></script>
+<link rel="stylesheet" href="lernraum.css?v=practice20">
 <link rel="stylesheet" href="learning-updates.css?v=20261218-nav">
 <link rel="stylesheet" href="learning-osi.css?v=1">
 <link rel="stylesheet" href="ap-training.css?v=20261217-merged">
@@ -34,8 +34,10 @@
 <script defer src="learning-archive.js"></script>
 <script defer src="fu10-diagrams.js?v=fu18"></script>
 <script defer src="learning-fuit10.js?v=lang19"></script>
-<script defer src="learning-library.js?v=lang19"></script>
-<script defer src="lernraum.js?v=lang19"></script>
+<script defer src="learning-library.js?v=practice20"></script>
+<script defer src="lesson-practice-data.js?v=practice20"></script>
+<script defer src="lesson-practice.js?v=practice20"></script>
+<script defer src="lernraum.js?v=practice20"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -55,7 +57,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v19-languages-20261219') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v20-practice-20261219') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });

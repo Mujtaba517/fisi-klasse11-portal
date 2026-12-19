@@ -52,22 +52,6 @@ function lessonHtml(id) {
   return renderLessonBody(entry);
 }
 
-var QUIZ_PARTS = window.QUIZ_PARTS || {};
-var QUIZ_SRC = {
-  'it-systeme.html': 'quiz/it-systeme.js',
-  'it-technik.html': 'quiz/it-technik.js',
-  'aeup.html': 'quiz/aeup.js',
-  'bgwp.html': 'quiz/bgwp.js',
-  'fachpraxis.html': 'quiz/fachpraxis.js',
-  'pug.html': 'quiz/pug.js',
-  'k10-fuit.html': 'quiz/k10-fuit.js',
-  'k10-ittechnik.html': 'quiz/k10-ittechnik.js',
-  'k10-aeup.html': 'quiz/k10-aeup.js',
-  'k10-bgwp.html': 'quiz/k10-bgwp.js',
-  'k10-projekt.html': 'quiz/k10-projekt.js',
-  'k10-pug.html': 'quiz/k10-pug.js'
-};
-
 function richText(value) {
   return escapeLesson(value)
     .replace(/`([^`]+)`/g, '<code dir="ltr" class="bdi-ltr">$1</code>')
@@ -260,106 +244,14 @@ function renderLessonBody(entry) {
   return html;
 }
 
-function quizKeyFor(page) {
-  var src = QUIZ_SRC[page] || '';
-  return src.replace(/^quiz\//, '').replace(/\.js$/, '');
-}
-
-function loadQuiz(page) {
-  window.QUIZ_PARTS = window.QUIZ_PARTS || QUIZ_PARTS;
-  var src = QUIZ_SRC[page];
-  if (!src) return Promise.resolve([]);
-  var key = quizKeyFor(page);
-  if (window.QUIZ_PARTS[key]) return Promise.resolve(window.QUIZ_PARTS[key]);
-  return new Promise(function (resolve, reject) {
-    var script = document.createElement('script');
-    script.src = src;
-    script.onload = function () { resolve(window.QUIZ_PARTS[key] || []); };
-    script.onerror = function () { reject(new Error(src)); };
-    document.body.appendChild(script);
-  });
-}
-
-function txField(obj) {
-  if (!obj) return '';
-  var lang = lessonLang();
-  return obj[lang] || obj.de || obj.en || '';
-}
-
 function mountPractice(page, topicId, mount) {
-  loadQuiz(page).then(function (list) {
-    var pool = (list || []).filter(function (q) { return q.topic === topicId && q.type === 'single'; });
-    if (!pool.length) pool = (list || []).filter(function (q) { return q.topic === topicId; });
-    var preferred = pool.filter(function (q) { return q.id === 'aeup-er-card-side'; });
-    var fresh = pool.filter(function (q) { return !q.legacy; });
-    var question = preferred[0] || fresh[0] || pool[0];
-    if (!question) {
-      mount.innerHTML = '<p>' + escapeLesson(lessonLabel('noPractice')) + '</p>';
-      return;
-    }
-    var picked = null;
-    var attempted = false;
-    function choiceText(key) {
-      var choices = txField(question.choices);
-      if (!Array.isArray(choices)) return key;
-      var found = choices.filter(function (c) { return c.key === key; })[0];
-      return found ? found.text : key;
-    }
-    function draw() {
-      var choices = txField(question.choices);
-      var buttons = (Array.isArray(choices) ? choices : []).map(function (c) {
-        var on = picked === c.key ? ' aria-pressed="true"' : ' aria-pressed="false"';
-        return '<button type="button" data-choice="' + escapeLesson(c.key) + '"' + on + '><bdi dir="ltr">' + escapeLesson(c.text) + '</bdi></button>';
-      }).join('');
-      mount.innerHTML = '<p>' + richText(txField(question.q)) + '</p>'
-        + '<div class="practice-options">' + buttons + '</div>'
-        + '<div class="practice-actions"><button type="button" class="btn btn-primary" data-check>' + escapeLesson(lessonLabel('checkAnswer')) + '</button></div>'
-        + '<div class="practice-feedback" hidden></div>';
-      mount.querySelectorAll('[data-choice]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          picked = btn.getAttribute('data-choice');
-          mount.querySelectorAll('[data-choice]').forEach(function (other) {
-            other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
-          });
-        });
-      });
-      mount.querySelector('[data-check]').addEventListener('click', grade);
-    }
-    function grade() {
-      if (!picked) return;
-      attempted = true;
-      var right = (question.answer || [])[0];
-      var ok = picked === right;
-      var box = mount.querySelector('.practice-feedback');
-      box.hidden = false;
-      var explain = richText(txField(question.explain));
-      box.innerHTML = '';
-      box.classList.remove('is-right', 'is-wrong');
-      box.classList.add(ok ? 'is-right' : 'is-wrong');
-      if (window.lernovaGuide) lernovaGuide(box, ok ? 'celebrate' : 'encourage');
-      if (ok) {
-        box.insertAdjacentHTML('beforeend', '<p><strong>' + escapeLesson(lessonLabel('practiceRight')) + '</strong> ' + explain + '</p>');
-        if (typeof recordActivity === 'function') recordActivity(page, topicId, { title: topicId, checked: true });
-      } else {
-        box.insertAdjacentHTML('beforeend', '<p><strong>' + escapeLesson(lessonLabel('practiceWrong')) + '</strong> ' + explain + '</p>'
-          + '<div class="practice-actions"><button type="button" class="btn btn-soft" data-retry>' + escapeLesson(lessonLabel('tryAgain')) + '</button>'
-          + '<button type="button" class="btn btn-primary" data-reveal>' + escapeLesson(lessonLabel('showAnswer')) + '</button></div>');
-        box.querySelector('[data-retry]').addEventListener('click', function () {
-          picked = null;
-          draw();
-        });
-        box.querySelector('[data-reveal]').addEventListener('click', function () {
-          if (!attempted) return;
-          var note = document.createElement('p');
-          note.innerHTML = '<strong>' + escapeLesson(lessonLabel('answerLabel')) + '</strong> <bdi dir="ltr">' + escapeLesson(choiceText(right)) + '</bdi>';
-          box.appendChild(note);
-        });
-      }
-    }
-    draw();
-  }).catch(function () {
-    mount.innerHTML = '<p>' + escapeLesson(lessonLabel('noPractice')) + '</p>';
-  });
+  var course = page.replace(/\.html$/, '');
+  var link = document.createElement('a');
+  link.className = 'btn btn-primary';
+  link.href = 'index.html#test/' + encodeURIComponent(course) + '/' + encodeURIComponent(topicId);
+  var text = { de:'Übungsset zur Lektion starten', fa:'شروع تمرین‌های این درس', en:'Start lesson practice' };
+  link.textContent = text[lessonLang()] || text.de;
+  mount.replaceChildren(link);
 }
 
 var stepMemory = {};
@@ -416,9 +308,9 @@ function renderLessonDocument(page, id, list, openPractice) {
   for (var i = 0; i < list.length; i++) if (list[i].id === id) index = i;
   var prev = index > 0 ? list[index - 1] : null;
   var next = index >= 0 && index < list.length - 1 ? list[index + 1] : null;
-  var subject = pack && pack.subject ? (pack.subject[lessonLang()] || pack.subject.de) : page;
+  var subject = document.querySelector('h1')?.textContent.trim() || pack?.subject?.de || page;
   var gradeKey = pack && pack.grade === '10' ? 'grade10' : 'grade11';
-  var quiz = (pack && pack.quiz) || 'quiz.html';
+  var quiz = 'index.html#quiz/' + page.replace(/\.html$/, '');
   var cards = lessonDeck(page);
   var banner = page === 'it-systeme.html'
     ? '<p class="placeholder-banner">' + escapeLesson(lessonLabel('placeholderBanner')) + '</p>'
