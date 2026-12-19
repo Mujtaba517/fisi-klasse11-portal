@@ -68,7 +68,7 @@ const result=vm.runInContext(`(()=>{
   for(const [k,questions] of Object.entries(fu10Recall)){
    const markup=fu10RecallView(k);
    assert.ok(!markup.includes('details open'));
-   for(const line of questions)for(const part of line){assert.equal(part.split('|').length,2);part.split('|').forEach(valid)}
+   for(const line of questions)for(const part of line){assert.equal(part.split('|').length,3);part.split('|').forEach(valid)}
   }
  }
  assert.equal(used.size,58);
@@ -108,9 +108,10 @@ for(const file of [...result,'assets/fu10/nic-copper.webp','assets/fu10/nic-fibe
 console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, gallery coverage for all lessons and 16 review prompts verified.');
 
 const precache=read('sw.js'), entry=read('index.html');
-const practiceAssets=['lesson-practice-data.js', 'lesson-practice.js', 'lernraum.js', 'lernraum.css', 'learning-library.js'];
+const translatedAssets=['lesson-practice.js', 'lesson-practice-i18n.js', 'lernraum.js', 'learning-library.js', 'learning-fuit10.js'];
+const practiceAssets=['lesson-practice-i18n.js','lesson-practice-data.js', 'lesson-practice.js', 'lernraum.js', 'lernraum.css', 'learning-library.js'];
 for(const file of ['auth.js',...practiceAssets,'ap-training.js','lernraum-languages.js','fu10-diagrams.js','learning-fuit10.js']){
- const src=file+'?v='+(practiceAssets.includes(file)?'practice20':file==='auth.js'?'practice20':file==='fu10-diagrams.js'?'fu18':'lang19');
+ const src=file+'?v='+(translatedAssets.includes(file)?'tri21':practiceAssets.includes(file)?'practice20':file==='auth.js'?'practice20':file==='fu10-diagrams.js'?'fu18':'lang19');
  assert.ok(entry.includes('"'+src+'"'),src);
  assert.ok(precache.includes("'./"+src+"'"),src);
 }

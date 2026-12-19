@@ -298,6 +298,9 @@ window.QUIZ_PARTS = QUIZ_PARTS;
     const L = t();
     const item = session.items[index];
     const q = item.src;
+    // Keep the shuffled keys and current picks when the locale changes.
+    const labels = new Map((q.choices?.[lang()] || []).map(c => [c.key,c.text]));
+    item.choices.forEach(c => { c.text = labels.get(c.key); });
     const total = session.items.length;
     const stem = tx(q.q);
     let body = '';
@@ -436,12 +439,21 @@ window.QUIZ_PARTS = QUIZ_PARTS;
 
   if (document.getElementById('quizRoot')) boot();
   else document.addEventListener('DOMContentLoaded', boot);
-  document.addEventListener('fisi-lang', function () {
-    if (mode === 'pick') renderPick();
-  });
+  let displayed = lang();
+  function refreshLanguage() {
+    if (displayed === lang()) return;
+    displayed = lang();
+    if (mode !== 'run') return boot();
+    const draft = document.getElementById('qShort');
+    if (draft) session.items[index].text = draft.value;
+    const graded = document.getElementById('qFeedback')?.hidden === false;
+    renderRun();
+    if (graded) gradeCurrent();
+  }
+  document.addEventListener('fisi-lang', refreshLanguage);
   const previous = window.setLang;
   window.setLang = function (code) {
     if (typeof previous === 'function') previous(code);
-    if (mode === 'pick') renderPick();
+    refreshLanguage();
   };
 })();

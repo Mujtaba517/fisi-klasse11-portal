@@ -4,7 +4,7 @@ function archiveBank(){
  return window.LernovaArchive.map(({de,def,lesson})=>{
   const c=courseOf(lesson);
   return {id:'archive/'+c.id+'/'+encodeURIComponent(de),lesson,grade:c.grade,course:c.id,
-   type:'term',front:{de,fa:de},back:{de:def.de,fa:def.fa,en:def.en}};
+   type:'term',front:{de,en:ARCHIVE_LABELS[de][0],fa:ARCHIVE_LABELS[de][1]},back:{de:def.de,fa:def.fa,en:def.en}};
  });
 }
 function className(g){return tr('Klasse ','صنف ')+num(g)}

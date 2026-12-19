@@ -95,6 +95,7 @@
   </footer>
   <script src="script.js"></script>
   <script src="learning-archive.js"></script>
+  <script src="lesson-practice-i18n.js?v=tri21"></script>
   <script>
     const cards = window.LernovaArchive.slice();
 
@@ -116,7 +117,7 @@
       const l = lang();
       const t = ui[l] || ui.fa;
 
-      document.getElementById('cardTerm').textContent = c.de;
+      document.getElementById('cardTerm').textContent = l === 'de' ? c.de : ARCHIVE_LABELS[c.de][l === 'fa' ? 1 : 0];
       document.getElementById('cardHint').textContent = t.hint;
       const meaning = (c.def && (c.def[l] || c.def.de)) || '';
       document.getElementById('cardMeaning').textContent = meaning;

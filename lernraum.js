@@ -41,6 +41,7 @@ const escapeText=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const esc=escapeText;
 // The same account, course records and study history are used in each layout.
 LernovaOSI.install(REVISED);
+LernovaPractice.updatePersian(REVISED);
 const overviews=new Map();
 for(const c of CATALOG)for(const k of c.order){
  const entry=LernovaLocale.overview(c,k);
@@ -138,6 +139,17 @@ function lessonTitle(id,locale){
 const title=id=>lessonTitle(id,state.lang);
 for(const card of cards){
  const reading=overviews.get(card.lesson);
+ const locale=LESSON_LOCALES[card.lesson];
+ if(card.type==='term'){
+  const [en,fa,description]=locale.terms[card.front.de];
+  Object.assign(card.front,{en,fa});
+  card.back.en=description;
+ }
+ if(card.type==='practice'){
+  const [prompt,options,feedback]=locale.start;
+  card.front.en=prompt;
+  card.back.en=options[lessons[card.lesson].de.answer]+' — '+feedback;
+ }
  if(card.type==='concept'&&reading){
   card.front.en='Explain “'+lessonTitle(card.lesson,'en')+'” in your own words.';
   card.back.en=reading.definition;
@@ -496,7 +508,7 @@ function round(){
  }
  return heading+`<section class="exercise">${top}${question()}</section>`;
 }
-const currentQuestion=()=>contentFor(run.items[run.index]);
+const currentQuestion=()=>run.items[run.index][state.lang];
 const practiceKinds={
  start:['Einstieg','شروع','Warm-up'],case:['Praxisfall','مثال عملی','Case study'],
  task:['Aufgabe','مسئله','Problem'],concept:['Fachwissen','مفاهیم','Concepts']
@@ -509,7 +521,7 @@ function question(){
  const context=run.mode==='quiz'?` · ${esc(title(item.lesson))}`:'';
  const note=q.notes?.[run.missed];
  const contrast=note?`<p dir="auto">${LernovaLocale.translate(state.lang,'Zum Vergleich','برای مقایسه','Compare')} · ${esc(note)}</p>`:'';
- return `<div class="question-kind">${kind}${context}</div><h2 dir="auto"${q.promptLang==='de'||state.lang==='en'?' lang="de"':''}>${esc(q.q)}</h2><div class="answers">${choice}</div>
+ return `<div class="question-kind">${kind}${context}</div><h2 dir="${state.lang==='fa'?'rtl':'ltr'}" lang="${state.lang}">${esc(q.q)}</h2><div class="answers">${choice}</div>
  ${show?`<div role="status" class="help"><strong>${run.solved?tr('Richtig!','درست است!'):tr('Lösung','پاسخ درست')} · ${esc(q.options[q.answer])}</strong><p dir="auto">${esc(q.feedback)}</p>${contrast}</div>`:
  (run.checked?`<p role="status" class="try">${tr('Noch nicht richtig. Versuche es erneut oder nutze einen Hinweis.','هنوز درست نیست. دوباره تلاش کن یا راهنمایی بگیر.')}</p>`:'')+q.hints.slice(0,run.hints).map((h,i)=>`<div class="help"><strong>${tr('Hinweis','راهنمایی')} ${num(i+1)}</strong><p dir="auto">${esc(h)}</p></div>`).join('')}
  <div class="actions">${show?button('next',run.index===run.items.length-1?tr('Ergebnis ansehen','دیدن نتیجه'):tr('Nächste Frage','سؤال بعدی'),'primary'):
