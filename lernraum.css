@@ -776,3 +776,15 @@ main .more-links a:hover{background:var(--soft)}
 .fu-picture:is([data-picture="osi-stack"],[data-picture="osi-map"],[data-picture="pt"],[data-picture="autohaus"],[data-picture="patch-pins"]) .fu-diagram{max-height:465px}
 .fu-picture[data-picture="light-pattern"] img{max-height:355px}
 .fu-images:empty{display:none}
+
+/* Long official subject names and case studies must fit narrow displays. */
+.bodycol h3,.intro h1,.intro p,.index-group summary span,.exercise h2,
+.exercise .choice span,.exercise .help,.question-kind {overflow-wrap:anywhere;hyphens:auto}
+.exercise .choice span{min-width:0;text-align:start}
+.question-kind{color:var(--green);font-size:.875rem;line-height:1.55;font-weight:650;margin-bottom:.5rem}
+.question-kind+h2{margin-top:0}
+
+.school-name{hyphens:auto;letter-spacing:-.02em}
+@media(max-width:480px){
+ .intro h1:has(.school-name){font-size:clamp(1.22rem,6.45vw,1.65rem);text-wrap:balance}
+}

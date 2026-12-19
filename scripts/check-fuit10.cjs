@@ -50,7 +50,7 @@ const result=vm.runInContext(`(()=>{
    for(const x of l.sections){valid(x.title);valid(x.body);assert.ok(l.explanation.includes(x.body))}
    for(const x of [...l.hints,...l.options,...l.terms.flat()])valid(x);
    setup('test',key);
-   const renderQuiz=()=>question(record);
+   const renderQuiz=()=>question();
    for(const n of [0,1,2]){
     run.hints=n;
     const view=renderQuiz();
@@ -108,8 +108,9 @@ for(const file of [...result,'assets/fu10/nic-copper.webp','assets/fu10/nic-fibe
 console.log('FU-IT 10, both languages, 11 chapters, 33 lessons, 221 cards, gallery coverage for all lessons and 16 review prompts verified.');
 
 const precache=read('sw.js'), entry=read('index.html');
-for(const file of ['auth.js','learning-library.js','ap-training.js','lernraum-languages.js','lernraum.js','lernraum.css','fu10-diagrams.js','learning-fuit10.js']){
- const src=file+'?v='+(file==='auth.js'?'fuit14':file==='fu10-diagrams.js'?'fu18':'lang19');
+const practiceAssets=['lesson-practice-data.js', 'lesson-practice.js', 'lernraum.js', 'lernraum.css', 'learning-library.js'];
+for(const file of ['auth.js',...practiceAssets,'ap-training.js','lernraum-languages.js','fu10-diagrams.js','learning-fuit10.js']){
+ const src=file+'?v='+(practiceAssets.includes(file)?'practice20':file==='auth.js'?'practice20':file==='fu10-diagrams.js'?'fu18':'lang19');
  assert.ok(entry.includes('"'+src+'"'),src);
  assert.ok(precache.includes("'./"+src+"'"),src);
 }
@@ -117,7 +118,7 @@ for(const file of ['auth.js','learning-library.js','ap-training.js','lernraum-la
 // Simulate an older cache during the first visit after deployment.
 const sw={self:{addEventListener(){}},URL};
 vm.runInNewContext(precache,sw);
-for(const asset of ['lernraum-languages.js','ap-question-trainer.js','ap-question-trainer.css','ap-training.js','lernraum.js','lernraum.css','fu10-diagrams.js','learning-fuit10.js']){
+for(const asset of ['lernraum-languages.js','ap-question-trainer.js','ap-question-trainer.css','ap-training.js',...practiceAssets,'fu10-diagrams.js','learning-fuit10.js']){
  const url='https://example.test/portal/'+asset+'?v=next';
  let options;
  sw.caches={open(){return{then(fn){return fn({match(_,opts){options=opts;return{then(){}}}})}}}};

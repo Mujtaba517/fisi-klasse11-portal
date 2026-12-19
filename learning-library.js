@@ -8,14 +8,27 @@ function archiveBank(){
  });
 }
 function className(g){return tr('Klasse ','صنف ')+num(g)}
+const SCHOOL11 = Object.freeze({
+  "it-systeme": "IT-Systeme (FU-IT)",
+  "it-technik": "IT-Technik (IT-Tec)",
+  "fachpraxis": "Fachpraxis IT Plusprogramm (Fp-Plus)",
+  "bgwp": "Betriebs- und Gesamtwirtschaftliche Prozesse (BGWP)",
+  "aeup": "Anwendungsentwicklung und Programmierung (AEuP)",
+  "pug": "Politik und Gesellschaft (PuG)"
+});
 function courseName(c){
- const code=({'k10-aeup':'AEuP','k10-fuit':'FU-IT','k10-bgwp':'BGWP',aeup:'AEuP',bgwp:'BGWP',pug:'PuG','k10-pug':'PuG'})[c.id];
+ if(SCHOOL11[c.id])return SCHOOL11[c.id];
+ const code=({'k10-aeup':'AEuP','k10-fuit':'FU-IT','k10-bgwp':'BGWP','k10-pug':'PuG'})[c.id];
  return (code?code+' · ':'')+label(c);
+}
+function courseMarkup(c){
+ const name=esc(courseName(c));
+ return SCHOOL11[c.id]?`<bdi lang="de" dir="ltr" class="school-name">${name}</bdi>`:name;
 }
 function tally(n,de,fa){return num(n)+' '+tr(de,fa)}
 function classStats(g){
  const cs=courses.filter(c=>c.grade===g);
- return [tally(cs.length,'Fächer','مضمون'),tally(cs.reduce((n,c)=>n+c.keys.length,0),'Lektionen','درس'),tally(bankFor(g).length,'Karten','کارت')].join(' · ');
+ return [tally(cs.filter(c=>c.id!=='ihk-methoden').length,'Fächer','مضمون'),tally(cs.reduce((n,c)=>n+c.keys.length,0),'Lektionen','درس'),tally(bankFor(g).length,'Karten','کارت')].join(' · ');
 }
 function libraryNav(page){
  const tabs=[
@@ -55,7 +68,7 @@ function collectionResults(page,query=''){
    const list=items.map((item,i)=>cardList?
      link('cards/'+item.id,`<span>${num(i+1)}</span><bdi>${esc(contentFor(item.front))}</bdi>${icon('right',16)}`,'index-item'):
      link('lesson/'+item,`${icon(videos?'video':state.done.includes(item)?'yes':'book',17)}<bdi>${esc(title(item))}</bdi>${icon('right',16)}`,'index-item')).join('');
-   groups+=`<details class="index-group" ${needle?'open':''}><summary>${subjectIcon(c)}<span>${esc(courseName(c))}</span><b>${num(items.length)}</b>${icon('down',18)}</summary>
+   groups+=`<details class="index-group" ${needle?'open':''}><summary>${subjectIcon(c)}<span>${courseMarkup(c)}</span><b>${num(items.length)}</b>${icon('down',18)}</summary>
     <div class="index-list">${link(route,(cardList?tr('Fach üben','تمرین مضمون'):tr('Zum Fach','مشاهدهٔ مضمون'))+icon('right',16),'textlink')}${list}</div></details>`;
   }
   if(count)html+=`<section class="index-class"><div class="section-head"><h2>${className(grade)}</h2><span>${num(count)} ${cardList?tr('Karten','کارت'):videos?tr('Videos','ویدیو'):tr('Lektionen','درس')}</span></div><div class="rows">${groups}</div></section>`;

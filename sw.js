@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v19-languages-20261219';
+var CACHE = 'lernova-v20-practice-20261219';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './lernraum-languages.js?v=lang19',
@@ -17,7 +17,7 @@ var PRECACHE = [
   './ap-question-trainer.js?v=lang19',
   './ap-question-trainer.css?v=lang19',
   './learning-archive.js',
-  './learning-library.js?v=lang19',
+  './learning-library.js?v=practice20',
   './fu10-diagrams.js?v=fu18',
   './learning-fuit10.js?v=lang19',
   './assets/fu10/accesspoint.webp',
@@ -82,9 +82,11 @@ var PRECACHE = [
   './assets/fu10/strecke.png',
   './assets/fu10/switch.png',
   './assets/fu10/web.jpg',
-  './lernraum.js?v=lang19',
+  './lesson-practice-data.js?v=practice20',
+  './lesson-practice.js?v=practice20',
+  './lernraum.js?v=practice20',
   './lernraum-icons.js',
-  './lernraum.css?v=lang19',
+  './lernraum.css?v=practice20',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',
@@ -112,7 +114,7 @@ var PRECACHE = [
   './styles.css',
   './admin-panel.js',
   './appearance.js',
-  './auth.js?v=fuit14',
+  './auth.js?v=practice20',
   './explainers-data.js',
   './grades.js',
   './guide.js',
@@ -295,7 +297,7 @@ function staleWhileRevalidate(request) {
     // for a future release. Other documents keep their offline fallback.
     var url = new URL(request.url);
     var pinned = url.searchParams.has('v') &&
-      /\/(?:lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|auth\.js)$/.test(url.pathname);
+      /\/(?:lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data)?\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);
