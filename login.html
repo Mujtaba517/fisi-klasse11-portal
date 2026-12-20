@@ -24,7 +24,7 @@
     } catch (e) {}
   </script>
   <script src="supabase-config.js"></script>
-  <script src="supabase-lite.js?v=accounts30"></script>
+  <script src="supabase-lite.js?v=accounts31"></script>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261110c" />
   <link rel="stylesheet" href="login-lumo.css?v=20261116cat" />
@@ -222,7 +222,7 @@
     }
 
     const libraryView = new URLSearchParams(window.location.search).get('view');
-    const dashboard = ['lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(libraryView) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(libraryView)
+    const dashboard = new URLSearchParams(window.location.search).get('return')==='admin' ? 'admin.html' : ['studio','lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(libraryView) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(libraryView)
       ? 'index.html#' + libraryView : 'index.html';
 
     async function doLogin(e) {
@@ -332,9 +332,8 @@
       }
     })();
 
-    if (sessionStorage.getItem('fisi-auth')) {
-      window.location.href = dashboard;
-    } else if (SB && SB.getSession() && !recoveryToken) {
+    if (!SB?.getSession()) SB?.clearTab();
+    if (SB && SB.getSession() && !recoveryToken) {
       SB.restore().then(ok => { if (ok) window.location.href = dashboard; });
     }
   </script>

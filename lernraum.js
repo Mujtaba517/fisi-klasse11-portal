@@ -274,6 +274,7 @@ function course(c){
  const materials=c.grade!=='12'&&c.id!=='ihk-methoden'
   ?'<a class="textlink" href="'+c.id+'.html">'+icon('layers',18)+tr('Unterrichtsmaterial','مطالب تکمیلی درس')+'</a>':'';
  return head(courseMarkup(c),esc(tr(...c.desc)),grades())+`<div class="actions gap">${link('cards/'+c.id,icon('cards')+tally(bankFor(c.grade,c.id).length,'Karteikarten','فلش‌کارت'),'secondary')}${link('quiz/'+c.id,icon('training')+tr('Quiz starten','شروع آزمون'),'secondary')}${materials}</div>
+ ${window.LessonStudio?.block(c)||''}
  ${c.id==='k10-fuit'?fu10Index():'<div class="rows">'+c.keys.map(lessonRow).join('')+'</div>'}`;
 }
 function moreLinks(){
@@ -321,7 +322,7 @@ function accountPanel(){
   ${link('saved',icon('save')+tr('Gemerkt','ذخیره‌شده‌ها'))}
   ${moreLinks()}
   <a href="settings.html">${icon('settings')}${tr('Einstellungen','تنظیمات')}</a>
-  ${account.role==='admin'?`<a href="admin.html">${icon('shield')}${tr('Benutzer verwalten','مدیریت کاربران')}</a>`:''}
+  ${account.role==='admin'?`<a href="admin.html">${icon('shield')}${tr('Benutzer verwalten','مدیریت کاربران')}</a>${link('studio',icon('book')+LessonStudio.studioLabel())}`:''}
   ${button('size','Aa '+tr('Schriftgröße','اندازهٔ نوشته')+' · '+['100%','110%','120%'][state.textSize])}
   ${button('lumo',icon('sun')+tr('Pause mit Lumo','استراحت با لوما'))}
  </div><h3>${tr('Startansicht','طرح صفحهٔ خانه')}</h3>
@@ -425,6 +426,7 @@ function lessonView(id){
  ${l.remember?.length&&!LernovaOSI.keys.includes(id)?`<section><h2>${tr('Zum Mitnehmen','نکات کلیدی')}</h2><ul>${l.remember.map(x=>`<li dir="auto">${esc(x)}</li>`).join('')}</ul></section>`:''}
  ${l.summary&&!l.remember?.includes(l.summary)?textSection(tr('Kurz zusammengefasst','خلاصهٔ درس'),l.summary):''}
  ${lessonExamContext(c,k)}
+ ${window.LessonStudio?.block(c,k)||''}
  <div class="actions">${button('done',icon('yes',19)+tr(done?'Gelesen':'Als gelesen markieren',done?'خوانده شد':'خواندم'),'primary',`aria-pressed="${done}"`)}${link('test/'+id,tr('Verständnis prüfen','تمرین درس')+' · '+tally(LernovaPractice.size(id),'Fragen','سؤال'),'secondary')}${link('cards/'+c.id,icon('cards')+tr('Karteikarten','فلش‌کارت‌ها'),'textlink')}${next?link('lesson/'+next,tr('Nächste Lektion','درس بعدی'),'textlink'):''}</div>
  <p class="source">${tr('Quelle','منبع')} · ${sources(id)}</p></article>`;
 }
@@ -585,6 +587,7 @@ function render(scroll=false){
  if(page==='lesson'&&lessons[id])root.innerHTML=lessonView(id);
  else if(page==='course'&&byId(id))root.innerHTML=course(byId(id));
  else if(page==='courses')root.innerHTML=library();
+ else if(page==='studio')root.innerHTML=LessonStudio.template();
  else if(['lessons','decks','archive'].includes(page))root.innerHTML=collectionPage(page);
  else if(page==='practice')root.innerHTML=studyPage();
  else if(page==='ihk')root.innerHTML=examCenter();
@@ -604,6 +607,7 @@ function render(scroll=false){
    refreshRound()
  }else root.innerHTML=home();
  document.title=(page==='ap'?tr('AP-Training','تمرین AP'):root.querySelector('h1')?.textContent||tr('Lernraum','فضای یادگیری'))+' · Lernova';
+ if(['course','lesson','studio'].includes(page)&&window.LessonStudio&&root.querySelectorAll)LessonStudio.mount(id);
  if($('#find')){
   const was=$('#matches').innerHTML;
   const directory=['lessons','decks','archive','videos'].includes(page);
@@ -850,4 +854,11 @@ window.addEventListener('pageshow',event=>{
  if(event.persisted && !sessionStorage.getItem('fisi-auth')) location.replace('login.html');
 });
 // auth.js handles redirects and restoring a saved Supabase session.
-if (account.id || account.username || account.role || account.name) render();
+if (account.id || account.username || account.role || account.name) {
+ render();
+ if(window.LernovaSB?.getSession?.())window.LernovaSB.establish().then(rec=>{
+  if(!rec)return;
+  if(!rec.approved&&rec.role!=='admin'){window.LernovaSB.signOutLocal();location.replace('login.html');return}
+  if(rec.id===account.id&&rec.role!==account.role){account.role=rec.role;render()}
+ }).catch(()=>{});
+}

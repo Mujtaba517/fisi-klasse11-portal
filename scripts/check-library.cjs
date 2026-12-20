@@ -84,7 +84,7 @@ for(const id of ['ihk-methoden','k12-server','k12-security','k12-projekt']){
 }
 assert.doesNotMatch(materials,/grade12Empty/);
 const login=read('login.html');
-for(const view of ['lessons','decks','archive','videos','flashcards','course/k10-fuit','lesson/k10-fuit/nic','test/it-technik/baud','quiz/bgwp','course/pug','unrecognized']){
+for(const view of ['studio','lessons','decks','archive','videos','flashcards','course/k10-fuit','lesson/k10-fuit/nic','test/it-technik/baud','quiz/bgwp','course/pug','unrecognized']){
  const location={pathname:'/index.html',hash:'#'+view};
  vm.runInNewContext(read('auth.js'),{window:{location},sessionStorage:{getItem(){}},localStorage:{getItem(){}}});
  const target=new URL(location.href,'https://example.test/');
