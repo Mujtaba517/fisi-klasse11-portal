@@ -12,6 +12,7 @@ const response=(body,status=200)=>Response.json(body,{status});
 let handler,role='student',approved=false,created,updated;
 const account={id:'a',email:'abc@accounts.invalid'};
 const session={user:account,access_token:'test',refresh_token:'refresh',expires_in:3600};
+const target='bbbbbbbb-1111-2222-3333-444444444444';
 async function fetch(url,opts){
  const {pathname:path}=new URL(url);
  const body=opts.body&&JSON.parse(opts.body);
@@ -26,6 +27,10 @@ async function fetch(url,opts){
    return opts.headers.Authorization==='Bearer test'?response(account):response({},401);
  }
  if(path.endsWith('/profiles'))return response(url.includes('id=eq.b')?[{role:'student',approved:true,username:created.user_metadata.username}]:[{id:'a',username:'testuser',role,approved}]);
+ if(path.endsWith('/admin/users/'+target)){
+   assert.equal(opts.method,'PUT');assert.equal(opts.headers.apikey,'secret');
+   updated=body;return response({id:target});
+ }
  if(path.endsWith('/admin/users')){
    assert.equal(opts.headers.apikey,'secret');created=body;return response({id:'b'});
  }
@@ -61,5 +66,17 @@ const sb=window.LernovaSB;
  await sb.createStudent('newuser','long-password','user@example.org');
  assert.equal(created.email,'user@example.org');
  assert.equal(sb.getSession().user.id,'a');
+ const send=body=>handler(new Request('https://test.invalid/functions/v1/lernova-accounts',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({target,...body})}));
+ assert.equal((await send({action:'reset',password:'short'})).status,422);
+ assert.equal((await send({action:'reset',password:'replacement-123'})).status,200);
+ assert.deepEqual(updated,{password:'replacement-123'});
+ assert.equal((await send({action:'email',email:''})).status,200);
+ assert.match(updated.email,/@accounts\.invalid$/);
+ assert.equal((await send({action:'reset',target:'aaaaaaaa-1111-2222-3333-444444444444',password:'replacement-123'})).status,403);
+ role='student';
+ assert.equal((await send({action:'reset',password:'replacement-123'})).status,403);
+ assert.equal((await send({action:'email',email:'another@example.org'})).status,403);
+ assert.match(read('users-tab.js'),/admin.html#new/);
+ assert.doesNotMatch(read('admin.html'),/am-create" hidden/);
  console.log('Account flows passed with simulated Auth and database.');
 })().catch(err=>{console.error(err);process.exitCode=1});

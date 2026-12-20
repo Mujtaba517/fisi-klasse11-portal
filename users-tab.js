@@ -9,8 +9,9 @@
   function render() {
     if (!panel) return;
     panel.innerHTML = '<section class="settings-card"><h2>Benutzerverwaltung</h2>'
-      + '<p class="card-sub">Neue Registrierungen pr\u00fcfen, freigeben oder sperren.</p>'
-      + '<a class="btn btn-primary" href="admin.html">Registrierungen verwalten</a></section>';
+      + '<p class="card-sub">Konten direkt anlegen, bearbeiten, freigeben oder Passwörter zurücksetzen.</p>'
+      + '<a class="btn btn-primary" href="admin.html#new">+ Benutzer hinzufügen</a> '
+      + '<a class="btn" href="admin.html">Alle Benutzer verwalten</a></section>';
   }
   function showTab() {
     document.querySelectorAll('.tab').forEach(function (o) {
