@@ -14,4 +14,4 @@ const report=vm.runInContext(`(()=>{
  for(const g of ['10','11','12']){const bank=bankFor(g);if(!bank.length||bank.some(c=>c.grade!==g))throw Error('Grade leakage')}
  if(new Set(cards.map(c=>c.id)).size!==cards.length)throw Error('Duplicate cards');
  return {lessons:CATALOG.reduce((n,c)=>n+c.order.length,0),rendered,cards:cards.length,iosLessons:ios.order.length,newLessons:3};
-})()`,s);assert.equal(report.lessons,130);console.log(JSON.stringify(report));
+})()`,s);assert.equal(report.lessons,139);console.log(JSON.stringify(report));
