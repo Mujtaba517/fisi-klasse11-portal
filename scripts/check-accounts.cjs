@@ -28,6 +28,7 @@ async function fetch(url,opts){
  }
  if(path.endsWith('/profiles'))return response(url.includes('id=eq.b')?[{role:'student',approved:true,username:created.user_metadata.username}]:[{id:'a',username:'testuser',role,approved}]);
  if(path.endsWith('/admin/users/'+target)){
+   if(opts.method==='DELETE'){assert.deepEqual(body,{should_soft_delete:false});return response({id:target})}
    assert.equal(opts.method,'PUT');assert.equal(opts.headers.apikey,'secret');
    updated=body;return response({id:target});
  }
@@ -73,7 +74,11 @@ const sb=window.LernovaSB;
  assert.equal((await send({action:'email',email:''})).status,200);
  assert.match(updated.email,/@accounts\.invalid$/);
  assert.equal((await send({action:'reset',target:'aaaaaaaa-1111-2222-3333-444444444444',password:'replacement-123'})).status,403);
+ assert.equal((await send({action:'delete',username:'wrong'})).status,409);
+ assert.equal((await send({action:'delete',username:'newuser',target:'aaaaaaaa-1111-2222-3333-444444444444'})).status,403);
+ assert.deepEqual(await (await send({action:'delete',username:'newuser'})).json(),{deleted:true});
  role='student';
+ assert.equal((await send({action:'delete',username:'newuser'})).status,403);
  assert.equal((await send({action:'reset',password:'replacement-123'})).status,403);
  assert.equal((await send({action:'email',email:'another@example.org'})).status,403);
  assert.match(read('users-tab.js'),/admin.html#new/);
