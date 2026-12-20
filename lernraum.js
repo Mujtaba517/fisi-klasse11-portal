@@ -42,6 +42,7 @@ const esc=escapeText;
 // The same account, course records and study history are used in each layout.
 LernovaOSI.install(REVISED);
 LernovaPractice.updatePersian(REVISED);
+installGrade11Workbook();
 const overviews=new Map();
 for(const c of CATALOG)for(const k of c.order){
  const entry=LernovaLocale.overview(c,k);
@@ -395,24 +396,32 @@ function sectionExample(s){
  const body=rows.map(row=>'<tr>'+row.map((cell,i)=>i?'<td dir="auto">'+esc(cell)+'</td>':'<th scope="row" dir="auto">'+esc(cell)+'</th>').join('')+'</tr>').join('');
  return '<div class="worksheet" role="region" tabindex="0" aria-label="'+esc(s.title)+'"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
+function workedExample(l){
+ const w=l.worked;
+ if(!w)return '';
+ return '<section class="workbook"><small>'+esc(w.source)+'</small><h2>'+esc(w.title)+'</h2><ol>'+
+  w.steps.map(step=>'<li><strong>'+esc(step.title)+'</strong><p>'+esc(step.body)+'</p>'+sectionExample(step)+'</li>').join('')+'</ol></section>';
+}
 function lessonView(id){
  const l=contentFor(lessons[id]),c=courseOf(id),k=id.split('/')[1],done=state.done.includes(id),saved=state.saved.includes(id);
  const next=c.keys[c.keys.indexOf(id)+1];
+ const glossary=l.readerTerms||l.terms;
  const textSection=(h,t,cl='')=>t?`<section class="${cl}"><h2>${h}</h2>${paragraphs(t)}</section>`:'';
  return `<article class="reader"><div class="trail">${link('course/'+c.id,icon('book',18)+esc(label(c)),'textlink')}<div>${button('size','Aa','plain',`aria-label="${tr('Schriftgröße ändern','اندازهٔ نوشته')}"`)}${button('save',icon('save',22),'plain save-btn',`aria-pressed="${saved}" aria-label="${tr('Lektion merken','ذخیرهٔ درس')}"`)}</div></div>
  ${c.id==='k10-fuit'?fu10Note(k):''}<h1>${esc(title(id))}</h1>
  ${englishOverview(id)}
  ${id==='k10-fuit/nic'?fu10Visual(k):''}
- ${LernovaOSI.keys.includes(id)?LernovaOSI.blocks(l,state.lang==='en'&&!lessons[id].en?'de':state.lang,id).map(([,html],i)=>'<section>'+html+(i===1&&c.id==='k10-fuit'?fu10Gallery('osi-stack'):'')+'</section>').join(''):`<p class="lead"${state.lang==='en'&&!lessons[id].en?' lang="de"':''}>${esc(l.definition)}</p>
+ ${LernovaOSI.keys.includes(id)&&!l.englishLayers?LernovaOSI.blocks(l,state.lang==='en'&&!lessons[id].en?'de':state.lang,id).map(([,html],i)=>'<section>'+html+(i===1&&c.id==='k10-fuit'?fu10Gallery('osi-stack'):'')+'</section>').join(''):`<p class="lead"${state.lang==='en'&&!lessons[id].en?' lang="de"':''}>${esc(l.definition)}</p>
  ${l.goal?`<p class="goal"><strong>${tr('Lernziel','هدف درس')}</strong> · ${esc(l.goal)}</p>`:''}
  ${c.id==='k10-fuit'?(k==='nic'?'':fu10Visual(k)):lessonVisual(c,k)}
  ${textSection(tr('So funktioniert es','چطور کار می‌کند؟'),l.sections?.length&&l.sections.every(x=>l.explanation.includes(x.body))?'':l.explanation)}
  ${l.sections?.length?`<div class="parts">${l.sections.map((s,i)=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p>${sectionExample(s)}${c.id==='k10-fuit'?fu10StepVisual(k,i,s.pictures):''}</details>`).join('')}</div>`:''}
  ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}${id==='it-systeme/subnet'?subnetExample():''}`}
  ${c.id==='k10-fuit'?fu10After(k):''}
+ ${workedExample(l)}
  ${media(id)}
  ${textSection(tr('Häufiger Fehler','اشتباه رایج'),LernovaOSI.keys.includes(id)?'':l.mistake)}
- ${l.terms?.length&&!LernovaOSI.keys.includes(id)?`<details open><summary>${tr('Fachbegriffe','واژه‌های تخصصی')}${icon('down',18)}</summary><dl>${l.terms.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
+ ${glossary?.length&&!LernovaOSI.keys.includes(id)?`<details open><summary>${tr('Fachbegriffe','واژه‌های تخصصی')}${icon('down',18)}</summary><dl>${glossary.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
  ${l.remember?.length&&!LernovaOSI.keys.includes(id)?`<section><h2>${tr('Zum Mitnehmen','نکات کلیدی')}</h2><ul>${l.remember.map(x=>`<li dir="auto">${esc(x)}</li>`).join('')}</ul></section>`:''}
  ${l.summary&&!l.remember?.includes(l.summary)?textSection(tr('Kurz zusammengefasst','خلاصهٔ درس'),l.summary):''}
  ${lessonExamContext(c,k)}

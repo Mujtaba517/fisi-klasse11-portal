@@ -797,3 +797,11 @@ main .more-links a:hover{background:var(--soft)}
 .worksheet th{color:var(--green)}
 .worksheet tbody tr:last-child>*{border-bottom:0}
 .reader .parts,.reader .parts details{min-width:0;overflow-wrap:anywhere}
+
+.reader .workbook{border-block:1px solid var(--line);padding-block:1.35rem;overflow-wrap:anywhere;min-width:0}
+.reader .workbook h2{margin-block:.45rem 1rem}
+.workbook small,.workbook strong,.workbook li::marker{font-weight:650;color:var(--green)}
+.reader .workbook ol{padding-inline-start:1.55rem;list-style-type:decimal;margin-bottom:0}
+.reader .workbook li{padding-inline-start:.35rem;margin-top:1rem}
+.reader .workbook li p{margin-block:.3rem .6rem}
+.reader .workbook pre.worked{margin-block:.8rem}
