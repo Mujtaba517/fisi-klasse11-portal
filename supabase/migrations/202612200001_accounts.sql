@@ -1,6 +1,6 @@
 -- Requires the existing Lernova auth.users -> profiles signup trigger.
 -- Check current role assignments and resolve duplicate usernames before deploying.
-begin;
+grant select(id,role,approved,username) on public.profiles to service_role;
 create unique index if not exists lernova_username_ci on public.profiles(lower(username));
 alter table public.profiles enable row level security;
 revoke insert, update, delete, truncate on public.profiles from public, anon, authenticated;
@@ -46,7 +46,7 @@ begin
  if not public.lernova_admin() or target=auth.uid() or enabled is null then
    raise insufficient_privilege;
  end if;
- update public.profiles set approved=enabled where id=target and role='student';
+ update public.profiles set approved=enabled where id=target and role in ('student','teacher');
  if not found then raise exception 'unknown student'; end if;
  return enabled;
 end $$;
@@ -61,4 +61,4 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.lernova_identity(text) from public,anon,authenticated;
 grant execute on function public.lernova_identity(text) to service_role;
-commit;
+
