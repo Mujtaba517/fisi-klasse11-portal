@@ -515,6 +515,14 @@ const LernovaLocale = (() => {
   if (locale !== 'en') return de;
   return en ?? (Object.hasOwn(english, de) ? english[de] : de);
  }
+ function languageMenu(locale) {
+  const name=languages.get(locale)[1];
+  const choices=Array.from(languages,([code,[label]])=>
+   `<button type="button" data-language="${code}" aria-pressed="${code===locale}"><bdi lang="${code}" dir="auto">${label}</bdi>${code===locale?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>':''}</button>`
+  ).join('');
+  return `<div class="lang"><button type="button" id="displayLanguage" title="${name}" aria-label="${name}" aria-expanded="false" aria-controls="languageChoices">${icon('globe',21)}</button><div id="languageChoices" role="group" aria-label="${name}" hidden>${choices}</div></div>`;
+ }
+ // Standalone AP training retains its native control.
  function picker(locale) {
   const name = languages.get(locale)[1];
   const options = Array.from(languages, ([code, [label]]) =>
@@ -591,5 +599,5 @@ const LernovaLocale = (() => {
   if(Object.hasOwn(introductions,id))return {definition:introductions[id]};
   return course.en?.[key];
  }
- return {valid:code=>languages.has(code), translate, picker, overview};
+ return {valid:code=>languages.has(code), translate, picker, languageMenu, overview};
 })();

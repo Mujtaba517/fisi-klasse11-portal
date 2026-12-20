@@ -46,9 +46,17 @@ nav a[aria-current]{font-weight:670}
 nav a[aria-current]:after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:3px;border-radius:4px 4px 0 0;background:var(--accent)}
 .tools{gap:7px}.lang,.plain,.avatar{height:44px;min-width:42px;border-radius:50%;justify-content:center;transition:background .16s}
 .lang{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%}
-.lang select{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;opacity:0;font-size:16px;cursor:pointer;touch-action:manipulation}
-.lang:focus-within{outline:3px solid #d59a34;outline-offset:1px}
-.plain:hover,.lang:hover,.aside-link:hover,.profilelinks a:hover,.profilelinks button:hover{background:var(--soft);color:var(--green)}
+#displayLanguage{display:grid;place-items:center;width:44px;height:44px;color:var(--ink);border-radius:50%}
+#displayLanguage:is(:hover,[aria-expanded=true]){background:var(--soft);color:var(--green)}
+#languageChoices{position:absolute;z-index:5;inset-block-start:calc(100% + 6px);inset-inline-end:-20px;width:min(10rem,55vw);padding:6px;border-radius:16px;border:1px solid var(--line);background:var(--surf);color:var(--ink);box-shadow:0 10px 30px rgb(0 0 0 / 18%);max-height:calc(100dvh - 100px);overflow:auto}
+#languageChoices button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px;font-size:1rem;font-weight:550;line-height:1.5;color:var(--ink);background:var(--surf)}
+#languageChoices bdi[lang=fa]{font-size:1.12em}
+#languageChoices button:hover{background:var(--soft)}
+#languageChoices button[aria-pressed=true]{color:var(--green);background:var(--soft);font-weight:700}
+#languageChoices button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+#languageChoices svg{flex:none}
+@media(forced-colors:active){#languageChoices button:focus-visible{outline-color:Highlight}}
+.plain:hover,.aside-link:hover,.profilelinks a:hover,.profilelinks button:hover{background:var(--soft);color:var(--green)}
 .sep{width:1px;height:21px;background:var(--line);margin-inline:2px 6px}
 .avatar{margin-inline-start:5px;min-width:39px;height:39px;color:#185845;background:#d8eee4;font-weight:670}
 #content{flex:1;padding:2.55rem 0 3.25rem;outline:none}

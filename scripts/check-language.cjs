@@ -26,13 +26,16 @@ vm.runInContext(String.raw`
   assert.equal(document.documentElement.dir,dir);
   const bar=$('#bar').innerHTML;
   assert.ok(bar.includes(nav));
-  const picker=LernovaLocale.picker(code);
+  const picker=LernovaLocale.languageMenu(code);
   assert.ok(bar.includes(picker));
   assert.ok(picker.includes('aria-label="'+label+'"'));
-  assert.ok(picker.includes('value="'+code+'" selected'));
-  assert.equal((picker.match(/<option /g)||[]).length,3);
-  for(const name of ['Deutsch','English','فارسی'])assert.ok(picker.includes('>'+name+'</option>'));
-  const closed=picker.replace(/<select.*?<\/select>/,'');
+  assert.ok(picker.includes('data-language="'+code+'" aria-pressed="true"'));
+  assert.equal((picker.match(/aria-pressed="true"/g)||[]).length,1);
+  assert.equal((picker.match(/data-language=/g)||[]).length,3);
+  assert.ok(picker.includes('aria-expanded="false"'));
+  assert.ok(picker.includes(' hidden>'));
+  for(const name of ['Deutsch','English','فارسی'])assert.ok(picker.includes('>'+name+'</bdi>'));
+  const closed=picker.split('<div id="languageChoices"')[0];
   assert.match(closed,/icon globe/);
   assert.equal(closed.replace(/<[^>]+>/g,'').trim(),'');
  }
