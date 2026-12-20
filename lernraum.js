@@ -202,7 +202,7 @@ function chrome(page){
  $('#skip').textContent=tr('Zum Inhalt','رفتن به محتوا');
  $('#bar').innerHTML=`<div class="top wrap"><a class="brand" dir="ltr" href="#home"><img src="assets/mark.svg" width="39" height="38" alt="">Lernova</a>
  <nav aria-label="${tr('Hauptmenü','منوی اصلی')}">${pages.map(([r,i,t])=>`<a href="#${r}" ${current===r?'aria-current="page"':''}>${icon(i)}<span>${t}</span></a>`).join('')}</nav>
- <div class="tools">${ib('search','search',tr('Suche','جستجو'))}<span class="sep"></span>${LernovaLocale.picker(state.lang)}${ib('theme',state.dark?'sun':'moon',tr('Farbschema wechseln','تغییر حالت روشن و تاریک'))}${button('profile',esc(initials),'avatar',`aria-label="${tr('Profil und Einstellungen','حساب و تنظیمات')}"`)}</div></div>`;
+ <div class="tools">${ib('search','search',tr('Suche','جستجو'))}<span class="sep"></span>${LernovaLocale.languageMenu(state.lang)}${ib('theme',state.dark?'sun':'moon',tr('Farbschema wechseln','تغییر حالت روشن و تاریک'))}${button('profile',esc(initials),'avatar',`aria-label="${tr('Profil und Einstellungen','حساب و تنظیمات')}"`)}</div></div>`;
  $('#variants').innerHTML=`<div class="wrap foot"><span>${link('resources',tr('Materialien & Videos','منابع و ویدیوها'),'textlink')+' · '+link('ihk',tr('IHK-Prüfungsweg','راهنمای آزمون IHK'),'textlink')}</span><div class="seg">${variantLinks()}</div></div>`;
 }
 const variantLinks=()=>views().map(([v,n,i])=>`<a href="?ansicht=${v}" ${v===variant?'aria-current="true"':''}>${icon(i,16)}${n}</a>`).join('');
@@ -736,7 +736,7 @@ window.addEventListener('resize',()=>{if(modal.open&&modal.dataset.panel==='fu-i
 modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()});
 document.addEventListener('change',e=>{
  const el=e.target,page=pathNow().split('/')[0];
- if(el.id==='displayLanguage'){switchLanguage(el.value);return}
+
  if(['cardLimit','quizLimit','dueOnly'].includes(el.id)&&run){
   study[el.id==='cardLimit'?'limit':el.id]=el.id==='dueOnly'?el.checked:el.value;
   setup(run.mode,run.id);refreshRound();return;
@@ -758,7 +758,38 @@ document.addEventListener('change',e=>{
   render();
  }else if(el.id==='subject')navigate(page+(el.value?'/'+el.value:''),true);
 });
+function showLanguages(open,restore=false){
+ const trigger=$('#displayLanguage'),panel=$('#languageChoices');
+ if(!panel)return;
+ panel.hidden=!open;
+ trigger.setAttribute('aria-expanded',String(open));
+ if(open)panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ else if(restore)trigger.focus({preventScroll:true});
+}
+document.addEventListener('focusin',e=>{
+ if(!e.target.closest('.lang')&&$('#languageChoices:not([hidden])'))showLanguages(false);
+});
+document.addEventListener('keydown',e=>{
+ if(!e.target.closest('.lang'))return;
+ const panel=$('#languageChoices');
+ if(e.key==='Escape'&&!panel.hidden){e.preventDefault();showLanguages(false,true);return}
+ if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ if(panel.hidden){showLanguages(true);return}
+ const items=Array.from(panel.querySelectorAll('button'));
+ const i=items.indexOf(e.target);
+ const next=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+ items[next].focus({preventScroll:true});
+});
 document.addEventListener('click',e=>{
+ if(e.target.closest('#displayLanguage')){showLanguages($('#languageChoices').hidden);return}
+ const choice=e.target.closest('#languageChoices button');
+ if(choice){
+  showLanguages(false,true);
+  switchLanguage(choice.dataset.language);
+  return;
+ }
+ if($('#languageChoices:not([hidden])'))showLanguages(false);
  if(e.target.closest('#skip')){e.preventDefault();root.focus();return}
  if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)modal.close()}
  const anchor=e.target.closest('a[href^="#"]');
