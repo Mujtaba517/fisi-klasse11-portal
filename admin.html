@@ -48,6 +48,20 @@
     .am-create input{box-sizing:border-box;width:100%;padding:.75rem;font:inherit}
     .am-create button{min-height:44px}
     .am-create p{margin-top:.7rem;line-height:1.6}
+    .am-create summary{font-size:1.15rem;color:var(--text)}
+    .am-filters{margin-top:1rem}
+    .user-item .info{overflow-wrap:anywhere;flex:1 1 12rem;min-width:0}
+    .actions{display:flex;gap:.45rem;flex-wrap:wrap}
+    #editor{background:var(--surface);color:var(--text);border:1px solid var(--border);width:min(94vw,36rem);padding:1.3rem;max-height:88dvh;overflow:auto;box-sizing:border-box;border-radius:20px;margin:auto}
+    #editor::backdrop{background:#071d19aa}
+    #editor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.85rem;border-top:1px solid var(--border);padding-block:1rem}
+    #editor label{display:grid;gap:.3rem;min-width:0;font-weight:600}
+    #editor input,#editor select{background:var(--bg-soft);color:var(--text);border:1px solid var(--border);font:inherit;padding:.6rem;min-width:0;width:100%;border-radius:10px;box-sizing:border-box}
+    #editor h3,#editor button,#editor .wide{grid-column:1/-1}
+    #editor button,.actions button,.am-create button{min-height:42px}
+    #editor h2,#accountMeta{overflow-wrap:anywhere;margin:.6rem 0}
+    #editMsg{position:sticky;bottom:0;background:var(--surface);font-weight:bold;padding-block:.5rem}
+    #editMsg:empty{display:none}
   </style>
 </head>
 <body>
@@ -73,15 +87,18 @@
       <div class="page-head" style="grid-template-columns: 1fr">
         <div>
           <h1>Benutzerverwaltung</h1>
-          <p class="sub">Registrierungen prüfen, freigeben oder sperren. Änderungen gelten sofort.</p>
+          <p class="sub">Hier kannst du Konten ohne vorherige Registrierung erstellen und verwalten.</p>
         </div>
       </div>
-      <details class="admin-card am-create" hidden>
-        <summary>Benutzer anlegen</summary>
+      <details id="new" class="admin-card am-create" open>
+        <summary>＋ Benutzer hinzufügen</summary>
         <p>Das Konto ist sofort freigegeben. Prüfe eine eingetragene E-Mail vorher, da sie zur Passwortwiederherstellung dient. Ohne E-Mail genügt der Benutzername zur Anmeldung.</p>
         <form id="createStudent" method="post">
           <div class="form-group"><label for="newHandle">Benutzername</label>
           <input id="newHandle" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._\-]{3,30}" title="3–30 Buchstaben A–Z, Zahlen, Punkt, Unterstrich oder Bindestrich" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+          <div class="form-group"><label for="newFirst">Vorname</label><input id="newFirst" maxlength="100"></div>
+          <div class="form-group"><label for="newLast">Nachname</label><input id="newLast" maxlength="100"></div>
+          <div class="form-group"><label for="newStudent">Schülernummer</label><input id="newStudent" maxlength="64"></div>
           <div class="form-group"><label for="newEmail">E-Mail (optional)</label>
           <input id="newEmail" type="email" autocomplete="off"></div>
           <div class="form-group"><label for="newPassword">Passwort (mind. 12 Zeichen)</label>
@@ -102,6 +119,39 @@
         <p id="rlsHint" class="form-status" role="status" hidden>Es sind nur wenige Einträge sichtbar. Falls Registrierungen fehlen, fehlen in Supabase noch die Admin-Rechte für die Tabelle profiles.</p>
       </div>
     </div>
+    <dialog id="editor" aria-labelledby="editTitle">
+      <button type="button" class="btn-lock" id="closeEdit">Schließen ×</button>
+      <h2 id="editTitle">Benutzer bearbeiten</h2>
+      <p id="accountMeta"></p>
+      <form method="post" id="resetForm">
+        <h3>Passwort zurücksetzen</h3>
+        <label>Neues Passwort<input type="password" id="resetPass" autocomplete="new-password" minlength="12" required></label>
+        <label>Passwort wiederholen<input type="password" id="resetRepeat" autocomplete="new-password" minlength="12" required></label>
+        <p class="wide">Mindestens 12 Zeichen. Teile das neue Passwort persönlich mit. Der Benutzer kann es im Profil ändern.</p>
+        <button class="btn-add" type="submit">Neues Passwort festlegen</button>
+      </form>
+      <form method="post" id="editForm">
+        <h3>Profildaten</h3>
+        <label>Benutzername<input id="eUsername" pattern="[A-Za-z0-9._\-]{3,30}" maxlength="30" required></label>
+        <label>Schülernummer<input id="eNumber" maxlength="64"></label>
+        <label>Vorname<input id="eFirst" maxlength="100"></label>
+        <label>Nachname<input id="eLast" maxlength="100"></label>
+        <label>Rolle<select id="eRole"><option value="student">Schüler/in</option><option value="teacher">Lehrkraft</option></select></label>
+        <label>Avatarfarbe<select id="eColor"><option value="lime">Limette</option><option value="sun">Sonne</option><option value="coral">Koralle</option><option value="sky">Himmel</option><option value="lilac">Flieder</option><option value="mint">Minze</option></select></label>
+        <label>Avatar-Symbol<input id="eIcon" maxlength="12"></label>
+        <img id="ePhoto" width="64" height="64" alt="Profilbild" hidden>
+        <label class="wide">Profilbild ersetzen (max. 85 KB)<input type="file" id="uploadPhoto" accept="image/jpeg,image/png,image/webp"></label>
+        <label class="wide"><input type="checkbox" id="removePhoto">Profilbild entfernen</label>
+        <button class="btn-add" type="submit">Profil speichern</button>
+      </form>
+      <form method="post" id="emailForm">
+        <h3>E-Mail und Wiederherstellung</h3>
+        <label class="wide">E-Mail (optional)<input type="email" id="eMail" autocomplete="off"></label>
+        <p class="wide">Adresse vor dem Speichern prüfen. Zum Entfernen das Feld leeren. Die Anmeldung per Benutzername bleibt möglich.</p>
+        <button class="btn-add" type="submit">E-Mail speichern</button>
+      </form>
+      <p id="editMsg" role="status"></p>
+    </dialog>
   </main>
 
   <script>
@@ -109,7 +159,7 @@
     var CFG = window.LERNOVA_SUPABASE || {};
     var rows = [];
     var me = null;
-    var mode = 'pending';
+    var mode = 'all';
     var query = '';
 
     function esc(v) {
@@ -198,10 +248,92 @@
             ? '<button type="button" class="btn-lock" data-act="lock" data-id="' + esc(r.id) + '">Sperren</button>'
             : '<button type="button" class="btn-add" data-act="approve" data-id="' + esc(r.id) + '">Freigeben</button>';
         }
+        if(action) action='<div class="actions"><button type="button" class="btn-add" data-act="edit" data-id="'+esc(r.id)+'">Bearbeiten</button><button type="button" class="btn-lock" data-act="reset" data-id="'+esc(r.id)+'">Passwort zurücksetzen</button>'+action+'</div>';
+        else if(r.id===me.id) action='<a href="profile.html">Mein Profil</a>';
         return '<div class="user-item"><div class="info"><span class="name">' + esc(name) + badge + '</span>'
           + '<span class="role">' + esc(r.username) + ' · Schülernr. ' + esc(r.student_id || '-') + (date ? ' · ' + esc(date) : '') + '</span></div>' + action + '</div>';
       }).join('');
     }
+
+    const el=id=>document.getElementById(id), val=id=>el(id).value.trim();
+    const editor=el('editor');
+    let current=null;
+    async function manage(body){
+      if(!await SB.restore()||SB.cachedRec()?.id!==me.id) throw Object.assign(Error(),{status:401});
+      const response=await fetch(CFG.url+'/functions/v1/lernova-accounts',{
+        method:'POST',cache:'no-store',body:JSON.stringify(body),
+        headers:{apikey:CFG.key,Authorization:'Bearer '+SB.getSession().access_token,'Content-Type':'application/json'}
+      });
+      const result=await response.json();
+      if(!response.ok||!(result.created||result.saved)) throw Object.assign(Error(),{status:response.status});
+    }
+    const fieldMap={username:'eUsername',first_name:'eFirst',last_name:'eLast',student_id:'eNumber',role:'eRole',avatar_color:'eColor',avatar_icon:'eIcon'};
+    function showDetails(p){
+      current=p;
+      el('editTitle').textContent='@'+p.username;
+      const date=t=>t?new Date(t).toLocaleString('de-DE'):'–';
+      el('accountMeta').textContent=[p.approved?'Freigegeben':'Nicht freigegeben',p.email?(p.confirmed?'E-Mail bestätigt':'E-Mail unbestätigt'):'Ohne E-Mail','Registriert '+date(p.created_at),'Letzte Anmeldung '+date(p.last_login),'ID '+p.id].join(' · ');
+      for(const [key,name] of Object.entries(fieldMap)) el(name).value=p[key]||'';
+      el('eMail').value=p.email||'';
+      el('ePhoto').hidden=!/^data:image\/(jpeg|png|webp);base64,/.test(p.avatar_url);
+      if(!el('ePhoto').hidden) el('ePhoto').src=p.avatar_url;
+      el('uploadPhoto').value='';el('removePhoto').checked=false;
+    }
+    async function openEditor(id,mode){
+      setStatus('','');
+      try{
+        const p=await call('POST','rpc/lernova_details',{target:id});
+        if(!p||p.id!==id||p.role==='admin'||editor.open) return;
+        showDetails(p);
+        el('editMsg').textContent='';
+        el('resetForm').hidden=mode!=='reset';
+        el('editForm').hidden=el('emailForm').hidden=mode==='reset';
+        editor.showModal();editor.scrollTop=0;
+        el(mode==='reset'?'resetPass':'eUsername').focus();
+      }catch{setStatus('Kontodaten konnten nicht geladen werden. Bitte neu anmelden.','err')}
+    }
+    el('closeEdit').onclick=()=>editor.close();
+    editor.onclose=()=>{el('resetForm').reset();current=null};
+    editor.oncancel=e=>{if(el('closeEdit').disabled)e.preventDefault()};
+    editor.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(!current||el('closeEdit').disabled)return;
+      const target=current.id, msg=el('editMsg');
+      const buttons=editor.querySelectorAll('button');
+      buttons.forEach(b=>b.disabled=true);
+      msg.textContent='';
+      try{
+        if(e.target.id==='resetForm'){
+          const password=el('resetPass').value;
+          if(password!==el('resetRepeat').value){msg.textContent='Passwörter stimmen nicht überein.';return}
+          if(!confirm('Passwort für @'+current.username+' jetzt ersetzen?'))return;
+          await manage({action:'reset',target,password});
+          e.target.reset();msg.textContent='Neues Passwort gespeichert.';return;
+        }
+        if(e.target.id==='emailForm'){
+          const email=val('eMail');
+          if(email===current.email)return;
+          if(!confirm('E-Mail für @'+current.username+(email?' auf '+email+' ändern?':' entfernen?')))return;
+          await manage({action:'email',target,email});
+          current.email=email;current.confirmed=!!email;
+          el('accountMeta').textContent=el('accountMeta').textContent.replace(/E-Mail (un)?bestätigt|Ohne E-Mail/,email?'E-Mail bestätigt':'Ohne E-Mail');
+          msg.textContent='E-Mail gespeichert.';return;
+        }
+        const fields=Object.fromEntries(Object.entries(fieldMap).map(([k,v])=>[k,val(v)]));
+        const file=el('uploadPhoto').files[0];
+        if(el('removePhoto').checked)fields.avatar_url='';
+        else if(file){
+          if(file.size>85000||!/^image\/(png|jpeg|webp)$/.test(file.type)){msg.textContent='Bitte JPG, PNG oder WebP bis 85 KB auswählen.';return}
+          fields.avatar_url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+        }
+        if(!await call('POST','rpc/lernova_edit_student',{target,fields}))throw Error();
+        const draft=el('eMail').value;
+        showDetails({...current,...fields});el('eMail').value=draft;
+        msg.textContent='Profil gespeichert.';await load();
+      }catch(err){
+        msg.textContent=err.code==='23505'?'Benutzername bereits vergeben.':err.status===422?'Adresse bereits vergeben oder Passwort nicht zulässig.':err.status===401?'Bitte erneut anmelden.':'Nicht gespeichert. Eingaben und Verbindung prüfen.';
+      }finally{buttons.forEach(b=>b.disabled=false)}
+    });
 
     async function setApproved(id, value) {
       setStatus('', '');
@@ -232,7 +364,7 @@
       button.disabled=true;
       status.textContent='Konto wird angelegt…';
       try {
-        await SB.createStudent(form.querySelector('#newHandle').value.trim(), form.querySelector('#newPassword').value, form.querySelector('#newEmail').value.trim());
+        await manage({action:'create',username:val('newHandle'),password:el('newPassword').value,email:val('newEmail'),first_name:val('newFirst'),last_name:val('newLast'),student_id:val('newStudent')});
         form.reset();
         status.textContent='Konto freigegeben. Das Passwort kann unter „Mein Profil“ geändert werden.';
         mode='approved';query='';document.getElementById('amSearch').value='';
@@ -273,6 +405,7 @@
       var b = e.target.closest('button[data-act]');
       if (!b) return;
       var id = b.getAttribute('data-id');
+      if(['edit','reset'].includes(b.dataset.act)){openEditor(id,b.dataset.act);return;}
       if (b.getAttribute('data-act') === 'approve') { setApproved(id, true); return; }
       if (window.confirm('Zugang wirklich sperren?')) setApproved(id, false);
     });
@@ -283,8 +416,8 @@
       me = SB.cachedRec();
       if (!ok || !me) { showGate('Bitte zuerst anmelden.', true); return; }
       if (me.role !== 'admin') { showGate('Kein Zugriff. Diese Seite ist nur für Administratoren.', false); return; }
-      load();
-      if (await SB.accountsReady?.()) document.querySelector('.am-create').hidden=false;
+      await load();
+      if(location.hash==='#new') document.getElementById('newHandle').focus();
     })();
   </script>
   <script src="script.js"></script>
