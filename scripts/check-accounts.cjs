@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const read=f=>fs.readFileSync(f,'utf8');
 for (const f of ['login','profile','admin']) {
  const html=read(f+'.html');
- assert.match(html,/supabase-lite.js\?v=accounts27/);
+ assert.ok(html.includes('supabase-lite.js?v=accounts'+(f==='login'?'30':'27')));
  for(const [,s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(s);
 }
 assert.doesNotMatch(read('admin-panel.js'),/fisi-users/);
@@ -17,6 +17,8 @@ async function fetch(url,opts){
  const {pathname:path}=new URL(url);
  const body=opts.body&&JSON.parse(opts.body);
  if(path.startsWith('/functions/')) return handler(new Request(url,opts));
+ if(path.endsWith('/signup'))return response(body.email==='old@example.org'?{id:'masked',identities:[]}:
+   body.email==='new@example.org'?{id:'new',identities:[{provider:'email'}]}:session);
  if(path.endsWith('/lernova_identity')) {
    assert.equal(opts.headers.apikey,'secret');
    return response(body.handle==='testuser'?account.email:null);
@@ -43,6 +45,10 @@ vm.runInNewContext(require('node:module').stripTypeScriptTypes(edge),{Deno,fetch
 vm.runInNewContext(read('supabase-lite.js'),{window,localStorage,sessionStorage,document:{addEventListener(){}},fetch});
 const sb=window.LernovaSB;
 (async()=>{
+ assert.equal((await sb.signUp('old@example.org','example')).created,false);
+ const registered=await sb.signUp('new@example.org','example');
+ assert.equal(registered.created,true);assert.equal(registered.needsConfirm,true);
+ assert.equal((await sb.signUp('immediate@example.org','example')).needsConfirm,false);
  assert.equal(await sb.accountsReady(),true);
  await assert.rejects(sb.signIn('missing','current'),e=>e.code==='invalid_credentials');
  await assert.rejects(sb.signIn('testuser','bad'),e=>e.code==='invalid_credentials');
@@ -84,4 +90,31 @@ const sb=window.LernovaSB;
  assert.match(read('users-tab.js'),/admin.html#new/);
  assert.doesNotMatch(read('admin.html'),/am-create" hidden/);
  console.log('Account flows passed with simulated Auth and database.');
+})().catch(err=>{console.error(err);process.exitCode=1});
+
+// Exercise the actual refresh handler, including a stale filter and a failed reload.
+(async()=>{
+ const elements={}, getElementById=id=>elements[id]??={hidden:false,addEventListener(k,f){this[k]=f}};
+ const me={id:'a',role:'admin',username:'Admin'}, data=[me];
+ let offline=false;
+ const mock={getSession:()=>({access_token:'mock'}),restore:async()=>true,cachedRec:()=>me};
+ const src=[...read('admin.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+ vm.runInNewContext(src,{window:{LernovaSB:mock},location:{hash:''},document:{getElementById,addEventListener(){}},
+  fetch:async(_,opts)=>{assert.equal(opts.cache,'no-store');if(offline)throw Error();return response(data)}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(elements.refreshResult.textContent,/Insgesamt 1/);
+ elements.amSearch.value='missing';
+ elements.amSearch.input({target:elements.amSearch});
+ elements.filters.click({target:{closest:()=>({getAttribute:()=>'approved'})}});
+ data.unshift({id:'b',username:'NewAccount',role:'student',approved:false});
+ await elements.refreshUsers.onclick();
+ assert.match(elements.userList.innerHTML,/NewAccount/);
+ assert.equal(elements.amSearch.value,'');
+ assert.match(elements.refreshResult.textContent,/1 neu.*Insgesamt 2.*Ausstehend 1/);
+ await elements.refreshUsers.onclick();
+ assert.match(elements.refreshResult.textContent,/Keine neuen Konten/);
+ offline=true;await elements.refreshUsers.onclick();
+ assert.match(elements.refreshResult.textContent,/fehlgeschlagen/);
+ assert.equal(elements.refreshUsers.disabled,false);
+ console.log('Refresh, filters, pending registrations and retry passed.');
 })().catch(err=>{console.error(err);process.exitCode=1});

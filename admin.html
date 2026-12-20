@@ -119,6 +119,7 @@
       </details>
       <div class="admin-card">
         <button type="button" class="btn-lock" id="refreshUsers">Liste aktualisieren</button>
+        <p id="refreshResult" role="status" aria-live="polite" style="margin:.75rem 0;line-height:1.55"></p>
         <div class="am-filters" id="filters" role="group" aria-label="Filter"></div>
         <div class="form-group am-search">
           <label for="amSearch">Suche</label>
@@ -203,7 +204,7 @@
       var s = SB && SB.getSession();
       if (!s) throw new Error('not_signed_in');
       var res = await fetch(CFG.url + '/rest/v1/' + path, {
-        method: method,
+        method: method, cache:'no-store',
         headers: { apikey: CFG.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=representation' },
         body: body == null ? undefined : JSON.stringify(body)
       });
@@ -422,7 +423,7 @@
         await manage({action:'create',username:val('newHandle'),password:el('newPassword').value,email:val('newEmail'),first_name:val('newFirst'),last_name:val('newLast'),student_id:val('newStudent')});
         form.reset();
         status.textContent='Konto freigegeben. Das Passwort kann unter „Mein Profil“ geändert werden.';
-        mode='approved';query='';document.getElementById('amSearch').value='';
+        mode='all';query='';document.getElementById('amSearch').value='';
         await load();
       } catch(err) {
         status.textContent=err.status===404?'Die Kontoerstellung ist auf dem Server noch nicht eingerichtet.':
@@ -433,17 +434,35 @@
       } finally { button.disabled=false;form.querySelector('#newPassword').value=''; }
     });
 
-    async function load() {
+    let loadVersion=0;
+    async function load(manual=false) {
+      const version=++loadVersion, button=el('refreshUsers'), result=el('refreshResult');
+      const known=new Set(rows.map(r=>r.id));
+      button.disabled=true;
+      button.textContent='Wird geladen…';
+      result.textContent='Konten werden abgerufen…';
       try {
-        rows = await call('GET', 'profiles?select=id,username,first_name,last_name,student_id,role,approved,created_at&order=created_at.desc') || [];
+        const data=await call('GET','profiles?select=id,username,first_name,last_name,student_id,role,approved,created_at&order=created_at.desc,id.desc');
+        if(version!==loadVersion)return;
+        if(!Array.isArray(data)||!data.some(r=>r.id===me.id&&r.role==='admin'))throw {status:403};
+        rows=data;
+        if(manual){
+          mode='all';query='';el('amSearch').value='';setStatus('','');
+        }
+        el('gate').hidden=true;
+        el('adminPanel').hidden=false;
+        renderList();
+        const c=counts(), additions=rows.filter(r=>!known.has(r.id)).length;
+        const summary=manual?(additions?additions+' neu in der Liste. ':'Keine neuen Konten. '):'';
+        result.textContent=summary+'Insgesamt '+c.all+' · Ausstehend '+c.pending+' · Stand '+new Date().toLocaleTimeString('de-DE');
       } catch (e) {
-        showGate('Die Liste konnte nicht geladen werden: ' + e.message, false);
-        return;
+        if(version!==loadVersion)return;
+        if(e.status===401||e.status===403){showGate('Bitte erneut als Administrator anmelden.',true);return}
+        el('gate').hidden=true;el('adminPanel').hidden=false;
+        result.textContent='Aktualisierung fehlgeschlagen. '+(rows.length?'Die angezeigte Liste ist eventuell veraltet. ':'')+'Bitte Verbindung prüfen und erneut versuchen.';
+      } finally {
+        if(version===loadVersion){button.disabled=false;button.textContent='Liste aktualisieren'}
       }
-      document.getElementById('gate').hidden = true;
-      document.getElementById('adminPanel').hidden = false;
-
-      renderList();
     }
 
     document.getElementById('filters').addEventListener('click', function (e) {
@@ -465,7 +484,7 @@
       if (window.confirm('Zugang wirklich sperren?')) setApproved(id, false);
     });
 
-    el('refreshUsers').onclick=()=>load();
+    el('refreshUsers').onclick=()=>load(true);
     (async function init() {
       if (!SB || !SB.getSession()) { showGate('Bitte zuerst anmelden.', true); return; }
       var ok = await SB.restore();
