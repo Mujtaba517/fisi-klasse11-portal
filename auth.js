@@ -7,7 +7,7 @@
   const auth = sessionStorage.getItem('fisi-auth');
   if (!auth) {
     const view = window.location.hash.slice(1);
-    const login = ['lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(view) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(view)
+    const login = ['studio','lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(view) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(view)
       ? 'login.html?view=' + view : 'login.html';
     const saved = localStorage.getItem('lernova-sb-session');
     if (saved && window.LernovaSB) {

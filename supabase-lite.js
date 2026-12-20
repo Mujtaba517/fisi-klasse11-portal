@@ -41,39 +41,61 @@
     return request(cfg.url + '/auth/v1' + path, { method: method, headers: h, body: body == null ? undefined : JSON.stringify(body) });
   }
 
-  var refreshing = null;
-  function refresh() {
-    var s = getSession();
-    if (!s || !s.refresh_token) return Promise.resolve(null);
-    if (!refreshing) {
-      refreshing = authCall('/token?grant_type=refresh_token', 'POST', { refresh_token: s.refresh_token })
-        .then(function (d) {
-          var n = normalize(d, s.user);
-          if (n) setSession(n);
-          return n;
-        })
-        .catch(function (e) {
-          if (e.status === 400 || e.status === 401 || e.status === 403) setSession(null);
-          return null;
-        })
-        .then(function (r) { refreshing = null; return r; });
-    }
+  let refreshing;
+  function clearTab(){
+    sessionStorage.removeItem('fisi-auth');
+    sessionStorage.removeItem('lernova-profile');
+  }
+  function expired(){return Object.assign(new Error('not_signed_in'),{status:401});}
+  async function refresh(){
+    if(refreshing)return refreshing;
+    const initial=getSession();
+    if(!initial?.refresh_token)throw expired();
+    const renew=async()=>{
+      const s=getSession();
+      if(!s||s.user?.id!==initial.user?.id)throw expired();
+      if(s.refresh_token!==initial.refresh_token)return s;
+      try{
+        const data=await authCall('/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token});
+        const updated=normalize(data,s.user);
+        if(!updated||updated.user.id!==s.user.id)throw expired();
+        if(getSession()?.refresh_token!==s.refresh_token)return getSession();
+        setSession(updated);
+        return updated;
+      }catch(e){
+        const latest=getSession();
+        if(latest?.refresh_token!==s.refresh_token)return latest;
+        if([400,401,403].includes(e.status)){setSession(null);clearTab();throw expired()}
+        throw e;
+      }
+    };
+    refreshing=(window.navigator?.locks?.request?window.navigator.locks.request('lernova-session',renew):renew()).finally(()=>{refreshing=null});
     return refreshing;
   }
-
-  async function accessToken() {
-    var s = getSession();
-    if (!s) return null;
-    if (s.expires_at - nowSec() < 60) s = await refresh();
-    return s ? s.access_token : null;
+  async function accessToken(rejected){
+    let s=getSession();
+    if(!s)return null;
+    const uid=s.user?.id;
+    if(s.expires_at-nowSec()<60||s.access_token===rejected)s=await refresh();
+    return s?.user?.id===uid?s.access_token:null;
   }
-
-  async function rest(method, path, body, extra) {
-    var t = await accessToken();
-    if (!t) throw new Error('not_signed_in');
-    var h = { apikey: cfg.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' };
-    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
-    return request(cfg.url + '/rest/v1/' + path, { method: method, headers: h, body: body == null ? undefined : JSON.stringify(body) });
+  async function authorized(path,options={},expectedUser){
+    const uid=expectedUser||getSession()?.user?.id;
+    let rejected;
+    for(let i=0;i<2;i++){
+      const token=await accessToken(rejected);
+      if(!uid||!token||getSession()?.user?.id!==uid)throw expired();
+      const response=await fetch(cfg.url+path,{...options,cache:'no-store',headers:{...options.headers,apikey:cfg.key,Authorization:'Bearer '+token}});
+      if(response.status!==401||i===1)return response;
+      rejected=token;
+    }
+  }
+  async function rest(method,path,body,extra){
+    const response=await authorized('/rest/v1/'+path,{method,headers:{'Content-Type':'application/json',...extra},body:body==null?undefined:JSON.stringify(body)});
+    const raw=await response.text();
+    const data=raw?JSON.parse(raw):null;
+    if(!response.ok)throw Object.assign(Error(data?.message||'Request failed'),{status:response.status,code:data?.code});
+    return data;
   }
 
   function mapProfile(p, email) {
@@ -200,7 +222,7 @@
     var s = getSession();
     if (s && s.access_token) {
       try {
-        fetch(cfg.url + '/auth/v1/logout', { method: 'POST', keepalive: true, headers: { apikey: cfg.key, Authorization: 'Bearer ' + s.access_token } });
+        fetch(cfg.url + '/auth/v1/logout?scope=local', { method: 'POST', keepalive: true, headers: { apikey: cfg.key, Authorization: 'Bearer ' + s.access_token } });
       } catch (e) {}
     }
     setSession(null);
@@ -209,7 +231,7 @@
 
   async function restore() {
     var s = getSession();
-    if (!s) return false;
+    if (!s) {clearTab();return false;}
     try {
       if (s.expires_at - nowSec() < 60) { s = await refresh(); if (!s) return false; }
       var rec = await establish();
@@ -306,6 +328,14 @@
     }
   }
 
+  window.addEventListener?.('storage',e=>{
+    if(e.key!==SKEY)return;
+    const uid=JSON.parse(sessionStorage.getItem('fisi-auth')||'null')?.id;
+    if(uid&&getSession()?.user?.id!==uid){
+      clearTab();
+      if(!location.pathname.endsWith('login.html'))location.reload();
+    }
+  });
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('#shellLogout,#logoutBtn,#pfLogout') : null;
     if (t) signOutLocal();
@@ -319,7 +349,7 @@
   });
 
   window.LernovaSB = {
-    accountsReady: accountsReady, createStudent: createStudent, getSession: getSession, signIn: signIn, signUp: signUp, recover: recover,
+    authorized, rest, clearTab, accountsReady: accountsReady, createStudent: createStudent, getSession: getSession, signIn: signIn, signUp: signUp, recover: recover,
     setPasswordWithToken: setPasswordWithToken, changePassword: changePassword,
     updateProfile: updateProfile, fetchProfileRec: fetchProfileRec, cachedRec: cachedRec,
     establish: establish, restore: restore, signOutLocal: signOutLocal, syncProgress: syncProgress

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const read=f=>fs.readFileSync(f,'utf8');
 for (const f of ['login','profile','admin']) {
  const html=read(f+'.html');
- assert.ok(html.includes('supabase-lite.js?v=accounts'+(f==='login'?'30':'27')));
+ assert.ok(html.includes('supabase-lite.js?v=accounts31'));
  for(const [,s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(s);
 }
 assert.doesNotMatch(read('admin-panel.js'),/fisi-users/);
@@ -97,7 +97,7 @@ const sb=window.LernovaSB;
  const elements={}, getElementById=id=>elements[id]??={hidden:false,addEventListener(k,f){this[k]=f}};
  const me={id:'a',role:'admin',username:'Admin'}, data=[me];
  let offline=false;
- const mock={getSession:()=>({access_token:'mock'}),restore:async()=>true,cachedRec:()=>me};
+ const mock={getSession:()=>({access_token:'mock'}),establish:async()=>me,authorized:async()=>{if(offline)throw Error();return response(data)}};
  const src=[...read('admin.html').matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
  vm.runInNewContext(src,{window:{LernovaSB:mock},location:{hash:''},document:{getElementById,addEventListener(){}},
   fetch:async(_,opts)=>{assert.equal(opts.cache,'no-store');if(offline)throw Error();return response(data)}});
