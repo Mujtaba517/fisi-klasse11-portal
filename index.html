@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=book12" sizes="180x180">
 <meta name="description" content="Lernova – Fachinformatik verstehen und üben. Klassen 10, 11 und 12.">
 <script src="supabase-config.js"></script>
-<script src="supabase-lite.js"></script>
+<script src="supabase-lite.js?v=accounts27"></script>
 <script src="auth.js?v=practice20"></script>
 <link rel="stylesheet" href="lernraum.css?v=menu26">
 <link rel="stylesheet" href="learning-updates.css?v=20261218-nav">
@@ -60,7 +60,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v26-language-20261220') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v27-accounts-20261220') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });

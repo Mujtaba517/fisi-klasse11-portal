@@ -14,6 +14,8 @@
   <title>Profil | Lernova</title>
   <script src="theme-init.js"></script>
   <link rel="stylesheet" href="styles.css" />
+  <script src="supabase-config.js"></script>
+  <script src="supabase-lite.js?v=accounts27"></script>
   <script src="auth.js"></script>
   <style>
     body.profile-page .page-heading .subtitle{display:none}
@@ -378,6 +380,7 @@
       $('pfFirst').value = rec.firstName || '';
       $('pfLast').value = rec.lastName || '';
       $('pfEmail').value = rec.email || '';
+      $('pfEmail').parentElement.hidden = !rec.email;
       $('pfStudent').value = rec.studentId || '';
       $('pfUsername').value = rec.username;
       paintTexts();

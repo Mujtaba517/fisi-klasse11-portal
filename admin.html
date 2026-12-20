@@ -23,7 +23,7 @@
     } catch (e) {}
   </script>
   <script src="supabase-config.js"></script>
-  <script src="supabase-lite.js"></script>
+  <script src="supabase-lite.js?v=accounts27"></script>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261110c" />
   <link rel="stylesheet" href="lumo-site.css" />
@@ -41,6 +41,13 @@
     .am-badge{display:inline-block;border-radius:999px;padding:.1rem .6rem;font-size:.8rem;font-weight:700;margin-inline-start:.4rem}
     .am-badge.ok{background:#e4f3c4;color:#215c43}
     .am-badge.wait{background:#fff0c2;color:#7a5200}
+    .am-create{margin-bottom:1rem;padding:1.2rem}
+    .am-create summary{font-weight:700;cursor:pointer}
+    .am-create form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;margin-top:1rem;align-items:end}
+    .am-create .form-group{min-width:0;margin:0}
+    .am-create input{box-sizing:border-box;width:100%;padding:.75rem;font:inherit}
+    .am-create button{min-height:44px}
+    .am-create p{margin-top:.7rem;line-height:1.6}
   </style>
 </head>
 <body>
@@ -69,7 +76,22 @@
           <p class="sub">Registrierungen prüfen, freigeben oder sperren. Änderungen gelten sofort.</p>
         </div>
       </div>
+      <details class="admin-card am-create" hidden>
+        <summary>Benutzer anlegen</summary>
+        <p>Das Konto ist sofort freigegeben. Prüfe eine eingetragene E-Mail vorher, da sie zur Passwortwiederherstellung dient. Ohne E-Mail genügt der Benutzername zur Anmeldung.</p>
+        <form id="createStudent" method="post">
+          <div class="form-group"><label for="newHandle">Benutzername</label>
+          <input id="newHandle" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._\-]{3,30}" title="3–30 Buchstaben A–Z, Zahlen, Punkt, Unterstrich oder Bindestrich" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+          <div class="form-group"><label for="newEmail">E-Mail (optional)</label>
+          <input id="newEmail" type="email" autocomplete="off"></div>
+          <div class="form-group"><label for="newPassword">Passwort (mind. 12 Zeichen)</label>
+          <input type="password" id="newPassword" minlength="12" required autocomplete="new-password"></div>
+          <button type="submit" class="btn-add">Konto erstellen</button>
+        </form>
+        <p id="provisionStatus" role="status"></p>
+      </details>
       <div class="admin-card">
+        <button type="button" class="btn-lock" onclick="load()">Liste aktualisieren</button>
         <div class="am-filters" id="filters" role="group" aria-label="Filter"></div>
         <div class="form-group am-search">
           <label for="amSearch">Suche</label>
@@ -127,7 +149,7 @@
       try { data = text ? JSON.parse(text) : null; } catch (e) {}
       if (!res.ok) {
         var err = new Error((data && (data.message || data.msg)) || ('HTTP ' + res.status));
-        err.status = res.status;
+        err.status = res.status; err.code = data && data.code;
         throw err;
       }
       return data;
@@ -184,7 +206,16 @@
     async function setApproved(id, value) {
       setStatus('', '');
       try {
-        var out = await call('PATCH', 'profiles?id=eq.' + encodeURIComponent(id), { approved: value });
+        var out;
+        try {
+          var saved = await call('POST', 'rpc/lernova_approve', { target:id, enabled:value });
+          if (saved !== value) throw new Error('Freigabe nicht bestätigt');
+          out = [{approved:saved}];
+        } catch (e) {
+          // Existing projects until the migration is applied. Never retry permission failures.
+          if (e.code !== 'PGRST202') throw e;
+          out = await call('PATCH', 'profiles?id=eq.' + encodeURIComponent(id), { approved: value });
+        }
         if (!out || !out.length) { setStatus('Nicht gespeichert. Admin-Rechte in Supabase prüfen.', 'err'); return; }
         rows.forEach(function (r) { if (r.id === id) r.approved = !!out[0].approved; });
         setStatus(value ? 'Freigegeben.' : 'Gesperrt.', 'ok');
@@ -193,6 +224,27 @@
         setStatus('Nicht gespeichert: ' + e.message, 'err');
       }
     }
+
+    document.getElementById('createStudent').addEventListener('submit',async function(e){
+      e.preventDefault();
+      const form=e.currentTarget, button=form.querySelector('button'), status=document.getElementById('provisionStatus');
+      if(button.disabled || !me || me.role!=='admin') return;
+      button.disabled=true;
+      status.textContent='Konto wird angelegt…';
+      try {
+        await SB.createStudent(form.querySelector('#newHandle').value.trim(), form.querySelector('#newPassword').value, form.querySelector('#newEmail').value.trim());
+        form.reset();
+        status.textContent='Konto freigegeben. Das Passwort kann unter „Mein Profil“ geändert werden.';
+        mode='approved';query='';document.getElementById('amSearch').value='';
+        await load();
+      } catch(err) {
+        status.textContent=err.status===404?'Die Kontoerstellung ist auf dem Server noch nicht eingerichtet.':
+          err.status===409?'Benutzername bereits vergeben.':
+          err.status===422?'E-Mail und Passwort prüfen. Eventuell ist die Adresse bereits vergeben.':
+          err.status===403||err.status===401?'Bitte erneut als Administrator anmelden.':
+          'Erstellung nicht bestätigt. Bitte die Liste aktualisieren und das Konto prüfen.';
+      } finally { button.disabled=false;form.querySelector('#newPassword').value=''; }
+    });
 
     async function load() {
       try {
@@ -232,6 +284,7 @@
       if (!ok || !me) { showGate('Bitte zuerst anmelden.', true); return; }
       if (me.role !== 'admin') { showGate('Kein Zugriff. Diese Seite ist nur für Administratoren.', false); return; }
       load();
+      if (await SB.accountsReady?.()) document.querySelector('.am-create').hidden=false;
     })();
   </script>
   <script src="script.js"></script>

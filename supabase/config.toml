@@ -1,0 +1,3 @@
+[functions.lernova-accounts]
+# Username login is public. Provisioning validates the caller with Auth and profiles.
+verify_jwt = false
