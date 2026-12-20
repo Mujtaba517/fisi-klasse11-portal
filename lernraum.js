@@ -171,6 +171,7 @@ const complete=c=>c.keys.filter(k=>state.done.includes(k)).length;
 const views=()=>[['garten',tr('Lernraum','فضای یادگیری'),'home'],['fokus',tr('Fokus','تمرکز'),'book'],['bibliothek',tr('Bibliothek','کتابخانه'),'layers']];
 function pathNow(){
  const [first,...rest]=location.hash.slice(1).split('/');
+ if(first==='studio')return byId(rest[0])?'course/'+rest[0]:'courses';
  const aliases={subjects:'courses',flashcards:'cards','ap-training':'ap',review:'resources'};
  const page=Object.hasOwn(aliases,first)?aliases[first]:first;
  return [page,...rest].join('/')||'home';
@@ -322,7 +323,7 @@ function accountPanel(){
   ${link('saved',icon('save')+tr('Gemerkt','ذخیره‌شده‌ها'))}
   ${moreLinks()}
   <a href="settings.html">${icon('settings')}${tr('Einstellungen','تنظیمات')}</a>
-  ${account.role==='admin'?`<a href="admin.html">${icon('shield')}${tr('Benutzer verwalten','مدیریت کاربران')}</a>${link('studio',icon('book')+LessonStudio.studioLabel())}`:''}
+  ${account.role==='admin'?`<a href="admin.html">${icon('shield')}${tr('Benutzer verwalten','مدیریت کاربران')}</a>`:''}
   ${button('size','Aa '+tr('Schriftgröße','اندازهٔ نوشته')+' · '+['100%','110%','120%'][state.textSize])}
   ${button('lumo',icon('sun')+tr('Pause mit Lumo','استراحت با لوما'))}
  </div><h3>${tr('Startansicht','طرح صفحهٔ خانه')}</h3>
@@ -587,7 +588,6 @@ function render(scroll=false){
  if(page==='lesson'&&lessons[id])root.innerHTML=lessonView(id);
  else if(page==='course'&&byId(id))root.innerHTML=course(byId(id));
  else if(page==='courses')root.innerHTML=library();
- else if(page==='studio')root.innerHTML=LessonStudio.template();
  else if(['lessons','decks','archive'].includes(page))root.innerHTML=collectionPage(page);
  else if(page==='practice')root.innerHTML=studyPage();
  else if(page==='ihk')root.innerHTML=examCenter();
@@ -607,7 +607,7 @@ function render(scroll=false){
    refreshRound()
  }else root.innerHTML=home();
  document.title=(page==='ap'?tr('AP-Training','تمرین AP'):root.querySelector('h1')?.textContent||tr('Lernraum','فضای یادگیری'))+' · Lernova';
- if(['course','lesson','studio'].includes(page)&&window.LessonStudio&&root.querySelectorAll)LessonStudio.mount(id);
+ if(['course','lesson'].includes(page)&&window.LessonStudio&&root.querySelectorAll)LessonStudio.mount(id);
  if($('#find')){
   const was=$('#matches').innerHTML;
   const directory=['lessons','decks','archive','videos'].includes(page);
@@ -701,6 +701,7 @@ function syncVisit(){
 }
 function switchLanguage(code,fromPicker=true){
  if(!LernovaLocale.valid(code)||code===state.lang)return;
+ if($('#studioForm')?.canLeave?.()===false)return;
  if(fromPicker){
   save('lang',code);
   if(stage.has('lang')){
