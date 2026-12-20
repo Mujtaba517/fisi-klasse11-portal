@@ -24,7 +24,7 @@
     } catch (e) {}
   </script>
   <script src="supabase-config.js"></script>
-  <script src="supabase-lite.js?v=accounts27"></script>
+  <script src="supabase-lite.js?v=accounts30"></script>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261110c" />
   <link rel="stylesheet" href="login-lumo.css?v=20261116cat" />
@@ -146,7 +146,8 @@
       taken: 'Benutzername oder E-Mail ist schon vergeben',
       userBad: 'Benutzername: 3 bis 30 Zeichen (Buchstaben, Zahlen, Punkt, Unterstrich, Bindestrich)',
       passShort: 'Das Passwort braucht mindestens 6 Zeichen',
-      ok: 'Registrierung erfolgreich! Bestätige deine E-Mail über den Link, den wir gesendet haben. Danach gibt der Administrator dein Konto frei.',
+      unconfirmedSignup: 'Kein neues Konto bestätigt. Falls du schon ein Konto hast, melde dich an oder nutze „Passwort vergessen?“. Für ein weiteres Konto brauchst du eine andere E-Mail-Adresse.',
+      ok: 'Prüfe dein Postfach und bestätige deine E-Mail. Danach muss der Administrator dein Konto freigeben.',
       okNoMail: 'Registrierung erfolgreich! Der Administrator muss dein Konto noch freigeben.',
       confirmed: 'E-Mail bestätigt. Der Administrator muss dein Konto noch freigeben.',
       linkBad: 'Der Link ist ungültig oder abgelaufen',
@@ -257,11 +258,20 @@
       try {
         const redirect = window.location.origin + window.location.pathname;
         const res = await SB.signUp(email, pass, { username: username, first_name: first, last_name: last, student_id: studentId }, redirect);
-        showMsg('success', res.needsConfirm ? t.ok : t.okNoMail);
+        if (!res.created) {
+          document.getElementById('regPass').value = '';
+          document.getElementById('loginEmail').value = email;
+          showMsg('pending', t.unconfirmedSignup);
+          document.getElementById('msgBox').scrollIntoView({block:'nearest'});
+          return false;
+        }
         document.getElementById('registerForm').reset();
-        setTimeout(() => view('login'), 6000);
+        view('login');
+        document.getElementById('loginEmail').value = username;
+        showMsg('success', res.needsConfirm ? t.ok : t.okNoMail);
       } catch (err) {
         showMsg('error', mapErr(err));
+        document.getElementById('msgBox').scrollIntoView({block:'nearest'});
       } finally {
         busy('registerForm', false);
       }

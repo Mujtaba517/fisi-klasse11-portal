@@ -149,7 +149,11 @@
   async function signUp(email, password, meta, redirectTo) {
     var q = redirectTo ? '?redirect_to=' + encodeURIComponent(redirectTo) : '';
     var d = await authCall('/signup' + q, 'POST', { email: email, password: password, data: meta || {} });
-    return { needsConfirm: !(d && d.access_token) };
+    // Auth can intentionally return HTTP 200 without creating a user.
+    var user = d && (d.user || d);
+    var created = !!(user && user.id && (d.access_token ||
+      (Array.isArray(user.identities) && user.identities.length > 0)));
+    return { created: created, needsConfirm: created && !d.access_token };
   }
 
   function recover(email, redirectTo) {
