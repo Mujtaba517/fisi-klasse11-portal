@@ -39,7 +39,7 @@ Deno.serve(async (req:Request)=>{
       const {access_token,refresh_token,expires_in,expires_at,user}=await session.json();
       return reply({access_token,refresh_token,expires_in,expires_at,user:{id:user.id,email:user.email}});
     }
-    if(!['create','reset','email'].includes(action)) return fail('invalid_action',400);
+    if(!['create','reset','email','delete'].includes(action)) return fail('invalid_action',400);
     const token=req.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
     if(!token) return fail('unauthorized',401);
     const caller=await api('/auth/v1/user',anon,token);
@@ -47,11 +47,21 @@ Deno.serve(async (req:Request)=>{
     const {id}=await caller.json();
     const check=await api('/rest/v1/profiles?select=role&id=eq.'+encodeURIComponent(id),secret,secret);
     if(!id||!check.ok||(await check.json())[0]?.role!=='admin') return fail('forbidden',403);
-    if(action==='email'||action==='reset'){
+    if(action==='email'||action==='reset'||action==='delete'){
       if(typeof target!=='string'||!/^([a-f0-9]{8})-([a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(target)||target.toLowerCase()===id)
         return fail('invalid_target',403);
-      const profile=await api('/rest/v1/profiles?select=role&id=eq.'+target,secret,secret);
-      if(!profile.ok||!['student','teacher'].includes((await profile.json())[0]?.role)) return fail('forbidden',403);
+      const profile=await api('/rest/v1/profiles?select=role,username&id=eq.'+target,secret,secret);
+      const subject=profile.ok&&(await profile.json())[0];
+      if(!subject||!['student','teacher'].includes(subject.role)) return fail('forbidden',403);
+      if(action==='delete'){
+        if(!username||username!==subject.username) return fail('confirmation_mismatch',409);
+        const removed=await fetch(url+'/auth/v1/admin/users/'+target,{
+          method:'DELETE',headers:{apikey:secret,Authorization:'Bearer '+secret,'Content-Type':'application/json'},
+          body:JSON.stringify({should_soft_delete:false})
+        });
+        if(!removed.ok) return fail('delete_failed',502);
+        return reply({deleted:true});
+      }
       if(action==='reset'&&(typeof password!=='string'||password.length<12||password.length>4096)) return fail('invalid_password',422);
       if(action==='email'&&(typeof email!=='string'||(email&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||/@accounts\.invalid$/i.test(email))))) return fail('invalid_email',422);
       const patch=action==='reset'?{password}:{email:email||crypto.randomUUID()+'@accounts.invalid',email_confirm:true};

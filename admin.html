@@ -52,8 +52,18 @@
     .am-filters{margin-top:1rem}
     .user-item .info{overflow-wrap:anywhere;flex:1 1 12rem;min-width:0}
     .actions{display:flex;gap:.45rem;flex-wrap:wrap}
-    #editor{background:var(--surface);color:var(--text);border:1px solid var(--border);width:min(94vw,36rem);padding:1.3rem;max-height:88dvh;overflow:auto;box-sizing:border-box;border-radius:20px;margin:auto}
-    #editor::backdrop{background:#071d19aa}
+    #editor{background:var(--surface);color:var(--text);border:1px solid var(--border);width:100%;padding:1.3rem;box-sizing:border-box;border-radius:20px;margin:auto}
+    #editor{margin-block:1rem;scroll-margin-top:5rem}
+    #editor [hidden],#editor[hidden]{display:none!important}
+    #editor input[type=checkbox]{width:auto;justify-self:start}
+    html.lumo-site body button.danger{border-radius:24px;padding:.55rem 1rem;background:#ab2636;color:#fff;border:0;font:inherit;font-weight:650;cursor:pointer}
+    button.danger:disabled{opacity:.5;cursor:not-allowed}
+    #editor #editMsg{padding:.75rem;color:var(--text);border:1px solid var(--border);border-radius:12px}
+    #editor #editMsg:empty{display:none}
+    #editor input,#editor select{font-size:16px}
+    .user-item .actions{flex:1 1 100%}
+    #editor label{overflow-wrap:anywhere}
+    
     #editor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.85rem;border-top:1px solid var(--border);padding-block:1rem}
     #editor label{display:grid;gap:.3rem;min-width:0;font-weight:600}
     #editor input,#editor select{background:var(--bg-soft);color:var(--text);border:1px solid var(--border);font:inherit;padding:.6rem;min-width:0;width:100%;border-radius:10px;box-sizing:border-box}
@@ -108,7 +118,7 @@
         <p id="provisionStatus" role="status"></p>
       </details>
       <div class="admin-card">
-        <button type="button" class="btn-lock" onclick="load()">Liste aktualisieren</button>
+        <button type="button" class="btn-lock" id="refreshUsers">Liste aktualisieren</button>
         <div class="am-filters" id="filters" role="group" aria-label="Filter"></div>
         <div class="form-group am-search">
           <label for="amSearch">Suche</label>
@@ -116,13 +126,19 @@
         </div>
         <div class="user-list" id="userList"></div>
         <p id="adminStatus" class="form-status" role="status" hidden></p>
-        <p id="rlsHint" class="form-status" role="status" hidden>Es sind nur wenige Einträge sichtbar. Falls Registrierungen fehlen, fehlen in Supabase noch die Admin-Rechte für die Tabelle profiles.</p>
+        
       </div>
     </div>
-    <dialog id="editor" aria-labelledby="editTitle">
+    <section hidden id="editor" tabindex="-1" aria-labelledby="editTitle">
       <button type="button" class="btn-lock" id="closeEdit">Schließen ×</button>
       <h2 id="editTitle">Benutzer bearbeiten</h2>
       <p id="accountMeta"></p>
+      <form method="post" id="deleteForm" hidden>
+        <h3>Benutzer endgültig löschen</h3>
+        <p class="wide">Konto, Profil und gespeicherter Lernfortschritt werden dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+        <label class="wide">Zur Bestätigung den Benutzernamen ohne @ eingeben<input id="deleteName" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <button type="submit" class="danger" id="deleteAccount" disabled>Endgültig löschen</button>
+      </form>
       <form method="post" id="resetForm">
         <h3>Passwort zurücksetzen</h3>
         <label>Neues Passwort<input type="password" id="resetPass" autocomplete="new-password" minlength="12" required></label>
@@ -151,10 +167,11 @@
         <button class="btn-add" type="submit">E-Mail speichern</button>
       </form>
       <p id="editMsg" role="status"></p>
-    </dialog>
+    </section>
   </main>
 
   <script>
+    (function(){
     var SB = window.LernovaSB;
     var CFG = window.LERNOVA_SUPABASE || {};
     var rows = [];
@@ -248,7 +265,7 @@
             ? '<button type="button" class="btn-lock" data-act="lock" data-id="' + esc(r.id) + '">Sperren</button>'
             : '<button type="button" class="btn-add" data-act="approve" data-id="' + esc(r.id) + '">Freigeben</button>';
         }
-        if(action) action='<div class="actions"><button type="button" class="btn-add" data-act="edit" data-id="'+esc(r.id)+'">Bearbeiten</button><button type="button" class="btn-lock" data-act="reset" data-id="'+esc(r.id)+'">Passwort zurücksetzen</button>'+action+'</div>';
+        if(action) action='<div class="actions"><button type="button" class="btn-add" data-act="edit" data-id="'+esc(r.id)+'">Bearbeiten</button><button type="button" class="btn-lock" data-act="reset" data-id="'+esc(r.id)+'">Passwort zurücksetzen</button>'+action+'<button type="button" class="danger" data-act="delete" data-id="'+esc(r.id)+'">Löschen</button></div>';
         else if(r.id===me.id) action='<a href="profile.html">Mein Profil</a>';
         return '<div class="user-item"><div class="info"><span class="name">' + esc(name) + badge + '</span>'
           + '<span class="role">' + esc(r.username) + ' · Schülernr. ' + esc(r.student_id || '-') + (date ? ' · ' + esc(date) : '') + '</span></div>' + action + '</div>';
@@ -265,7 +282,7 @@
         headers:{apikey:CFG.key,Authorization:'Bearer '+SB.getSession().access_token,'Content-Type':'application/json'}
       });
       const result=await response.json();
-      if(!response.ok||!(result.created||result.saved)) throw Object.assign(Error(),{status:response.status});
+      if(!response.ok||!(body.action==='delete'?result.deleted:result.created||result.saved)) throw Object.assign(Error(),{status:response.status});
     }
     const fieldMap={username:'eUsername',first_name:'eFirst',last_name:'eLast',student_id:'eNumber',role:'eRole',avatar_color:'eColor',avatar_icon:'eIcon'};
     function showDetails(p){
@@ -279,22 +296,47 @@
       if(!el('ePhoto').hidden) el('ePhoto').src=p.avatar_url;
       el('uploadPhoto').value='';el('removePhoto').checked=false;
     }
+    let requestNo=0;
+    function closeEditor(){
+      requestNo++;
+      editor.hidden=true;
+      el('resetForm').reset();el('deleteForm').reset();
+      el('deleteAccount').disabled=true;
+      current=null;
+    }
+    const confirmationOK=()=>!!current&&el('deleteName').value===current.username;
+    el('deleteName').oninput=()=>{el('deleteAccount').disabled=!confirmationOK()||el('closeEdit').disabled};
+    el('closeEdit').onclick=closeEditor;
     async function openEditor(id,mode){
+      if(el('closeEdit').disabled)return;
+      closeEditor();
+      const seq=requestNo;
+      const row=rows.find(r=>r.id===id);
+      if(!row||row.role==='admin')return;
       setStatus('','');
+      el('userList').before(editor);
+      el('editMsg').textContent='Daten werden geladen…';
+      el('editTitle').textContent='@'+row.username;
+      el('accountMeta').textContent='';
+      editor.querySelectorAll('form').forEach(f=>f.hidden=true);
+      editor.hidden=false;
+      editor.scrollIntoView({block:'start'});
       try{
-        const p=await call('POST','rpc/lernova_details',{target:id});
-        if(!p||p.id!==id||p.role==='admin'||editor.open) return;
+        const result=await call('POST','rpc/lernova_details',{target:id});
+        if(seq!==requestNo)return;
+        const p=Array.isArray(result)?result[0]:result;
+        if(!p||p.id!==id||p.role==='admin')throw Error();
         showDetails(p);
         el('editMsg').textContent='';
+        el('deleteForm').hidden=mode!=='delete';
         el('resetForm').hidden=mode!=='reset';
-        el('editForm').hidden=el('emailForm').hidden=mode==='reset';
-        editor.showModal();editor.scrollTop=0;
-        el(mode==='reset'?'resetPass':'eUsername').focus();
-      }catch{setStatus('Kontodaten konnten nicht geladen werden. Bitte neu anmelden.','err')}
+        el('editForm').hidden=el('emailForm').hidden=mode!=='edit';
+        el(mode==='reset'?'resetPass':mode==='delete'?'deleteName':'eUsername').focus({preventScroll:true});
+      }catch(err){
+        if(seq===requestNo)el('editMsg').textContent='Kontodaten konnten nicht geladen werden. Bitte neu anmelden. '+(err.code||err.status||'');
+      }
     }
-    el('closeEdit').onclick=()=>editor.close();
-    editor.onclose=()=>{el('resetForm').reset();current=null};
-    editor.oncancel=e=>{if(el('closeEdit').disabled)e.preventDefault()};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!editor.hidden&&!el('closeEdit').disabled)closeEditor()});
     editor.addEventListener('submit',async e=>{
       e.preventDefault();
       if(!current||el('closeEdit').disabled)return;
@@ -303,6 +345,16 @@
       buttons.forEach(b=>b.disabled=true);
       msg.textContent='';
       try{
+        if(e.target.id==='deleteForm'){
+          if(!confirmationOK())return;
+          const username=current.username;
+          await manage({action:'delete',target,username});
+          closeEditor();
+          rows=rows.filter(r=>r.id!==target);renderList();
+          setStatus('@'+username+' wurde gelöscht.','ok');
+          el('adminStatus').scrollIntoView({block:'nearest'});
+          return;
+        }
         if(e.target.id==='resetForm'){
           const password=el('resetPass').value;
           if(password!==el('resetRepeat').value){msg.textContent='Passwörter stimmen nicht überein.';return}
@@ -326,13 +378,16 @@
           if(file.size>85000||!/^image\/(png|jpeg|webp)$/.test(file.type)){msg.textContent='Bitte JPG, PNG oder WebP bis 85 KB auswählen.';return}
           fields.avatar_url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
         }
-        if(!await call('POST','rpc/lernova_edit_student',{target,fields}))throw Error();
+        const saved=await call('POST','rpc/lernova_edit_student',{target,fields});
+        if(!saved)throw Error();
+        const actual=await call('POST','rpc/lernova_details',{target});
+        if(!actual||Object.keys(fields).some(k=>actual[k]!==fields[k]))throw Error();
         const draft=el('eMail').value;
-        showDetails({...current,...fields});el('eMail').value=draft;
-        msg.textContent='Profil gespeichert.';await load();
+        showDetails(actual);el('eMail').value=draft;
+        msg.textContent='Profil gespeichert.';query='';el('amSearch').value='';await load();
       }catch(err){
-        msg.textContent=err.code==='23505'?'Benutzername bereits vergeben.':err.status===422?'Adresse bereits vergeben oder Passwort nicht zulässig.':err.status===401?'Bitte erneut anmelden.':'Nicht gespeichert. Eingaben und Verbindung prüfen.';
-      }finally{buttons.forEach(b=>b.disabled=false)}
+        msg.textContent=err.status===409?'Name geändert. Bitte Liste aktualisieren und erneut bestätigen.':err.code==='23505'?'Benutzername bereits vergeben.':err.status===422?'Adresse bereits vergeben oder Passwort nicht zulässig.':err.status===401?'Bitte erneut anmelden.':'Speichern fehlgeschlagen. Eingaben und Verbindung prüfen. '+(err.code||err.status||'');
+      }finally{buttons.forEach(b=>b.disabled=false);el('deleteAccount').disabled=!confirmationOK();if(!editor.hidden&&msg.textContent)msg.scrollIntoView({block:'nearest'})}
     });
 
     async function setApproved(id, value) {
@@ -387,7 +442,7 @@
       }
       document.getElementById('gate').hidden = true;
       document.getElementById('adminPanel').hidden = false;
-      document.getElementById('rlsHint').hidden = rows.length > 1;
+
       renderList();
     }
 
@@ -405,11 +460,12 @@
       var b = e.target.closest('button[data-act]');
       if (!b) return;
       var id = b.getAttribute('data-id');
-      if(['edit','reset'].includes(b.dataset.act)){openEditor(id,b.dataset.act);return;}
+      if(['edit','reset','delete'].includes(b.dataset.act)){openEditor(id,b.dataset.act);return;}
       if (b.getAttribute('data-act') === 'approve') { setApproved(id, true); return; }
       if (window.confirm('Zugang wirklich sperren?')) setApproved(id, false);
     });
 
+    el('refreshUsers').onclick=()=>load();
     (async function init() {
       if (!SB || !SB.getSession()) { showGate('Bitte zuerst anmelden.', true); return; }
       var ok = await SB.restore();
@@ -418,6 +474,7 @@
       if (me.role !== 'admin') { showGate('Kein Zugriff. Diese Seite ist nur für Administratoren.', false); return; }
       await load();
       if(location.hash==='#new') document.getElementById('newHandle').focus();
+    })();
     })();
   </script>
   <script src="script.js"></script>
