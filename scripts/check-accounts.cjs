@@ -1,0 +1,65 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const read=f=>fs.readFileSync(f,'utf8');
+for (const f of ['login','profile','admin']) {
+ const html=read(f+'.html');
+ assert.match(html,/supabase-lite.js\?v=accounts27/);
+ for(const [,s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(s);
+}
+assert.doesNotMatch(read('admin-panel.js'),/fisi-users/);
+const storage=()=>{let m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+const localStorage=storage(),sessionStorage=storage(),window={LERNOVA_SUPABASE:{url:'https://test.invalid',key:'public'}};
+const response=(body,status=200)=>Response.json(body,{status});
+let handler,role='student',approved=false,created,updated;
+const account={id:'a',email:'abc@accounts.invalid'};
+const session={user:account,access_token:'test',refresh_token:'refresh',expires_in:3600};
+async function fetch(url,opts){
+ const {pathname:path}=new URL(url);
+ const body=opts.body&&JSON.parse(opts.body);
+ if(path.startsWith('/functions/')) return handler(new Request(url,opts));
+ if(path.endsWith('/lernova_identity')) {
+   assert.equal(opts.headers.apikey,'secret');
+   return response(body.handle==='testuser'?account.email:null);
+ }
+ if(path.endsWith('/token')) return body.email===account.email&&body.password==='current'?response(session):response({},400);
+ if(path.endsWith('/user')){
+   if(opts.method==='PUT'){updated=body;return response(account)}
+   return opts.headers.Authorization==='Bearer test'?response(account):response({},401);
+ }
+ if(path.endsWith('/profiles'))return response(url.includes('id=eq.b')?[{role:'student',approved:true,username:created.user_metadata.username}]:[{id:'a',username:'testuser',role,approved}]);
+ if(path.endsWith('/admin/users')){
+   assert.equal(opts.headers.apikey,'secret');created=body;return response({id:'b'});
+ }
+ throw Error(path);
+}
+const Deno={env:{get:k=>k.endsWith('URL')?'https://test.invalid':k.includes('SERVICE')?'secret':'anon'},serve:fn=>handler=fn};
+const edge=read('supabase/functions/lernova-accounts/index.ts');
+vm.runInNewContext(require('node:module').stripTypeScriptTypes(edge),{Deno,fetch,Response,crypto});
+vm.runInNewContext(read('supabase-lite.js'),{window,localStorage,sessionStorage,document:{addEventListener(){}},fetch});
+const sb=window.LernovaSB;
+(async()=>{
+ assert.equal(await sb.accountsReady(),true);
+ await assert.rejects(sb.signIn('missing','current'),e=>e.code==='invalid_credentials');
+ await assert.rejects(sb.signIn('testuser','bad'),e=>e.code==='invalid_credentials');
+ await sb.signIn('testuser','current');
+ assert.equal((await sb.establish()).approved,false);
+ assert.equal(sessionStorage.getItem('fisi-auth'),undefined);
+ await assert.rejects(sb.createStudent('newuser','long-password',''),e=>e.status===403);
+ assert.equal(created,undefined);
+ approved=true;
+ assert.equal((await sb.establish()).email,'');
+ await assert.rejects(sb.changePassword('bad','another-password'),/wrong_password/);
+ assert.equal(updated,undefined);
+ await sb.changePassword('current','another-password');
+ assert.equal(updated.password,'another-password');
+ role='admin';
+ await sb.signIn(account.email,'current');
+ await assert.rejects(sb.createStudent('testuser','long-password',''),e=>e.status===409);
+ await sb.createStudent('newuser','long-password','');
+ assert.match(created.email,/@accounts\.invalid$/);
+ assert.equal(created.app_metadata.lernova_provisioned,true);
+ assert.equal(sb.getSession().user.id,'a');
+ await sb.createStudent('newuser','long-password','user@example.org');
+ assert.equal(created.email,'user@example.org');
+ assert.equal(sb.getSession().user.id,'a');
+ console.log('Account flows passed with simulated Auth and database.');
+})().catch(err=>{console.error(err);process.exitCode=1});

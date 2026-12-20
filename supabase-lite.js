@@ -80,7 +80,7 @@
     return {
       id: p.id, username: p.username,
       firstName: p.first_name || '', lastName: p.last_name || '', studentId: p.student_id || '',
-      email: email || '', role: p.role || 'student', approved: !!p.approved,
+      email: /@accounts\.invalid$/i.test(email) ? '' : email || '', role: p.role || 'student', approved: !!p.approved,
       avatar: p.avatar_color || 'lime', avatarIcon: p.avatar_icon || '', photo: p.avatar_url || '',
       registeredAt: p.created_at || ''
     };
@@ -110,12 +110,36 @@
 
   async function establish() {
     var rec = await fetchProfileRec();
-    if (rec) setAuth(rec);
+    if (rec && (rec.approved || rec.role === 'admin')) setAuth(rec);
     return rec;
   }
 
+  async function accounts(body, admin) {
+    var headers = { apikey: cfg.key, 'Content-Type': 'application/json' };
+    if (admin) {
+      var token = await accessToken();
+      if (!token) throw new Error('not_signed_in');
+      headers.Authorization = 'Bearer ' + token;
+    }
+    return request(cfg.url + '/functions/v1/lernova-accounts', {
+      method: 'POST', headers: headers, body: JSON.stringify(body), cache: 'no-store'
+    });
+  }
+
+  async function accountsReady() {
+    try { return (await accounts({action:'ready'})).ready === true; }
+    catch (e) { return false; }
+  }
+
+  async function createStudent(username, password, email) {
+    var result = await accounts({action:'create', username:username, password:password, email:email}, true);
+    if (!result || !result.created) throw new Error('creation_failed');
+  }
+
   async function signIn(email, password) {
-    var d = await authCall('/token?grant_type=password', 'POST', { email: email, password: password });
+    var d = email.includes('@')
+      ? await authCall('/token?grant_type=password', 'POST', { email: email, password: password })
+      : await accounts({action:'login', username:email, password:password});
     var s = normalize(d);
     if (!s) throw new Error('no_session');
     setSession(s);
@@ -141,14 +165,14 @@
     var s = getSession();
     if (!s || !s.user) throw new Error('not_signed_in');
     try {
-      await authCall('/token?grant_type=password', 'POST', { email: s.user.email, password: current });
+      var fresh = normalize(await authCall('/token?grant_type=password', 'POST', { email: s.user.email, password: current }));
+      if (!fresh || !fresh.user || fresh.user.id !== s.user.id) throw new Error('wrong_password');
+      setSession(fresh);
     } catch (e) {
       if (e.status === 400 || e.status === 401) throw new Error('wrong_password');
       throw e;
     }
-    var t = await accessToken();
-    if (!t) throw new Error('not_signed_in');
-    await authCall('/user', 'PUT', { password: next }, t);
+    await authCall('/user', 'PUT', { password: next, current_password: current }, fresh.access_token);
   }
 
   async function updateProfile(patch) {
@@ -291,7 +315,7 @@
   });
 
   window.LernovaSB = {
-    getSession: getSession, signIn: signIn, signUp: signUp, recover: recover,
+    accountsReady: accountsReady, createStudent: createStudent, getSession: getSession, signIn: signIn, signUp: signUp, recover: recover,
     setPasswordWithToken: setPasswordWithToken, changePassword: changePassword,
     updateProfile: updateProfile, fetchProfileRec: fetchProfileRec, cachedRec: cachedRec,
     establish: establish, restore: restore, signOutLocal: signOutLocal, syncProgress: syncProgress

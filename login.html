@@ -24,7 +24,7 @@
     } catch (e) {}
   </script>
   <script src="supabase-config.js"></script>
-  <script src="supabase-lite.js"></script>
+  <script src="supabase-lite.js?v=accounts27"></script>
   <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261110c" />
   <link rel="stylesheet" href="login-lumo.css?v=20261116cat" />
@@ -53,7 +53,7 @@
         <form id="loginForm" role="tabpanel" aria-labelledby="tab-login" onsubmit="return doLogin(event)">
           <div class="form-group">
             <label for="loginEmail" id="loginEmailLabel">E-Mail</label>
-            <input type="email" id="loginEmail" name="email" dir="ltr" autocomplete="username" required />
+            <input type="text" id="loginEmail" name="username" autocapitalize="none" spellcheck="false" dir="ltr" autocomplete="username" required />
           </div>
           <div class="form-group">
             <div class="label-row">
@@ -136,10 +136,10 @@
       headline: 'Dein Potenzial. Dein Tempo. Deine Zukunft.',
       support: 'Lernova gibt deiner Neugier Raum und deinem Fortschritt eine Richtung. Entdecke, was in dir steckt, wachse an neuen Herausforderungen und gestalte deinen eigenen Weg — Schritt für Schritt, mit Klarheit und Zuversicht.',
       hint: 'Nach der Registrierung bestätigst du deine E-Mail. Danach gibt der Administrator dein Konto frei.',
-      recoveryLead: 'Gib deine E-Mail-Adresse ein. Wir senden dir einen Link zum Zurücksetzen des Passworts.',
+      recoveryLead: 'Ohne hinterlegte E-Mail ist kein Link möglich. Mit deinem aktuellen Passwort kannst du das Passwort im Profil ändern. Gib für einen Link deine E-Mail-Adresse ein. Wir senden dir einen Link zum Zurücksetzen des Passworts.',
       recoverSent: 'Wenn die Adresse bekannt ist, ist ein Link unterwegs. Prüfe auch den Spam-Ordner.',
       npMismatch: 'Die Passwörter sind verschieden', npDone: 'Passwort geändert. Du kannst dich jetzt anmelden.',
-      bad: 'E-Mail oder Passwort falsch',
+      bad: 'Benutzername, E-Mail oder Passwort falsch',
       pending: 'Dein Konto wartet auf Freigabe durch den Administrator',
       notConfirmed: 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in deinem Postfach',
       noProfile: 'Profil nicht gefunden. Wende dich an den Administrator',
@@ -159,6 +159,9 @@
       if (el) el.textContent = value;
     }
 
+    if (SB?.accountsReady) SB.accountsReady().then(ready => {
+      if (ready) setText('loginEmailLabel', 'Benutzername oder E-Mail');
+    });
     setText('heroSupport', t.support);
     setText('registerHint', t.hint);
     setText('recoveryLead', t.recoveryLead);
@@ -194,7 +197,7 @@
     function showRecovery() {
       view('recovery');
       const typed = document.getElementById('loginEmail').value.trim();
-      if (typed) document.getElementById('recoverEmail').value = typed;
+      document.getElementById('recoverEmail').value = typed.includes('@') ? typed : '';
       document.getElementById('recoveryTitle').focus();
     }
     function hideRecovery() { view('login'); document.getElementById('forgotLink').focus(); }
@@ -203,6 +206,7 @@
     function mapErr(err) {
       const msg = String((err && err.message) || '');
       const code = (err && err.code) || '';
+      if (err && err.status === 404) return 'Die Anmeldung per Benutzername ist noch nicht eingerichtet. Nutze deine E-Mail-Adresse.';
       if (err instanceof TypeError) return t.netErr;
       if ((err && err.status === 429) || /rate_limit/.test(code)) return t.rate;
       if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return t.notConfirmed;
