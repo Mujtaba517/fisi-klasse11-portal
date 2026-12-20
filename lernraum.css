@@ -788,3 +788,12 @@ main .more-links a:hover{background:var(--soft)}
 @media(max-width:480px){
  .intro h1:has(.school-name){font-size:clamp(1.22rem,6.45vw,1.65rem);text-wrap:balance}
 }
+
+.reader .worksheet,.reader pre.worked{max-width:100%;margin:0 0 1.4rem;border:1px solid var(--line);border-radius:12px;overflow:auto}
+.reader pre.worked{font:0.94rem/1.7 ui-monospace,monospace;text-align:left;padding:1rem}
+.worksheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.worksheet th,.worksheet td{padding:.75rem .6rem;text-align:start;border-bottom:1px solid var(--line)}
+.worksheet thead,.reader pre.worked{background:color-mix(in srgb,var(--green) 6%,transparent)}
+.worksheet th{color:var(--green)}
+.worksheet tbody tr:last-child>*{border-bottom:0}
+.reader .parts,.reader .parts details{min-width:0;overflow-wrap:anywhere}

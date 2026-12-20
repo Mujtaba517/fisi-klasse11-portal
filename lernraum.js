@@ -387,6 +387,14 @@ function englishOverview(id){
  return (reading?'<p class="lead">'+esc(reading.definition)+'</p>'+body:'')+
   '<p class="source">Full lesson in German · <span lang="de">'+esc(lessons[id].de.title)+'</span></p>';
 }
+function sectionExample(s){
+ if(s.code)return '<pre class="worked" dir="ltr"><code>'+esc(s.code)+'</code></pre>';
+ if(!s.table)return '';
+ const [headers,...rows]=s.table;
+ const head=headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('');
+ const body=rows.map(row=>'<tr>'+row.map((cell,i)=>i?'<td dir="auto">'+esc(cell)+'</td>':'<th scope="row" dir="auto">'+esc(cell)+'</th>').join('')+'</tr>').join('');
+ return '<div class="worksheet" role="region" tabindex="0" aria-label="'+esc(s.title)+'"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
 function lessonView(id){
  const l=contentFor(lessons[id]),c=courseOf(id),k=id.split('/')[1],done=state.done.includes(id),saved=state.saved.includes(id);
  const next=c.keys[c.keys.indexOf(id)+1];
@@ -399,7 +407,7 @@ function lessonView(id){
  ${l.goal?`<p class="goal"><strong>${tr('Lernziel','هدف درس')}</strong> · ${esc(l.goal)}</p>`:''}
  ${c.id==='k10-fuit'?(k==='nic'?'':fu10Visual(k)):lessonVisual(c,k)}
  ${textSection(tr('So funktioniert es','چطور کار می‌کند؟'),l.sections?.length&&l.sections.every(x=>l.explanation.includes(x.body))?'':l.explanation)}
- ${l.sections?.length?`<div class="parts">${l.sections.map((s,i)=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p>${c.id==='k10-fuit'?fu10StepVisual(k,i,s.pictures):''}</details>`).join('')}</div>`:''}
+ ${l.sections?.length?`<div class="parts">${l.sections.map((s,i)=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p>${sectionExample(s)}${c.id==='k10-fuit'?fu10StepVisual(k,i,s.pictures):''}</details>`).join('')}</div>`:''}
  ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}${id==='it-systeme/subnet'?subnetExample():''}`}
  ${c.id==='k10-fuit'?fu10After(k):''}
  ${media(id)}
