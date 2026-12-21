@@ -332,10 +332,15 @@ function accountPanel(){
  <div class="seg">${variantLinks()}</div>
  ${button('logout',tr('Abmelden','خروج از حساب'),'secondary','id="logoutBtn"')}`;
 }
+function launchAdventure(){
+ if(!modal.open)modal.showModal();
+ window.LumoAdventure.mount(modal,state.lang,userStorage,showLumo);
+}
 function showLumo(){
  modal.dataset.panel='lumo';
  modal.innerHTML=`<div class="panel-return">${button('close',$('#return-bar svg').outerHTML+tr('Zurück','برگشت'),'back-button')}</div>
  <div class="pause-scene"><h2 id="modalTitle">${tr('Eine Pause mit Lumo','یک استراحت با لوما')}</h2>
+ <button type="button" class="la-launch" data-act="adventure" dir="ltr">▶ Lumo Adventure</button>
  <div id="lumoHello">${window.LernovaCat.html({preload:'auto'})}</div>
  <p id="greeting" role="status">${tr('Schön, dass du da bist!','خوش آمدی!')}</p>
  <div class="actions">${[['wave','Hallo','سلام'],['dance','Tanzen','رقص'],['hop','Hüpfen','پرش'],['twist','Schritte','قدم‌ها']].map(([m,de,fa])=>button('move',tr(de,fa),'secondary',`data-move="${m}"`)).join('')}</div></div>`;
@@ -825,6 +830,7 @@ document.addEventListener('click',e=>{
   location.replace('login.html');return;
  }
  if(act==='lumo')showLumo();
+ if(act==='adventure')launchAdventure();
  if(act==='move')playMove(b.dataset.move);
  if(act==='profile'||act==='search')openPanel(act);
  if(act==='theme'){state.dark=!state.dark;save('theme',state.dark?'dark':'light');chrome(pathNow().split('/')[0]);if(pathNow()==='ap')render()}
@@ -860,7 +866,13 @@ window.addEventListener('pageshow',event=>{
 });
 // auth.js handles redirects and restoring a saved Supabase session.
 if (account.id || account.username || account.role || account.name) {
- window.LessonTrash.start().then(()=>render());
+ window.LessonTrash.start().then(()=>{
+  render();
+  if(stage.get('play')==='lumo'&&pathNow()==='home'){
+   const url=new URL(location.href);url.searchParams.delete('play');history.replaceState(history.state,'',url);
+   launchAdventure();
+  }
+ });
  if(window.LernovaSB?.getSession?.())window.LernovaSB.establish().then(rec=>{
   if(!rec)return;
   if(!rec.approved&&rec.role!=='admin'){window.LernovaSB.signOutLocal();location.replace('login.html');return}
