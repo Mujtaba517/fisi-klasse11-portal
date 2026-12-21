@@ -33,7 +33,7 @@ vm.runInNewContext(fs.readFileSync('supabase-lite.js','utf8'),{localStorage:stor
 })().catch(err=>{console.error(err);process.exitCode=1});
 (async()=>{
  const nodes={},node=id=>nodes[id]??=make();
- function make(){return {value:'',files:[],elements:[],children:[],dataset:{},isConnected:true,append(...x){this.children.push(...x)},closest(){return null},replaceChildren(){this.children=[]},querySelector(id){return node(id)},setAttribute(){},addEventListener(){},scrollIntoView(){},remove(){}}}
+ function make(){return {value:'',files:[],elements:[],children:[],dataset:{},classList:{add(){}},isConnected:true,append(...x){this.children.push(...x)},closest(){return null},replaceChildren(){this.children=[]},querySelector(id){return node(id)},setAttribute(){},addEventListener(){},scrollIntoView(){},remove(){}}}
  const host=make(),anchor=make(),list=make();
  host.dataset={course:'k10-fuit',parent:''};host.nextElementSibling={querySelectorAll:()=>[anchor]};
  anchor.parentElement=list;anchor.before=x=>list.append(x);anchor.querySelector=()=>({textContent:'NIC'});
@@ -67,7 +67,7 @@ vm.runInNewContext(fs.readFileSync('supabase-lite.js','utf8'),{localStorage:stor
  assert.equal(saved[0].media.length,2);assert.match(saved[0].media[0],/mp4$/);assert.equal(media.filter(x=>x.startsWith('/storage/v1/object/lernova-media/')).length,2);
  const latest=()=>list.children.at(-1).children;
  assert.match(latest()[0].innerHTML,/Title en/);assert.equal(saved[0].position,2);
- await latest()[1].children[1].onclick();assert.equal(saved[0].position,0);
+ await latest()[1].children[2].onclick();assert.equal(saved[0].position,0);
  latest()[1].children[0].onclick();assert.equal(node('#st-fa').value,'Title fa');
  node('#st-fa').value='شبکه';await submit('publish');assert.equal(saved[0].translations.fa.title,'شبکه');
  assert.equal(saved[0].media.length,2);

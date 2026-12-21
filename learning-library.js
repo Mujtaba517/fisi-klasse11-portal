@@ -34,7 +34,7 @@ function libraryNav(page){
  const tabs=[
   ['lessons','book',tally(currentKeys.size,'Lektionen','درس')],
   ['decks','cards',tally(cards.length,'Karten','کارت')],
-  ['videos','video',tally(Object.values(lessons).filter(l=>l.video).length,'Videos','ویدیو')]
+  ['videos','video',tally([...currentKeys].filter(k=>lessons[k].video).length,'Videos','ویدیو')]
  ];
  return '<div role="group" class="collection" aria-label="'+tr('Alle Klassen','همهٔ صنف‌ها')+'">'+
  tabs.map(([route,symbol,text])=>`<a href="#${route}" ${page===route?'aria-current="page"':''}>${icon(symbol,20)}<span>${text}</span></a>`).join('')+'</div>';

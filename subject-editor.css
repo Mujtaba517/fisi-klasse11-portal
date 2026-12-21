@@ -45,3 +45,11 @@
 .catalog-form .catalog-fields label{color:inherit}
 .catalog-form .catalog-fields textarea,.catalog-form .catalog-fields input{font-size:16px}
 .catalog-form .catalog-fields details[hidden]{display:none!important}
+.catalog-tools{display:flex;flex-wrap:wrap;gap:12px}
+.catalog-tools .catalog-form{flex:1 1 100%;min-width:0}
+.catalog-tools:has(.catalog-form)>.delete-lesson{display:none}
+button.delete-lesson{color:#ae2535;background:#fff2f3;border:1px solid #e6aeb4}
+.dark button.delete-lesson{color:#ffc7cd;background:#452429;border-color:#94515a}
+.lesson-feed details.lesson-bin{padding:10px 16px}
+.lesson-bin summary{padding:7px 0}
+.lesson-bin>div>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}

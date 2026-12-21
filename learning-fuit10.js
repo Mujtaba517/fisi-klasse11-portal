@@ -846,7 +846,8 @@ function fu10Index(){
  const last=state.last['10'].split('/')[1];
  const chapter=FU10.chapters.find(group=>group.keys.includes(last))||FU10.chapters[0];
  return `<div class="fu-index">${FU10.chapters.map((group,i)=>{
-  const ids=group.keys.map(k=>'k10-fuit/'+k);
+  const ids=group.keys.map(k=>'k10-fuit/'+k).filter(id=>currentKeys.has(id));
+  if(!ids.length)return '';
   const count=ids.filter(id=>state.done.includes(id)).length;
   return `<details class="fu-group"${chapter===group?' open':''}><summary><span class="fu-num">${num(i+1)}</span>
    <span><b>${esc(localName(group))}</b><small>${group.extra?tr('Ergänzung','تکمیلی')+' · ':''}${num(count)} ${tr('von','از')} ${num(ids.length)} ${tr('gelesen','خوانده شده')}</small></span>${icon('down',18)}</summary>

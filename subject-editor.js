@@ -104,7 +104,7 @@ window.LessonStudio=(()=>{
     const position=positionAt(all.filter(x=>x!==row),index);
     busy=true;
     try{
-     const result=await sb().rest('PATCH','lernova_lessons?id=eq.'+row.id,{position},{Prefer:'return=representation'});
+     const result=await sb().rest('PATCH','lernova_lessons?id=eq.'+row.id+'&deleted_at=is.null&revision=eq.'+row.revision,{position,revision:crypto.randomUUID()},{Prefer:'return=representation'});
      if(result?.[0]?.id!==row.id)throw Error();
      if(existing?.id===row.id)existing=result[0];
      await reload(row.id);
@@ -125,7 +125,7 @@ window.LessonStudio=(()=>{
     box.append(d);
     if(admin){
      const bar=document.createElement('div');bar.className='actions';box.append(bar);
-     control(bar,edit(),()=>open(row));control(bar,'↑',()=>move(row,-1),!i,up());control(bar,'↓',()=>move(row,1),i===all.length-1,down());
+     control(bar,edit(),()=>open(row));window.LessonTrash?.remove(bar,row);control(bar,'↑',()=>move(row,-1),!i,up());control(bar,'↓',()=>move(row,1),i===all.length-1,down());
     }
     const next=all.slice(i+1).find(x=>x.anchor)?.anchor,last=anchors.at(-1);
     if(next)next.before(box);else if(last)last.parentElement.append(box);else host.append(box);
@@ -136,7 +136,7 @@ window.LessonStudio=(()=>{
     const seq=++request;
     status.textContent='…';
     try{
-     const rows=await sb().rest('GET','lernova_lessons?builtin_key=is.null&course=eq.'+encodeURIComponent(c.id)+'&order=position.asc,id.asc'+(admin?'':'&published=eq.true')+(parent?'&parent_key=eq.'+encodeURIComponent(parent):''));
+     const rows=await sb().rest('GET','lernova_lessons?deleted_at=is.null&builtin_key=is.null&course=eq.'+encodeURIComponent(c.id)+'&order=position.asc,id.asc'+(admin?'':'&published=eq.true')+(parent?'&parent_key=eq.'+encodeURIComponent(parent):''));
      if(seq!==request||!host.isConnected)return;
      inserted.splice(0).forEach(el=>el.remove());
      all=base.concat(rows).sort((a,b)=>a.position-b.position);
@@ -146,6 +146,7 @@ window.LessonStudio=(()=>{
     }catch{status.textContent='';control(status,notice(),()=>reload())}
    }
    if(admin){
+    window.LessonTrash?.mount(host,c);
     get('sAdd').disabled=true;get('sAdd').onclick=()=>open();
     get('sClose').onclick=()=>{if(discard()){dirty=false;form.hidden=true;get('sAdd').hidden=false}};
     form.canLeave=discard;
@@ -180,9 +181,9 @@ window.LessonStudio=(()=>{
       msg.textContent='…';
       let j=0;
       const media=items.map(x=>typeof x==='string'?x:uploaded[j++]);
-      const row={grade:Number(c.grade),course:c.id,parent_key:get('sp').value,...fallback,translations,position,media,published};
+      const row={revision:crypto.randomUUID(),grade:Number(c.grade),course:c.id,parent_key:get('sp').value,...fallback,translations,position,media,published};
       if(!existing)row.id=uuid;
-      const saved=await sb().rest(existing?'PATCH':'POST','lernova_lessons'+(existing?'?id=eq.'+uuid:''),row,{Prefer:'return=representation'});
+      const saved=await sb().rest(existing?'PATCH':'POST','lernova_lessons'+(existing?'?id=eq.'+uuid+'&deleted_at=is.null&revision=eq.'+existing.revision:''),row,{Prefer:'return=representation'});
       if(saved?.[0]?.id!==uuid)throw Error();
       const removed=(existing?.media||[]).filter(x=>!media.includes(x));
       existing=saved[0];items=media;uploaded.length=0;dirty=false;
