@@ -44,7 +44,9 @@
 <script defer src="subject-editor.js?v=34"></script>
 <script defer src="catalog-editor.js?v=34"></script>
 <script defer src="lesson-trash.js?v=34"></script>
-<script defer src="lernraum.js?v=trash34"></script>
+<link rel="stylesheet" href="lumo-adventure.css?v=35">
+<script defer src="lumo-adventure.js?v=35"></script>
+<script defer src="lernraum.js?v=adventure35"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -64,7 +66,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v34-trash-20261221') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v35-adventure-20261221') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });
