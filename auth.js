@@ -8,7 +8,7 @@
   if (!auth) {
     const view = window.location.hash.slice(1);
     const play=window.location.search?new URLSearchParams(window.location.search).get('play'):null;
-    const login = ['life','lumo'].includes(play)?'login.html?play='+play:['studio','lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(view) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(view)
+    const login = ['network','lumo'].includes(play)?'login.html?play='+play:['studio','lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(view) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(view)
       ? 'login.html?view=' + view : 'login.html';
     const saved = localStorage.getItem('lernova-sb-session');
     if (saved && window.LernovaSB) {
