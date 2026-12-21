@@ -136,7 +136,7 @@ window.LessonStudio=(()=>{
     const seq=++request;
     status.textContent='…';
     try{
-     const rows=await sb().rest('GET','lernova_lessons?course=eq.'+encodeURIComponent(c.id)+'&order=position.asc,id.asc'+(admin?'':'&published=eq.true')+(parent?'&parent_key=eq.'+encodeURIComponent(parent):''));
+     const rows=await sb().rest('GET','lernova_lessons?builtin_key=is.null&course=eq.'+encodeURIComponent(c.id)+'&order=position.asc,id.asc'+(admin?'':'&published=eq.true')+(parent?'&parent_key=eq.'+encodeURIComponent(parent):''));
      if(seq!==request||!host.isConnected)return;
      inserted.splice(0).forEach(el=>el.remove());
      all=base.concat(rows).sort((a,b)=>a.position-b.position);
@@ -199,5 +199,5 @@ window.LessonStudio=(()=>{
    reload();
   });
  }
- return {template,mount,block,studioLabel};
+ return {template,mount,block,studioLabel,control,types,present,mediaRequest,bucket};
 })();

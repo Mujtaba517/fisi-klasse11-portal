@@ -40,9 +40,10 @@
 <script defer src="lesson-practice.js?v=tri21"></script>
 <script defer src="learning-klasse11.js?v=unterricht24"></script>
 <script defer src="klasse11-workbook.js?v=workbook25"></script>
-<link rel="stylesheet" href="subject-editor.css?v=32">
-<script defer src="subject-editor.js?v=32"></script>
-<script defer src="lernraum.js?v=subject32"></script>
+<link rel="stylesheet" href="subject-editor.css?v=33">
+<script defer src="subject-editor.js?v=33"></script>
+<script defer src="catalog-editor.js?v=33"></script>
+<script defer src="lernraum.js?v=catalog33"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -62,7 +63,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v32-subject-20261220') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v33-catalog-20261221') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });

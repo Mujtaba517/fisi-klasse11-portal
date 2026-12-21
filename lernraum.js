@@ -134,6 +134,7 @@ const due=c=>!memory[c.id]?.due||memory[c.id].due<=Date.now();
 const num=x=>new Intl.NumberFormat(tr('de-DE','fa-IR')).format(x);
 const titles={'k10-fuit/osi':['Das OSI-Modell','مدل OSI'],'it-systeme/subnet':['Subnetting verstehen','تقسیم شبکه به زیرشبکه‌ها'],'k12-server/virtualisierung':['Virtualisierung und Container','مجازی‌سازی و کانتینرها']};
 function lessonTitle(id,locale){
+ const custom=window.CatalogEditor?.heading(id,locale);if(custom)return custom;
  const l=lessons[id];
  return titles[id]?LernovaLocale.translate(locale,...titles[id]):LernovaLocale.translate(locale,l.de.title,l.fa.title,l.en?.title);
 }
@@ -608,6 +609,7 @@ function render(scroll=false){
  }else root.innerHTML=home();
  document.title=(page==='ap'?tr('AP-Training','تمرین AP'):root.querySelector('h1')?.textContent||tr('Lernraum','فضای یادگیری'))+' · Lernova';
  if(['course','lesson'].includes(page)&&window.LessonStudio&&root.querySelectorAll)LessonStudio.mount(id);
+ window.CatalogEditor?.mount(page,id);
  if($('#find')){
   const was=$('#matches').innerHTML;
   const directory=['lessons','decks','archive','videos'].includes(page);

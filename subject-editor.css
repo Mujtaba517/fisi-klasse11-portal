@@ -24,3 +24,24 @@
 .studio-panel select{white-space:nowrap;text-overflow:ellipsis}
 .studio-panel .actions{display:flex;gap:10px}
 .lesson-files>div,.lesson-feed{min-width:0;max-width:100%}
+.catalog-tools{scroll-margin-top:94px}
+.catalog-tools:not(:empty),.catalog-extra{margin:18px 0}
+.catalog-tools [hidden],.catalog-form [hidden],.reader figure[hidden],.reader .movie[hidden]{display:none!important}
+.catalog-edit-link{margin:0 12px 12px;min-height:44px;justify-self:start}
+.catalog-changed{white-space:pre-wrap;overflow-wrap:anywhere}
+.catalog-form{scroll-margin-top:94px;max-width:100%;box-sizing:border-box}
+.catalog-form .catalog-languages{display:flex;flex-wrap:wrap;gap:8px}
+.catalog-languages button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
+.catalog-form .catalog-fields details{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.catalog-form .catalog-fields summary{font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.catalog-form .catalog-fields label{margin:10px 0;font-size:.95rem}
+.catalog-form label.catalog-check{display:flex;align-items:center;gap:10px}
+.catalog-form input[type=checkbox]{width:20px;height:20px;flex-shrink:0}
+.catalog-form .actions{display:flex;gap:8px;flex-wrap:wrap}
+.catalog-form textarea{white-space:pre-wrap}
+.catalog-status:not(:empty){font-weight:600;padding:12px 0}
+.catalog-form .catalog-fields summary::after{content:'＋';flex:none}
+.catalog-form .catalog-fields details[open]>summary::after{content:'−'}
+.catalog-form .catalog-fields label{color:inherit}
+.catalog-form .catalog-fields textarea,.catalog-form .catalog-fields input{font-size:16px}
+.catalog-form .catalog-fields details[hidden]{display:none!important}
