@@ -158,10 +158,18 @@
     if (!result || !result.created) throw new Error('creation_failed');
   }
 
-  async function signIn(email, password) {
-    var d = email.includes('@')
-      ? await authCall('/token?grant_type=password', 'POST', { email: email, password: password })
-      : await accounts({action:'login', username:email, password:password});
+  async function signIn(identifier, password) {
+    var login = identifier.trim();
+    var d;
+    if (login.includes('@')) {
+      d = await authCall('/token?grant_type=password', 'POST', { email: login, password: password });
+    } else {
+      // Registration accepts ASCII handles. Normalize pasted text and mobile keyboard digits.
+      var username = login.normalize('NFKC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+        .replace(/[٠-٩۰-۹]/g, function (n) { return String(n.charCodeAt(0) & 15); })
+        .trim().toLowerCase();
+      d = await accounts({action:'login', username:username, password:password});
+    }
     var s = normalize(d);
     if (!s) throw new Error('no_session');
     setSession(s);
