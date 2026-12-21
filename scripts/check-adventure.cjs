@@ -35,11 +35,11 @@ for(const lang of ['fa','en','de']){
  const mock={window:win,AbortController,document:{...node(),createElement:node},performance:{now:()=>0},devicePixelRatio:2,
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},ResizeObserver:class{observe(){}disconnect(){}},
   requestAnimationFrame:cb=>{frame=cb;return 1},cancelAnimationFrame(){}};
- let cries=0,stops=0;
+ const tones=[];let cries=0,stops=0;
  const param={setValueAtTime(){},exponentialRampToValueAtTime(){}};
  mock.AudioContext=class{
   sampleRate=44100;currentTime=0;
-  createOscillator(){return {frequency:param,connect(){},start(){},stop(){}}}
+  createOscillator(){return {frequency:{...param,setValueAtTime(v){tones.push(v)}},connect(){},start(){},stop(){}}}
   createGain(){return {gain:param,connect(){}}}
   createBuffer(ch,n){return {getChannelData:()=>new Float32Array(n)}}
   createBufferSource(){return {connect(){},start(){cries++},stop(){stops++}}}
@@ -53,8 +53,16 @@ for(const lang of ['fa','en','de']){
  assert.equal(JSON.parse(storage.get(key)).coins,15);
  assert.equal(JSON.parse(storage.get(key)).skin,1);
  panel.children.at(-1).onclick();panel.children.find(x=>x.className==='la-main').onclick();
+ const tap=()=>{keys[2].emit('pointerdown',{pointerId:8,preventDefault(){}});keys[2].emit('pointerup',{pointerId:8})};
+ const up=repeat=>win.emit('keydown',{code:'ArrowUp',repeat,preventDefault(){}});
+ if(lang==='fa')tap();else up(false);
+ frame(16);up(true);frame(32);
+ assert.equal(tones.filter(x=>x===695).length,0);
+ if(lang==='fa')tap();else{win.emit('keyup',{code:'ArrowUp'});up(false)}
+ frame(48);assert.equal(tones.filter(x=>x===695).length,1);
+ for(let t=64;t<=1400;t+=16)frame(t);
  for(const [i,b] of keys.entries())b.emit('pointerdown',{pointerId:i,preventDefault(){}});
- frame(30);assert(panel.hidden);win.emit('keydown',{code:'KeyP',preventDefault(){}});assert(!panel.hidden);
+ frame(1430);assert(panel.hidden);win.emit('keydown',{code:'KeyP',preventDefault(){}});assert(!panel.hidden);
  win.emit('keydown',{code:'KeyP',preventDefault(){}});assert(panel.hidden);
  if(lang==='fa')q('.la-sound').onclick();
  win.emit('keydown',{code:'ArrowRight',preventDefault(){}});
@@ -86,3 +94,23 @@ for(const cause of ['fall','burn']){
  assert(Math.abs(pcm[0])+Math.abs(pcm.at(-1))<.001);
 }
 console.log('Meow events and audio waveform verified for falls, fire and final lives.');
+{
+ const {requestJump}=env.window.LumoAdventure;
+ for(const delay of [0,1,24,51,70]){
+  const player=build(0),jumps=[];
+  const step=()=>tick(player,0,1/120,e=>jumps.push(e));
+  requestJump(player);
+  for(let i=0;i<delay;i++)step();
+  requestJump(player);step();step();
+  assert.deepEqual(jumps,[430,695]);
+  assert(player.vy<0);
+  requestJump(player);
+  let minY=player.y;
+  for(let i=0;i<220&&!player.ground;i++){step();minY=Math.min(minY,player.y)}
+  assert(minY>=102 && minY<198);
+  assert.deepEqual(jumps,[430,695]);
+  assert(player.ground && player.airJump);
+  requestJump(player);step();requestJump(player);step();
+  assert.deepEqual(jumps,[430,695,430,695]);
+ }
+}

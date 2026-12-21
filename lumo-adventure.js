@@ -52,19 +52,31 @@ window.LumoAdventure=(()=>{
    if(!end)x+=52+((level*19+i*23)%40)+stage*10+world*4;
   }
   return {level,world,stage,platforms,loot,hazards,goal:x-110,width:x,elapsed:0,coins:0,stars:0,lives:3,spawn:86,cam:0,
-   x:86,y:340,vx:0,vy:0,ground:true,face:1,step:0,coyote:.1,buffer:0,safe:0,particles:[],result:''};
+   x:86,y:340,vx:0,vy:0,ground:true,face:1,step:0,coyote:.1,buffer:0,airJump:true,queued:false,safe:0,particles:[],result:''};
  }
  const hazardX=(h,time)=>h.x+Math.sin(time*2.7)*h.range;
  function burst(g,x,y,color,n=9){
   for(let i=0;i<n;i++)g.particles.push({x,y,vx:Math.cos(i*2.4)*100,vy:-80+Math.sin(i*2.4)*92,life:.48,color});
+ }
+ function requestJump(g){
+  if(g.buffer>0 && g.airJump && (g.ground||g.coyote>0))g.queued=true;
+  g.buffer=.14;
  }
  function tick(g,dir,dt,sound=()=>{}){
   if(g.result)return;
   g.elapsed+=dt;g.safe-=dt;
   g.coyote=g.ground ? .105:Math.max(0,g.coyote-dt);
   g.buffer-=dt;
-  if(g.buffer>0&&g.coyote>0){
-   g.vy=-662;g.buffer=g.coyote=0;g.ground=false;sound(430);burst(g,g.x,g.y,'#fff9ce',5);
+  if(g.buffer>0&&(g.coyote>0||g.airJump)){
+   const second=g.coyote<=0;
+   // Give even a rapid second tap extra lift without losing the cat above the screen.
+   if(second){
+    g.airJump=false;
+    const boost=Math.max(625,-g.vy+135);
+    g.vy=-Math.min(boost,Math.sqrt(3060*Math.max(0,g.y-102)));
+   }else g.vy=-662;
+   g.buffer=g.queued ? .14 : 0;g.queued=false;g.coyote=0;g.ground=false;
+   sound(second?695:430);burst(g,g.x,g.y,second?'#a7faff':'#fff9ce',second?13:5);
   }
   const accel=(g.ground?(g.world===3?1200:2100):1150)*dt;
   g.vx+=clamp(dir*300-g.vx,-accel,accel);
@@ -75,7 +87,7 @@ window.LumoAdventure=(()=>{
   g.vy+=1530*dt;g.y+=g.vy*dt;g.ground=false;
   for(const p of g.platforms){
    if(g.x<p.x-11||g.x>p.x+p.w+11||prev>p.y||g.y<p.y||g.vy<0)continue;
-   g.y=p.y;g.vy=0;g.ground=true;
+   g.y=p.y;g.vy=0;g.ground=true;g.airJump=true;
    if(p.check&&g.spawn<p.x){g.spawn=p.x+50;sound(810);burst(g,p.x+35,p.y-78,'#fff7b4')}
    if(p.spring&&Math.abs(g.x-p.x-p.w/2)<20){g.vy=-695;g.ground=false;g.coyote=0;sound(560)}
    break;
@@ -89,7 +101,7 @@ window.LumoAdventure=(()=>{
    g.damage=g.y>500?'fall':'burn';
    sound(g.damage);g.lives--;
    if(!g.lives){g.result='lost';return}
-   g.x=g.spawn;g.y=340;g.vx=g.vy=g.buffer=0;g.ground=true;g.safe=1.35;
+   g.x=g.spawn;g.y=340;g.vx=g.vy=g.buffer=0;g.ground=true;g.queued=false;g.airJump=true;g.safe=1.35;
    burst(g,g.x,g.y-24,g.damage==='fall'?'#adfaff':'#ffaf62',16);g.cam=Math.max(0,g.x-150);
   }
   for(const p of g.particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=350*dt}
@@ -305,7 +317,7 @@ window.LumoAdventure=(()=>{
   <div class="la-stats" dir="ltr"><span class="la-world"></span><span class="la-hp"></span><span class="la-score"></span><time></time></div>
   <div class="la-stage"><canvas aria-label="Lumo Adventure"></canvas><div class="la-panel"></div></div>
   <div class="la-controls" dir="ltr"><button data-key="left" aria-label="${T('Links','چپ','Left')}">←</button><button data-key="right" aria-label="${T('Rechts','راست','Right')}">→</button><button data-key="jump">${jump} ↑</button></div>
-  <div class="la-note">${T('← → laufen · Leertaste springen · P Pause','کلیدهای جهت برای حرکت، فاصله برای پرش و P برای مکث','← → run · Space jump · P pause')}</div>`;
+  <div class="la-note">${T('← → laufen · ↑ oder Leertaste zweimal drücken für Doppelsprung · P Pause','کلیدهای جهت برای حرکت، برای پرش دوم در هوا دوباره ↑ یا فاصله را بزن و P برای مکث','← → run · tap ↑ or Space twice to double jump · P pause')}</div>`;
   const q=s=>modal.querySelector(s),canvas=q('canvas'),ctx=canvas.getContext('2d'),panel=q('.la-panel'),controls=q('.la-controls');
   const cat=new Image();cat.src='assets/mascot/cat.webp';
   const pressed=new Set(),pointers=new Map();
@@ -421,14 +433,14 @@ window.LumoAdventure=(()=>{
   on(window,'keydown',e=>{
    if(e.code==='KeyP'&&!e.repeat&&['play','pause'].includes(mode)){e.preventDefault();screen(mode==='play'?'pause':'play');return}
    const action=codes[e.code];if(!action||mode!=='play')return;
-   e.preventDefault();pressed.add(e.code);if(action==='jump'&&!e.repeat)g.buffer=.14;
+   e.preventDefault();pressed.add(e.code);if(action==='jump'&&!e.repeat)requestJump(g);
   });
   on(window,'keyup',e=>pressed.delete(e.code));
   for(const b of controls.querySelectorAll('button')){
    const action=b.dataset.key;
    on(b,'pointerdown',e=>{
     if(mode!=='play')return;e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,action);
-    b.classList.add('held');if(action==='jump')g.buffer=.14;
+    b.classList.add('held');if(action==='jump')requestJump(g);
    });
    for(const name of ['pointerup','lostpointercapture','pointercancel'])on(b,name,e=>{pointers.delete(e.pointerId);b.classList.remove('held')});
   }
@@ -471,5 +483,5 @@ window.LumoAdventure=(()=>{
   }
   canvas.tabIndex=-1;updateSound();screen('menu');frame=requestAnimationFrame(loop);
  }
- return {mount,build,tick,paint,outfits,costs,makeMeow};
+ return {mount,build,tick,paint,outfits,costs,makeMeow,requestJump};
 })();
