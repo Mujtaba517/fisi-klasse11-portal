@@ -5,7 +5,7 @@ const run=code=>vm.runInContext(code,ctx);
 run(`
 state.saved=['k10-fuit/osi'];state.last['10']='k10-fuit/osi';
 LessonTrash.filter(['k10-fuit/osi','it-systeme/subnet','k12-server/virtualisierung','bad/key']);
-assert.equal(currentKeys.size,136);
+assert.equal(currentKeys.size,146);
 assert(!course(byId('k10-fuit')).includes('#lesson/k10-fuit/osi"'));
 assert(!listPage('saved').includes('#lesson/k10-fuit/osi"'));
 assert(!collectionPage('lessons').includes('#lesson/it-systeme/subnet"'));

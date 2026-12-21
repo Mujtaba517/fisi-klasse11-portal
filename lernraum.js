@@ -43,6 +43,7 @@ const esc=escapeText;
 LernovaOSI.install(REVISED);
 LernovaPractice.updatePersian(REVISED);
 installGrade11Workbook();
+installSchool10();
 const overviews=new Map();
 for(const c of CATALOG)for(const k of c.order){
  const entry=LernovaLocale.overview(c,k);
@@ -282,7 +283,6 @@ function course(c){
   ?'<a class="textlink" href="'+c.id+'.html">'+icon('layers',18)+tr('Unterrichtsmaterial','مطالب تکمیلی درس')+'</a>':'';
  return head(courseMarkup(c),esc(tr(...c.desc)),grades())+`<div class="actions gap">${link('cards/'+c.id,icon('cards')+tally(bankFor(c.grade,c.id).length,'Karteikarten','فلش‌کارت'),'secondary')}${link('quiz/'+c.id,icon('training')+tr('Quiz starten','شروع آزمون'),'secondary')}${materials}</div>
  ${window.LessonStudio?.block(c)||''}
- ${schoolReview10(c.id,state.lang)}
  ${c.id==='k10-fuit'?fu10Index():'<div class="rows">'+c.keys.map(lessonRow).join('')+'</div>'}`;
 }
 function moreLinks(){
@@ -435,7 +435,7 @@ function lessonView(id){
  ${l.sections?.length?`<div class="parts">${l.sections.map((s,i)=>`<details open><summary>${esc(s.title)}${icon('down',18)}</summary><p dir="auto">${esc(s.body)}</p>${sectionExample(s)}${c.id==='k10-fuit'?fu10StepVisual(k,i,s.pictures):''}</details>`).join('')}</div>`:''}
  ${textSection(tr('Ein Beispiel','یک مثال'),l.example,'example')}${id==='it-systeme/subnet'?subnetExample():''}`}
  ${c.id==='k10-fuit'?fu10After(k):''}
- ${workedExample(l)}
+ ${workedExample(l.worked?l:{worked:lessons[id].schoolWork?.[state.lang]})}
  ${media(id)}
  ${textSection(tr('Häufiger Fehler','اشتباه رایج'),LernovaOSI.keys.includes(id)?'':l.mistake)}
  ${glossary?.length&&!LernovaOSI.keys.includes(id)?`<details open><summary>${tr('Fachbegriffe','واژه‌های تخصصی')}${icon('down',18)}</summary><dl>${glossary.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''}
@@ -444,7 +444,7 @@ function lessonView(id){
  ${lessonExamContext(c,k)}
  ${window.LessonStudio?.block(c,k)||''}
  <div class="actions">${button('done',icon('yes',19)+tr(done?'Gelesen':'Als gelesen markieren',done?'خوانده شد':'خواندم'),'primary',`aria-pressed="${done}"`)}${link('test/'+id,tr('Verständnis prüfen','تمرین درس')+' · '+tally(LernovaPractice.size(id),'Fragen','سؤال'),'secondary')}${link('cards/'+c.id,icon('cards')+tr('Karteikarten','فلش‌کارت‌ها'),'textlink')}${next?link('lesson/'+next,tr('Nächste Lektion','درس بعدی'),'textlink'):''}</div>
- <p class="source">${tr('Quelle','منبع')} · ${sources(id)}</p></article>`;
+ <p class="source">${tr('Quelle','منبع')} · ${sources(id)||esc(lessons[id].source?.[0]||"")}</p></article>`;
 }
 function listPage(type){
  if(type==='videos')return collectionPage('videos');

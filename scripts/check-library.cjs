@@ -7,9 +7,9 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const ctx=require('./dashboard-fixture.cjs')({assert});
 vm.runInContext(String.raw`
  assert.equal(study.limit,'all');
- assert.equal(cardById.size,1016);
+ assert.equal(cardById.size,1080);
  assert.equal(archiveCards.length,101);
- for(const [grade,subjects,n,m,a] of [['10',6,58,373,30],['11',7,63,398,71],['12',3,18,144,0]]){
+ for(const [grade,subjects,n,m,a] of [['10',6,68,437,30],['11',7,63,398,71],['12',3,18,144,0]]){
   state.grade=grade;
   assert.equal(visible().length,subjects);
   assert.equal(visible().flatMap(c=>c.keys).length,n);
@@ -63,7 +63,7 @@ vm.runInContext(String.raw`
  assert.ok(collectionResults('lessons','FU IT').includes('#lesson/k10-fuit/osi'));
  for(const [locale,term] of Object.entries({de:'Präfix',fa:'پیشوند',en:'Prefix'})){state.lang=lang=locale;assert.ok(collectionResults('decks','Präfix').includes(term));} state.lang=lang='fa';
  assert.ok(collectionResults('lessons','پایگاه داده').includes('#lesson/aeup/er'));
- for(const [id,n] of [['all',915],['archive',101]]){
+ for(const [id,n] of [['all',979],['archive',101]]){
   study.limit='all';
   setup('cards',id);
   assert.equal(new Set(run.items.map(x=>x.id)).size,n);
@@ -92,5 +92,5 @@ for(const view of ['studio','lessons','decks','archive','videos','flashcards','c
  const result=vm.runInNewContext(fragment+'dashboard',{URLSearchParams,window:{location:target}});
  assert.equal(result,'index.html'+(view==='unrecognized'?'':'#'+view));
 }
-console.log('Verified the complete library, course filters, all 1016 card routes in both languages and sign-in destinations.');
+console.log('Verified the complete library, course filters, all 1080 card routes in both languages and sign-in destinations.');
 
