@@ -49,7 +49,7 @@ window.CatalogEditor=(()=>{
   for(const i of tr.hidden||[])if(Number.isInteger(i)&&visuals[i])visuals[i].hidden=true;
  }
  async function titles(){
-  if(!loading)loading=LernovaSB.rest('GET','lernova_lessons?builtin_key=not.is.null&select=builtin_key,de:translations->de->>title,fa:translations->fa->>title,en:translations->en->>title')
+  if(!loading)loading=LernovaSB.rest('GET','lernova_lessons?deleted_at=is.null&builtin_key=not.is.null&select=builtin_key,de:translations->de->>title,fa:translations->fa->>title,en:translations->en->>title')
    .then(rows=>{for(const r of rows)if(!overrides.has(r.builtin_key))overrides.set(r.builtin_key,Object.fromEntries(Object.keys(names).map(k=>[k,{title:r[k]}])))})
    .catch(()=>{loading=null});
   await loading;
@@ -209,7 +209,7 @@ window.CatalogEditor=(()=>{
   async function load(){
    status.replaceChildren();
    try{
-    const rows=await LernovaSB.rest('GET','lernova_lessons?builtin_key=eq.'+encodeURIComponent(id));
+    const rows=await LernovaSB.rest('GET','lernova_lessons?deleted_at=is.null&builtin_key=eq.'+encodeURIComponent(id));
     if(!article.isConnected)return;
     const row=rows[0],tr=row?.translations?.[state.lang];
     overrides.set(id,row?.translations||{});
@@ -221,6 +221,7 @@ window.CatalogEditor=(()=>{
     for(const path of row?.media||[])LessonStudio.present(extra,path);
     if(account.role==='admin'){
      const b=LessonStudio.control(tools,'✎ '+label(),()=>formFor(id,row,tools));
+     window.LessonTrash?.remove(tools,row,id);
      if(requested===id){requested='';b.click()}
     }
    }catch{

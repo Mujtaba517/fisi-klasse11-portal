@@ -111,7 +111,7 @@ const precache=read('sw.js'), entry=read('index.html');
 const translatedAssets=['lesson-practice.js', 'lesson-practice-i18n.js', 'lernraum.js', 'learning-library.js', 'learning-fuit10.js'];
 const practiceAssets=['lesson-practice-i18n.js','lesson-practice-data.js', 'lesson-practice.js', 'lernraum.js', 'lernraum.css', 'learning-library.js'];
 for(const file of ['auth.js',...practiceAssets,'ap-training.js','lernraum-languages.js','fu10-diagrams.js','learning-fuit10.js']){
- const src=file+'?v='+(file==='lernraum.js'?'catalog33':['lernraum.css','lernraum-languages.js'].includes(file)?'menu26':translatedAssets.includes(file)?'tri21':practiceAssets.includes(file)?'practice20':file==='auth.js'?'studio31':file==='fu10-diagrams.js'?'fu18':'lang19');
+ const src=file+'?v='+(['lernraum.js','learning-library.js','learning-fuit10.js'].includes(file)?'trash34':['lernraum.css','lernraum-languages.js'].includes(file)?'menu26':translatedAssets.includes(file)?'tri21':practiceAssets.includes(file)?'practice20':file==='auth.js'?'studio31':file==='fu10-diagrams.js'?'fu18':'lang19');
  assert.ok(entry.includes('"'+src+'"'),src);
  assert.ok(precache.includes("'./"+src+"'"),src);
 }

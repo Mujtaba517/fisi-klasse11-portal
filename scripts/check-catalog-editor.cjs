@@ -49,7 +49,7 @@ async function load(role){
 (async()=>{
  const tools=await load('admin');
  tools.firstElementChild.click();
- const form=tools.children[1];
+ const form=tools.children.at(-1);
  const titles=nodes.filter(n=>n.tag==='input'&&n.maxLength===180);
  assert.equal(titles[0].value,'Old');
  titles[0].value='Neuer Titel';
@@ -65,7 +65,7 @@ async function load(role){
  assert.equal(article.querySelector('h1').textContent,'Neuer Titel');
  assert.deepEqual(text.map(n=>n.data),['Repeated','<i>Text</i>','Example']);
  const admin=await load('admin');admin.firstElementChild.click();
- admin.children[1].querySelector('.actions').children.at(-1).click();
+ admin.children.at(-1).querySelector('.actions').children.at(-1).click();
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(saved,2);assert.equal(Object.keys(row.translations).length,0);
  console.log('Edit, publish, student view, revision check and restore passed with simulated DOM and storage.');

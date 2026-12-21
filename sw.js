@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v33-catalog-20261221';
+var CACHE = 'lernova-v34-trash-20261221';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './lernraum-languages.js?v=menu26',
@@ -17,9 +17,9 @@ var PRECACHE = [
   './ap-question-trainer.js?v=tri22',
   './ap-question-trainer.css?v=tri22',
   './learning-archive.js',
-  './learning-library.js?v=tri21',
+  './learning-library.js?v=trash34',
   './fu10-diagrams.js?v=fu18',
-  './learning-fuit10.js?v=tri21',
+  './learning-fuit10.js?v=trash34',
   './assets/fu10/accesspoint.webp',
   './assets/fu10/dom-print.jpg',
   './assets/fu10/lanrack.webp',
@@ -87,11 +87,12 @@ var PRECACHE = [
   './lesson-practice.js?v=tri21',
   './learning-klasse11.js?v=unterricht24',
   './klasse11-workbook.js?v=workbook25',
-  './lernraum.js?v=catalog33',
+  './lernraum.js?v=trash34',
   './supabase-lite.js?v=accounts31',
-  './subject-editor.js?v=33',
-  './catalog-editor.js?v=33',
-  './subject-editor.css?v=33',
+  './lesson-trash.js?v=34',
+  './subject-editor.js?v=34',
+  './catalog-editor.js?v=34',
+  './subject-editor.css?v=34',
   './lernraum-icons.js',
   './lernraum.css?v=menu26',
   './assets/lumo.webp',
@@ -308,7 +309,7 @@ function staleWhileRevalidate(request) {
     // for a future release. Other documents keep their offline fallback.
     var url = new URL(request.url);
     var pinned = url.searchParams.has('v') &&
-      /\/(?:catalog-editor\.js|subject-editor\.(?:js|css)|lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-private-loader\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|klasse11-workbook\.js|learning-klasse11\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data|-i18n)?\.js|auth\.js)$/.test(url.pathname);
+      /\/(?:lesson-trash\.js|catalog-editor\.js|subject-editor\.(?:js|css)|lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-private-loader\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|klasse11-workbook\.js|learning-klasse11\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data|-i18n)?\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);
