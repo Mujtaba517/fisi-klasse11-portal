@@ -35,6 +35,16 @@ for(const lang of ['fa','en','de']){
  const mock={window:win,AbortController,document:{...node(),createElement:node},performance:{now:()=>0},devicePixelRatio:2,
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},ResizeObserver:class{observe(){}disconnect(){}},
   requestAnimationFrame:cb=>{frame=cb;return 1},cancelAnimationFrame(){}};
+ let cries=0,stops=0;
+ const param={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+ mock.AudioContext=class{
+  sampleRate=44100;currentTime=0;
+  createOscillator(){return {frequency:param,connect(){},start(){},stop(){}}}
+  createGain(){return {gain:param,connect(){}}}
+  createBuffer(ch,n){return {getChannelData:()=>new Float32Array(n)}}
+  createBufferSource(){return {connect(){},start(){cries++},stop(){stops++}}}
+  close(){}
+ };
  vm.runInNewContext(src,mock);
  const key='user-lumo-adventure-v1';
  storage.set(key,JSON.stringify({coins:20,open:0,owned:[0]}));
@@ -46,6 +56,33 @@ for(const lang of ['fa','en','de']){
  for(const [i,b] of keys.entries())b.emit('pointerdown',{pointerId:i,preventDefault(){}});
  frame(30);assert(panel.hidden);win.emit('keydown',{code:'KeyP',preventDefault(){}});assert(!panel.hidden);
  win.emit('keydown',{code:'KeyP',preventDefault(){}});assert(panel.hidden);
+ if(lang==='fa')q('.la-sound').onclick();
+ win.emit('keydown',{code:'ArrowRight',preventDefault(){}});
+ for(let now=16;now<2000;now+=16)frame(now);
+ assert.equal(cries,lang==='fa'?0:1);
+ if(lang!=='fa'){q('.la-sound').onclick();assert.equal(stops,1)}
  win.emit('blur');assert(!panel.hidden);q('.la-back').onclick();assert(returned);
 }
 console.log('Simulated mobile input, pause, shop, account storage and exit passed in DE, FA and EN.');
+for(const cause of ['fall','burn']){
+ const level=build(0),events=[],step=()=>tick(level,0,1/120,e=>events.push(e));
+ const trap=level.hazards[0];
+ function damage(){
+  if(cause==='fall')level.y=510;
+  else{level.x=trap.x;level.y=trap.y}
+  step();
+ }
+ damage();step();
+ assert.equal(level.lives,2);
+ assert.deepEqual(events,[cause]);
+ level.lives=1;level.safe=0;damage();step();
+ assert.equal(level.result,'lost');
+ assert.deepEqual(events,[cause,cause]);
+ const mock={sampleRate:48000,createBuffer(ch,n){const samples=new Float32Array(n);return {getChannelData:()=>samples}}};
+ const pcm=env.window.LumoAdventure.makeMeow(mock,cause==='burn').getChannelData(0);
+ assert.equal(pcm.length,Math.ceil((cause==='burn'?0.51:0.69)*48000));
+ assert(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+ assert(pcm.some(x=>Math.abs(x)>.1));
+ assert(Math.abs(pcm[0])+Math.abs(pcm.at(-1))<.001);
+}
+console.log('Meow events and audio waveform verified for falls, fire and final lives.');
