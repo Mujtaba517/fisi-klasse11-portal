@@ -218,10 +218,14 @@ function englishPreview(id, lesson){
  const first=text.match(/^.*?[.!?](?=\s|$)/)?.[0]||text;
  return first.length<=120 ? first : tr(...courseOf(id).desc);
 }
+function gameMenuButton(style='meet-lumo'){
+ const label=state.lang==='en'?'Break with Luma':tr('Pause mit Luma','استراحت با لوما');
+ return button('lumo',icon('play',16)+'<span>'+esc(label)+'</span>',style,'aria-haspopup="dialog"');
+}
 function hero(id){
  const c=courseOf(id), l=contentFor(lessons[id]);
  const description=id==='k10-fuit/osi'?tr('Wie gelangen Daten von deinem Browser bis zum Netzwerkkabel?','داده‌ها چطور از مرورگر تو به کابل شبکه می‌رسند؟'):id==='it-systeme/subnet'?tr('Teile ein Netzwerk auf und berechne, wie viele Geräte hineinpassen.','شبکه را تقسیم کن و حساب کن هر بخش برای چند دستگاه جا دارد.'):state.lang==='en'?englishPreview(id,l):l.goal||l.definition;
- return `<section class="hero"><div class="landscape" aria-hidden="true"></div>${button('lumo','<span>Lumo</span>','meet-lumo',`aria-label="${tr('Pause mit Lumo','استراحت با لوما')}"`)}<div class="hero-copy"><div class="over">${icon('book',19)} ${esc(label(c))} <i></i> ${tr('Lektion','درس')} ${num(c.keys.indexOf(id)+1)} ${tr('von','از')} ${num(c.keys.length)}</div><h2>${esc(title(id))}</h2><p>${esc(description)}</p>
+ return `<section class="hero"><div class="landscape" aria-hidden="true"></div>${gameMenuButton()}<div class="hero-copy"><div class="over">${icon('book',19)} ${esc(label(c))} <i></i> ${tr('Lektion','درس')} ${num(c.keys.indexOf(id)+1)} ${tr('von','از')} ${num(c.keys.length)}</div><h2>${esc(title(id))}</h2><p>${esc(description)}</p>
  <div class="actions">${link('lesson/'+id,icon('play',17)+(state.done.length||last?.[state.grade]?tr('Weiterlernen','ادامهٔ درس'):tr('Lektion starten','شروع درس')),'primary')}<span class="time">${icon('clock',17)} ${num(minutes(id))} ${tr('Min.','دقیقه')}</span></div></div></section>`;
 }
 function quick(){
@@ -250,7 +254,7 @@ function home(){
 function focusHome(){
  const id=unit(),c=courseOf(id),l=contentFor(lessons[id]);
  return `<div class="focus-top"><span>${icon('book')}${tr('Deine nächste Lektion','درس بعدی تو')}</span>${grades()}</div>
- <div class="focus-sheet"><div class="cover"></div><div class="focus-copy"><span class="over">${esc(label(c))} <i></i> ${num(minutes(id))} ${tr('Min.','دقیقه')}</span><h1>${esc(title(id))}</h1><p>${esc(state.lang==='en'?overviews.get(id)?.definition||l.definition:l.definition)}</p>
+ <div class="focus-sheet"><div class="cover">${gameMenuButton()}</div><div class="focus-copy"><span class="over">${esc(label(c))} <i></i> ${num(minutes(id))} ${tr('Min.','دقیقه')}</span><h1>${esc(title(id))}</h1><p>${esc(state.lang==='en'?overviews.get(id)?.definition||l.definition:l.definition)}</p>
  <div class="actions">${link('lesson/'+id,icon('book')+tr('Lektion lesen','مطالعهٔ درس'),'primary')}${link('quiz/'+c.id, tr('Wissen testen','خودآزمایی'),'secondary')}</div></div></div>
  ${libraryNav()}
  <section class="block">${sectionHead(esc(label(c)),link('course/'+c.id,tr('Zum Fach','فهرست درس‌ها'),'textlink'))}<div class="rows">${c.keys.map(lessonRow).join('')}</div></section>`;
@@ -262,7 +266,7 @@ function library(){
  const cs=visible();
  return `<div class="libhead">${head(tr('Was möchtest du lernen?','چه می‌خواهی یاد بگیری؟'),classStats(state.grade),grades())}${libraryNav()}${searchbox()}</div>
  <div id="matches"><div class="library-layout"><div><h2>${tr('Meine Fächer','درس‌های من')}</h2>${subjectList(cs)}</div>
- <aside><h2>${tr('Weiterlernen','ادامهٔ درس')}</h2>${!unit()?'':link('lesson/'+unit(),`<div class="cover"></div><div><h3>${esc(title(unit()))}</h3><span>${esc(label(courseOf(unit())))} · ${num(minutes(unit()))} ${tr('Min.','دقیقه')}</span></div>`,'mini-lesson')}${link('saved',icon('save')+tr('Gemerkt','ذخیره‌شده‌ها'),'aside-link')}${link('videos',icon('video')+tr('Lernvideos','ویدیوهای درسی'),'aside-link')}${moreLinks()}</aside></div></div>`;
+ <aside><h2>${tr('Weiterlernen','ادامهٔ درس')}</h2>${!unit()?'':link('lesson/'+unit(),`<div class="cover"></div><div><h3>${esc(title(unit()))}</h3><span>${esc(label(courseOf(unit())))} · ${num(minutes(unit()))} ${tr('Min.','دقیقه')}</span></div>`,'mini-lesson')}${gameMenuButton('aside-link')}${link('saved',icon('save')+tr('Gemerkt','ذخیره‌شده‌ها'),'aside-link')}${link('videos',icon('video')+tr('Lernvideos','ویدیوهای درسی'),'aside-link')}${moreLinks()}</aside></div></div>`;
 }
 function lessonRow(id){
  const checked=state.done.includes(id);
@@ -327,7 +331,6 @@ function accountPanel(){
   <a href="settings.html">${icon('settings')}${tr('Einstellungen','تنظیمات')}</a>
   ${account.role==='admin'?`<a href="admin.html">${icon('shield')}${tr('Benutzer verwalten','مدیریت کاربران')}</a>`:''}
   ${button('size','Aa '+tr('Schriftgröße','اندازهٔ نوشته')+' · '+['100%','110%','120%'][state.textSize])}
-  ${button('lumo',icon('sun')+tr('Pause mit Lumo','استراحت با لوما'))}
  </div><h3>${tr('Startansicht','طرح صفحهٔ خانه')}</h3>
  <div class="seg">${variantLinks()}</div>
  ${button('logout',tr('Abmelden','خروج از حساب'),'secondary','id="logoutBtn"')}`;
@@ -343,7 +346,7 @@ function launchAdventure(){
 function showLumo(){
  modal.dataset.panel='lumo';
  modal.innerHTML=`<div class="panel-return">${button('close',$('#return-bar svg').outerHTML+tr('Zurück','برگشت'),'back-button')}</div>
- <div class="pause-scene"><h2 id="modalTitle">${tr('Eine Pause mit Lumo','یک استراحت با لوما')}</h2>
+ <div class="pause-scene"><h2 id="modalTitle">${state.lang==='en'?'Break with Luma':tr('Pause mit Luma','استراحت با لوما')}</h2>
  <div class="lumo-games"><button type="button" class="la-launch" data-act="adventure" dir="ltr">▶ Lumo Adventure</button><button type="button" class="la-launch network-launch" data-act="network" dir="ltr">◈ Lumo Network</button></div>
  <div id="lumoHello">${window.LernovaCat.html({preload:'auto'})}</div>
  <p id="greeting" role="status">${tr('Schön, dass du da bist!','خوش آمدی!')}</p>

@@ -13,7 +13,7 @@
 <script src="supabase-config.js"></script>
 <script src="supabase-lite.js?v=accounts31"></script>
 <script src="auth.js?v=net37"></script>
-<link rel="stylesheet" href="lernraum.css?v=menu26">
+<link rel="stylesheet" href="lernraum.css?v=pause38">
 <link rel="stylesheet" href="learning-updates.css?v=20261218-nav">
 <link rel="stylesheet" href="learning-osi.css?v=1">
 <link rel="stylesheet" href="ap-training.css?v=20261217-merged">
@@ -48,7 +48,7 @@
 <script defer src="lumo-adventure.js?v=36"></script>
 <link rel="stylesheet" href="lumo-network.css?v=37">
 <script defer src="lumo-network.js?v=37"></script>
-<script defer src="lernraum.js?v=net37"></script>
+<script defer src="lernraum.js?v=pause38"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -68,7 +68,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v37-network-20261221') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v38-pause-20261221') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });
