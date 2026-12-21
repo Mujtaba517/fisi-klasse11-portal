@@ -356,7 +356,7 @@ main,article,.intro>div,.hero-copy,.row,.summary-tile,.profilelinks,.bodycol,.ex
 .hero .actions .primary{background:#066c55;color:#fff}
 .hero .actions .primary:hover{background:#054c3f}
 .hero .time{color:#275c4a}
-.meet-lumo{position:absolute;inset-block-end:15px;inset-inline-end:15px;color:#0c4834;background:#fffffff0;padding:7px 13px;border-radius:22px;box-shadow:0 2px 6px #08302214;min-height:36px;font-weight:650;font-size:.88rem}
+.meet-lumo{position:absolute;z-index:1;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 32px);overflow-wrap:anywhere;inset-block-end:15px;inset-inline-end:15px;color:#0c4834;background:#fffffff0;padding:7px 13px;border-radius:22px;box-shadow:0 2px 6px #08302214;min-height:44px;font-weight:650;font-size:.88rem}
 .meet-lumo:hover,.meet-lumo:focus-visible{background:#fff;box-shadow:0 2px 12px #08302244}
 #variants .foot>span{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
 .member{color:var(--ink);font-weight:600;margin-bottom:12px}
@@ -425,7 +425,7 @@ main .more-links a:hover{background:var(--soft)}
  .card-options .seg{flex-basis:100%}
 }
 @media(max-width:670px){
- .meet-lumo{inset-inline-end:auto;inset-inline-start:18px;inset-block-end:14px;min-height:40px}
+ .meet-lumo{inset-inline-end:14px;inset-block-end:14px}
  #content .intro .filters{max-width:100%;width:100%}
  .filters .picker:has(#subject){flex:1 1 152px}
  .pair{padding:10px;font-size:.92rem}
@@ -494,7 +494,7 @@ main .more-links a:hover{background:var(--soft)}
   .hero h2{font-size:clamp(1.62rem,7.15vw,2rem);text-wrap:balance}
   .hero .actions{gap:10px 14px}
   .hero .over{row-gap:4px}
-  .hero .meet-lumo{inset-inline-start:14px;inset-block-end:12px}
+  .hero .meet-lumo{inset-block-end:12px}
   .hero .time{white-space:nowrap}
   .quicklink{padding-block:10px;min-height:102px;gap:6px}
   .quicklink h3{line-height:1.3}

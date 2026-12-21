@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v37-network-20261221';
+var CACHE = 'lernova-v38-pause-20261221';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './lernraum-languages.js?v=menu26',
@@ -91,14 +91,14 @@ var PRECACHE = [
   './lumo-adventure.css?v=35',
   './lumo-network.js?v=37',
   './lumo-network.css?v=37',
-  './lernraum.js?v=net37',
+  './lernraum.js?v=pause38',
   './supabase-lite.js?v=accounts31',
   './lesson-trash.js?v=34',
   './subject-editor.js?v=34',
   './catalog-editor.js?v=34',
   './subject-editor.css?v=34',
   './lernraum-icons.js',
-  './lernraum.css?v=menu26',
+  './lernraum.css?v=pause38',
   './assets/lumo.webp',
   './assets/mark.svg',
   './learning-osi.js?v=1',

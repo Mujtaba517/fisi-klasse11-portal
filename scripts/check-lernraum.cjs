@@ -30,6 +30,21 @@ for (const variant of ['garten','fokus','bibliothek']){
   assert.doesNotMatch(accountPanel(),/admin\\.html/);
   assert.match(accountPanel(),/settings\\.html/);
   assert.match(accountPanel(),/Sam &lt;test&gt;/);
+  document.querySelector=()=>({outerHTML:'<svg></svg>'});
+  window.LernovaCat={html:()=>'',bind(){}};
+  modal.dataset={};
+  modal.showModal=()=>{modal.open=true};
+  assert.ok(!accountPanel().includes('data-act="lumo"'));
+  for(const [language,label] of [['de','Pause mit Luma'],['fa','استراحت با لوما'],['en','Break with Luma']]){
+    state.lang=lang=language;
+    const start=home();
+    modal.open=false;
+    showLumo();
+    assert.ok(modal.open && modal.innerHTML.includes('>'+label+'</h2>'));
+    for(const game of ['adventure','network'])assert.ok(modal.innerHTML.includes('data-act="'+game+'"'));
+    assert.equal(start.split('data-act="lumo"').length,2);
+    assert.ok(start.includes('aria-haspopup="dialog"') && start.includes('<span>'+label+'</span>'));
+  }
   for (const language of ['de','fa']){
     state.lang=lang=language;
     let videos=0;
