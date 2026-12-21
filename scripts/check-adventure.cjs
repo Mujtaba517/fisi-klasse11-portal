@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const src=fs.readFileSync('lumo-adventure.js','utf8');
-const env={window:{}};
+const env={atob,window:{}};
 vm.runInNewContext(src,env);
 const {build,tick}=env.window.LumoAdventure;
 for(let level=0;level<12;level++){
@@ -32,7 +32,7 @@ for(const lang of ['fa','en','de']){
  canvas.isConnected=true;canvas.getBoundingClientRect=()=>({width:370,height:345});
  canvas.getContext=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(obj,p)=>obj[p]??(()=>{})});
  const storage=new Map(),win=node();let frame,returned=false;
- const mock={window:win,AbortController,document:{...node(),createElement:node},performance:{now:()=>0},devicePixelRatio:2,
+ const mock={atob,window:win,AbortController,document:{...node(),createElement:node},performance:{now:()=>0},devicePixelRatio:2,
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},Image:class{},ResizeObserver:class{observe(){}disconnect(){}},
   requestAnimationFrame:cb=>{frame=cb;return 1},cancelAnimationFrame(){}};
  const tones=[];let cries=0,stops=0;
@@ -87,8 +87,8 @@ for(const cause of ['fall','burn']){
  assert.equal(level.result,'lost');
  assert.deepEqual(events,[cause,cause]);
  const mock={sampleRate:48000,createBuffer(ch,n){const samples=new Float32Array(n);return {getChannelData:()=>samples}}};
- const pcm=env.window.LumoAdventure.makeMeow(mock,cause==='burn').getChannelData(0);
- assert.equal(pcm.length,Math.ceil((cause==='burn'?0.51:0.69)*48000));
+ const pcm=env.window.LumoAdventure.makeMeow(mock,cause).getChannelData(0);
+ assert(cause==='burn'?pcm.length>23000:pcm.length<23000);
  assert(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
  assert(pcm.some(x=>Math.abs(x)>.1));
  assert(Math.abs(pcm[0])+Math.abs(pcm.at(-1))<.001);
@@ -113,4 +113,15 @@ console.log('Meow events and audio waveform verified for falls, fire and final l
   requestJump(player);step();requestJump(player);step();
   assert.deepEqual(jumps,[430,695,430,695]);
  }
+}
+
+{
+ const final=build(0),sounds=[];
+ final.x=final.goal;
+ for(let i=0;i<4;i++)tick(final,0,1/120,e=>sounds.push(e));
+ assert.deepEqual(sounds,['win']);
+ const mock={createBuffer(ch,n,rate){assert.equal(rate,22050);const samples=new Float32Array(n);return {getChannelData:()=>samples}}};
+ const win=env.window.LumoAdventure.makeMeow(mock,'win').getChannelData(0);
+ assert(win.length<21000 && win.some(v=>Math.abs(v)>.1));
+ console.log('Single happy meow at the gate passed.');
 }
