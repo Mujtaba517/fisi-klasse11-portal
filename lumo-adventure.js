@@ -296,6 +296,15 @@ window.LumoAdventure=(()=>{
   q('.la-back').onclick=exit;
   q('.la-sound').onclick=()=>{data.mute=!data.mute;save();updateSound();audio();beep(740)};
   q('.la-pause').onclick=()=>screen('pause');
+  on(window,'storage',e=>{
+   if(e.key!==store||!e.newValue)return;
+   try{
+    const next=JSON.parse(e.newValue);
+    if(!Array.isArray(next.owned))return;
+    data={...data,...next};updateSound();hud();
+    if(mode==='shop'||mode==='map')screen(mode);
+   }catch{}
+  });
   on(modal,'close',stop);
   on(modal,'cancel',e=>{e.preventDefault();if(mode==='play')screen('pause');else exit()});
   on(window,'blur',()=>{if(mode==='play')screen('pause')});
@@ -341,5 +350,5 @@ window.LumoAdventure=(()=>{
   }
   canvas.tabIndex=-1;updateSound();screen('menu');frame=requestAnimationFrame(loop);
  }
- return {mount,build,tick,paint};
+ return {mount,build,tick,paint,outfits,costs};
 })();

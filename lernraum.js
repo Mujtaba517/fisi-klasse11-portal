@@ -332,6 +332,10 @@ function accountPanel(){
  <div class="seg">${variantLinks()}</div>
  ${button('logout',tr('Abmelden','خروج از حساب'),'secondary','id="logoutBtn"')}`;
 }
+function launchLife(){
+ if(!modal.open)modal.showModal();
+ window.LumoLife.mount(modal,state.lang,userStorage,showLumo,launchAdventure);
+}
 function launchAdventure(){
  if(!modal.open)modal.showModal();
  window.LumoAdventure.mount(modal,state.lang,userStorage,showLumo);
@@ -340,7 +344,7 @@ function showLumo(){
  modal.dataset.panel='lumo';
  modal.innerHTML=`<div class="panel-return">${button('close',$('#return-bar svg').outerHTML+tr('Zurück','برگشت'),'back-button')}</div>
  <div class="pause-scene"><h2 id="modalTitle">${tr('Eine Pause mit Lumo','یک استراحت با لوما')}</h2>
- <button type="button" class="la-launch" data-act="adventure" dir="ltr">▶ Lumo Adventure</button>
+ <div class="lumo-games"><button type="button" class="la-launch" data-act="adventure" dir="ltr">▶ Lumo Adventure</button><button type="button" class="la-launch life-launch" data-act="life" dir="ltr">♥ Lumo Life</button></div>
  <div id="lumoHello">${window.LernovaCat.html({preload:'auto'})}</div>
  <p id="greeting" role="status">${tr('Schön, dass du da bist!','خوش آمدی!')}</p>
  <div class="actions">${[['wave','Hallo','سلام'],['dance','Tanzen','رقص'],['hop','Hüpfen','پرش'],['twist','Schritte','قدم‌ها']].map(([m,de,fa])=>button('move',tr(de,fa),'secondary',`data-move="${m}"`)).join('')}</div></div>`;
@@ -511,6 +515,7 @@ function pickPair(i){
   run.moves++;
   if(run.tiles[i].c.id===run.tiles[run.first].c.id){
    run.solvedIds.push(run.tiles[i].c.id);
+   if(run.solvedIds.length===run.tiles.length/2)practiceReward();
    run.first=-1;
   }else run.second=i;
  }
@@ -571,11 +576,19 @@ function refreshRound(){
  else if(target&&target.getBoundingClientRect().top<0)target.scrollIntoView({block:'start'});
 }
 function resetQuestion(){Object.assign(run,{flip:false,hints:0,pick:-1,checked:false,reveal:false,solved:false,tried:false,missed:-1});refreshRound()}
+function practiceReward(){
+ if(account.role==='guest')return;
+ const selection=[run.mode,run.mode==='cards'?study.mode:'',state.grade,run.id||'all'].join('/');
+ const coins=window.LumoLife?.reward(userStorage,'practice',selection);
+ if(!coins)return;
+ const note=$('#status');note.textContent='Lumo Life  +'+coins+' 🪙';
+ clearTimeout(window.noteTimer);window.noteTimer=setTimeout(()=>note.textContent='',2600);
+}
 function record(correct){
  if(run.mode==='cards')rate(run.items[run.index],correct);
  run.written='';
  if(correct)run.correct++;else run.wrong.push(run.items[run.index]);
- run.index++;resetQuestion();
+ run.index++;if(run.index===run.items.length&&run.correct>0)practiceReward();resetQuestion();
 }
 function render(scroll=false){
  if(!activeVisit)startNavigation();
@@ -831,6 +844,7 @@ document.addEventListener('click',e=>{
  }
  if(act==='lumo')showLumo();
  if(act==='adventure')launchAdventure();
+ if(act==='life')launchLife();
  if(act==='move')playMove(b.dataset.move);
  if(act==='profile'||act==='search')openPanel(act);
  if(act==='theme'){state.dark=!state.dark;save('theme',state.dark?'dark':'light');chrome(pathNow().split('/')[0]);if(pathNow()==='ap')render()}
@@ -840,6 +854,7 @@ document.addEventListener('click',e=>{
    persist();const active=act==='save'?state.saved.includes(id):state.done.includes(id);
    b.setAttribute('aria-pressed',String(active));if(act==='done')b.innerHTML=icon('yes',19)+tr(active?'Gelesen':'Als gelesen markieren',active?'خوانده شد':'خواندم');
    const note=$('#status');note.textContent=act==='save'?tr(active?'Lektion gemerkt':'Lesezeichen entfernt',active?'درس ذخیره شد':'نشان برداشته شد'):tr(active?'Als gelesen markiert':'Markierung entfernt',active?'درس خوانده شد':'علامت برداشته شد');
+   if(act==='done'&&active&&account.role!=='guest'&&window.LumoLife.reward(userStorage,'lesson',id))note.textContent+=' · +3 🪙';
    clearTimeout(window.noteTimer);window.noteTimer=setTimeout(()=>note.textContent='',2100)
  }
  if(!run)return;
@@ -868,9 +883,9 @@ window.addEventListener('pageshow',event=>{
 if (account.id || account.username || account.role || account.name) {
  window.LessonTrash.start().then(()=>{
   render();
-  if(stage.get('play')==='lumo'&&pathNow()==='home'){
+  if(['lumo','life'].includes(stage.get('play'))&&pathNow()==='home'){
    const url=new URL(location.href);url.searchParams.delete('play');history.replaceState(history.state,'',url);
-   launchAdventure();
+   if(stage.get('play')==='life')launchLife();else launchAdventure();
   }
  });
  if(window.LernovaSB?.getSession?.())window.LernovaSB.establish().then(rec=>{

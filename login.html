@@ -222,7 +222,8 @@
     }
 
     const libraryView = new URLSearchParams(window.location.search).get('view');
-    const dashboard = new URLSearchParams(window.location.search).get('return')==='admin' ? 'admin.html' : ['studio','lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(libraryView) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(libraryView)
+    const play = new URLSearchParams(window.location.search).get('play');
+    const dashboard = new URLSearchParams(window.location.search).get('return')==='admin' ? 'admin.html' : ['life','lumo'].includes(play)?'index.html?play='+play:['studio','lessons','courses','decks','course/k10-fuit','lesson/k10-fuit/nic','archive','videos','cards','flashcards'].includes(libraryView) || /^(?:(?:lesson|test)\/[a-z0-9-]+\/[a-z0-9-]+|(?:course|quiz)\/[a-z0-9-]+)$/.test(libraryView)
       ? 'index.html#' + libraryView : 'index.html';
 
     async function doLogin(e) {
