@@ -6,7 +6,7 @@
    Other same-origin GETs are stale-while-revalidate.
    Video files are not intercepted, so range playback stays with the browser,
    and nothing over RUNTIME_BYTE_CAP is written into the runtime cache. */
-var CACHE = 'lernova-v39-settings-20261221';
+var CACHE = 'lernova-v40-schule10-20261221';
 var RUNTIME_BYTE_CAP = 512 * 1024;
 var PRECACHE = [
   './lernraum-languages.js?v=menu26',
@@ -91,7 +91,8 @@ var PRECACHE = [
   './lumo-adventure.css?v=35',
   './lumo-network.js?v=37',
   './lumo-network.css?v=37',
-  './lernraum.js?v=pause38',
+  './klasse10-review.js?v=schule40',
+  './lernraum.js?v=schule40',
   './supabase-lite.js?v=accounts31',
   './lesson-trash.js?v=34',
   './subject-editor.js?v=34',
@@ -311,7 +312,7 @@ function staleWhileRevalidate(request) {
     // for a future release. Other documents keep their offline fallback.
     var url = new URL(request.url);
     var pinned = url.searchParams.has('v') &&
-      /\/(?:lumo-network\.(?:js|css)|lumo-adventure\.(?:js|css)|lesson-trash\.js|catalog-editor\.js|subject-editor\.(?:js|css)|lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-private-loader\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|klasse11-workbook\.js|learning-klasse11\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data|-i18n)?\.js|auth\.js)$/.test(url.pathname);
+      /\/(?:lumo-network\.(?:js|css)|lumo-adventure\.(?:js|css)|lesson-trash\.js|catalog-editor\.js|subject-editor\.(?:js|css)|lernraum\.(?:js|css)|lernraum-languages\.js|ap-training\.js|ap-private-loader\.js|ap-question-trainer\.(?:js|css)|fu10-diagrams\.js|klasse10-review\.js|klasse11-workbook\.js|learning-klasse11\.js|learning-fuit10\.js|learning-library\.js|lesson-practice(?:-data|-i18n)?\.js|auth\.js)$/.test(url.pathname);
     return cache.match(request, { ignoreSearch: !pinned }).then(function (cached) {
       var network = fetch(request).then(function (response) {
         storeIfSmall(cache, request, response);

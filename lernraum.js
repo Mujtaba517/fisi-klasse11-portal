@@ -282,6 +282,7 @@ function course(c){
   ?'<a class="textlink" href="'+c.id+'.html">'+icon('layers',18)+tr('Unterrichtsmaterial','مطالب تکمیلی درس')+'</a>':'';
  return head(courseMarkup(c),esc(tr(...c.desc)),grades())+`<div class="actions gap">${link('cards/'+c.id,icon('cards')+tally(bankFor(c.grade,c.id).length,'Karteikarten','فلش‌کارت'),'secondary')}${link('quiz/'+c.id,icon('training')+tr('Quiz starten','شروع آزمون'),'secondary')}${materials}</div>
  ${window.LessonStudio?.block(c)||''}
+ ${schoolReview10(c.id,state.lang)}
  ${c.id==='k10-fuit'?fu10Index():'<div class="rows">'+c.keys.map(lessonRow).join('')+'</div>'}`;
 }
 function moreLinks(){
