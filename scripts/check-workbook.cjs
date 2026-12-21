@@ -9,7 +9,7 @@ vm.runInContext(String.raw`{
  for (const id of currentKeys) {
   const item = lessons[id];
   if (!ids.includes(id)) {
-   assert.ok(!item.de.worked,id);
+   if(!id.startsWith('k10-'))assert.ok(!item.de.worked,id);
    continue;
   }
   state.grade='11';

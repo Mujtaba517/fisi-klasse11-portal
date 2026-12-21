@@ -1,21 +1,3 @@
-// Original practice material based on school topics. No private notebook links.
-function schoolReview10(courseId,language){
- const i={de:0,fa:1,en:2}[language]??0;
- const choose=(...values)=>values[i];
- const rows=reviewTopics10[courseId];
- if(!rows)return '';
- const heading=choose('Schulstoff · Selbsttest','مطالب صنف · خودآزمایی','School topics · Self-test');
- const hint=choose('Hinweis','راهنمایی','Hint');
- const answer=choose('Lösung und Begründung','پاسخ و دلیل','Answer and explanation');
- return '<section class="block"><details class="rows index-group"><summary>'+icon('book',18)+'<span>'+heading+'</span><b>'+num(rows.length)+'</b>'+icon('down',18)+'</summary><div class="index-list">'+rows.map(topic=>{
-  const [name,body,question,tip,solution]=topic[i].split('|').map(s=>esc(s.trim()));
-  const refs=reviewSources10[topic[0].split('|')[0]]||[];
-  const sources=refs.length?'<p class="actions">'+refs.map(([label,url])=>'<a class="textlink" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>').join(' ')+'</p>':'';
-  return '<details class="index-group"><summary>'+icon('book',18)+'<span>'+name+'</span>'+icon('down',18)+'</summary>'+
-   '<div class="index-list" style="padding:1rem;overflow-wrap:anywhere;line-height:1.65"><p>'+body+'</p><p><strong>'+question+'</strong></p>'+
-   '<details><summary>'+hint+'</summary><p>'+tip+'</p><details><summary>'+answer+'</summary><p>'+solution+'</p>'+sources+'</details></details></div></details>';
- }).join('')+'</div></details></section>';
-}
 const reviewTopics10={
 'k10-aeup':[
  [
@@ -316,3 +298,1216 @@ const reviewSources10={
  'Streik und Verhandlung':[['bpb','https://www.bpb.de/kurz-knapp/lexika/lexikon-der-wirtschaft/20775/streik/']],
  'Kaufvertrag und Anfechtung':[433,119,142].map(n=>['BGB § '+n,'https://www.gesetze-im-internet.de/bgb/__'+n+'.html'])
 };
+const schoolUnits10=[
+ {
+  "course": "k10-aeup",
+  "key": "daten",
+  "ids": [
+   0,
+   1,
+   7,
+   10,
+   13
+  ],
+  "intro": [
+   [
+    "Funktionen und Datenstrukturen",
+    "Eine Funktion kapselt einen Arbeitsschritt. Eine Datenstruktur legt fest, wie die Werte für diesen Schritt zusammengehören.",
+    "Du kannst eine Ausleihe prüfen, einen Bestand aktualisieren und das Ergebnis zurückgeben.",
+    "Ein Buch ist nur einmal vorhanden. Zwei Anfragen treffen nacheinander ein. Lies vor jeder Ausgabe den aktuellen Bestand, prüfe ihn und speichere die Änderung, bevor die nächste Anfrage beginnt.",
+    "Ein Ausdruck auf dem Bildschirm aktualisiert weder den Bestand noch den Rückgabewert.",
+    "Wähle die Liste für eine Reihenfolge und das Dictionary für den Zugriff über eine eindeutige ID."
+   ],
+   [
+    "توابع و ساختارهای داده",
+    "تابع یک کار مشخص را انجام می‌دهد. ساختار داده تعیین می‌کند مقدارهای مربوط به این کار چگونه کنار هم قرار بگیرند.",
+    "می‌توانی درخواست امانت را بررسی کنی، موجودی را تغییر بدهی و نتیجه را برگردانی.",
+    "یک نسخه از کتاب مانده و دو درخواست پشت سر هم می‌رسند. پیش از هر تحویل موجودی فعلی را بخوان، آن را بررسی کن و تغییر را پیش از درخواست بعدی ذخیره کن.",
+    "چاپ نتیجه روی صفحه نه موجودی را تغییر می‌دهد و نه مقداری به فراخواننده برمی‌گرداند.",
+    "برای حفظ ترتیب از فهرست و برای یافتن با شناسهٔ یکتا از دیکشنری استفاده کن."
+   ],
+   [
+    "Functions and data structures",
+    "A function groups a specific operation. A data structure organizes the values it needs.",
+    "Check a loan, update stock and return the result.",
+    "Two requests arrive in sequence for the last copy. Read current stock before each loan, check it and save the update before handling the next request.",
+    "Printing a value neither updates stock nor returns it to the caller.",
+    "Use lists for order and dictionaries for access by unique ID."
+   ]
+  ],
+  "tasks": [
+   [
+    "0",
+    "14",
+    "7",
+    "24"
+   ],
+   [
+    "7",
+    "6,8",
+    "11,33",
+    "34"
+   ],
+   [
+    "1",
+    "2",
+    "4",
+    "6"
+   ]
+  ],
+  "code": "def borrow(stock, key):\n    if stock.get(key, 0) < 1:\n        return False\n    stock[key] -= 1\n    return True\n\nbooks = {\"A\": 1}\nprint(borrow(books, \"A\"))  # True\nprint(borrow(books, \"A\"))  # False",
+  "glossary": [
+   [
+    "Rückgabewert",
+    "مقدار بازگشتی",
+    "Return value",
+    "Ergebnis, das der aufrufende Code weiterverwenden kann.",
+    "نتیجه‌ای که کد فراخواننده می‌تواند دوباره استفاده کند.",
+    "Result available to the calling code.",
+    "Ein Aufrufer soll mit dem Ergebnis weiterrechnen, statt es nur zu sehen.",
+    "فراخواننده باید با نتیجه محاسبه کند و فقط آن را نبیند.",
+    "A caller needs a result for further calculations rather than display."
+   ],
+   [
+    "Dictionary",
+    "دیکشنری",
+    "Dictionary",
+    "Speicher für eindeutige Schlüssel und zugehörige Werte.",
+    "ساختاری برای نگهداری کلید یکتا و مقدار مربوط به آن.",
+    "A mapping from unique keys to values.",
+    "Du willst ein Buch direkt über seine ISBN finden.",
+    "می‌خواهی کتاب را با شناسهٔ ISBN پیدا کنی.",
+    "Look up a book directly by ISBN."
+   ],
+   [
+    "Filter",
+    "فیلتر",
+    "Filter",
+    "Auswahl von Elementen nach einer Bedingung.",
+    "انتخاب اعضا طبق یک شرط.",
+    "Selection of elements satisfying a condition.",
+    "Nur Geräte über 80 Prozent Last sollen erscheinen.",
+    "فقط دستگاه‌های با بار بیش از ۸۰ درصد باید دیده شوند.",
+    "Show only devices above 80% load."
+   ],
+   [
+    "Bestandsänderung",
+    "تغییر موجودی",
+    "Stock update",
+    "Anpassung der Anzahl nach einer gültigen Buchung.",
+    "تغییر تعداد پس از یک ثبت معتبر.",
+    "Adjusting a quantity after a valid transaction.",
+    "Eine bestätigte Rückgabe erhöht die verfügbare Menge um eins.",
+    "برگشت تأییدشده تعداد موجود را یک واحد بیشتر می‌کند.",
+    "A confirmed return increases available copies by one."
+   ],
+   [
+    "Index",
+    "اندیس",
+    "Index",
+    "Position innerhalb einer Folge, in Python ab null.",
+    "جایگاه در دنباله که در پایتون از صفر شروع می‌شود.",
+    "Position in a sequence, starting at zero in Python.",
+    "Du brauchst die Position des dritten Elements in einer Python-Liste.",
+    "جایگاه عضو سوم فهرست پایتون را لازم داری.",
+    "Find the position of the third list element in Python."
+   ]
+  ]
+ },
+ {
+  "course": "k10-aeup",
+  "key": "prueflogik",
+  "ids": [
+   3,
+   5,
+   8,
+   6,
+   4
+  ],
+  "intro": [
+   [
+    "Eingaben prüfen und Abläufe steuern",
+    "Eine Eingabeprüfung entscheidet, ob ein Wert verarbeitet werden darf. Trenne das Format von der fachlichen Regel.",
+    "Du erkennst ungültige Daten und testest die Grenzen jeder Bedingung.",
+    "Bei einem Netzwerkmonitor kommt die Last als Text. Wandle sie in eine Zahl um und prüfe den Bereich 0 bis 100. Erst dann entscheidest du, ob eine Warnung nötig ist. Teste 49, 50, 79 und 80.",
+    "Ein Wert von 150 ist als Zahl lesbar, aber keine gültige Auslastung auf dieser Skala.",
+    "Prüfe zuerst die Eingabe, dann die Grenzwerte und zuletzt die Ausgabe."
+   ],
+   [
+    "اعتبار ورودی و کنترل برنامه",
+    "اعتبارسنجی تعیین می‌کند آیا می‌توان ورودی را پردازش کرد. قالب داده و قاعدهٔ کاربردی را جداگانه بررسی کن.",
+    "می‌توانی دادهٔ نامعتبر را تشخیص بدهی و مرزهای هر شرط را آزمایش کنی.",
+    "بار شبکه به شکل متن می‌رسد. ابتدا آن را به عدد تبدیل کن، سپس بازهٔ صفر تا صد را بررسی کن. بعد تصمیم بگیر هشدار لازم است یا خیر. مقادیر ۴۹، ۵۰، ۷۹ و ۸۰ را امتحان کن.",
+    "۱۵۰ یک عدد معتبر است ولی درصد بار در این مقیاس نمی‌تواند ۱۵۰ باشد.",
+    "اول ورودی، بعد مرزها و در پایان خروجی را بررسی کن."
+   ],
+   [
+    "Validating input and controlling flow",
+    "Validation decides whether a value may be processed. Separate its format from the rule for its use.",
+    "Detect bad input and test each boundary.",
+    "A monitor receives load as text. Convert it to a number, check the range 0 to 100 and then decide whether to warn. Test 49, 50, 79 and 80.",
+    "150 is a valid integer but not a valid percentage on this scale.",
+    "Check the input, then the boundaries and finally the output."
+   ]
+  ],
+  "tasks": [
+   [
+    "4",
+    "9 s",
+    "13 s",
+    "7 s"
+   ],
+   [
+    "3",
+    "ValueError",
+    "3",
+    "3.5"
+   ],
+   [
+    "8",
+    "19:59 ✓ · 20:00 ✗",
+    "19:59 ✓ · 20:00 ✓",
+    "19:59 ✗ · 20:00 ✗"
+   ]
+  ],
+  "code": "def status(value):\n    try:\n        n = int(value)\n    except ValueError:\n        return \"invalid\"\n    if not 0 <= n <= 100:\n        return \"invalid\"\n    if n < 50:\n        return \"OK\"\n    return \"watch\" if n < 80 else \"alert\"",
+  "glossary": [
+   [
+    "ValueError",
+    "خطای مقدار",
+    "ValueError",
+    "Python-Fehler bei einem ungeeigneten Wert des passenden Typs.",
+    "خطای پایتون برای مقدار نامناسب با نوع درست.",
+    "Python exception for an inappropriate value of the expected type.",
+    "int(\"abc\") scheitert trotz gültigem String-Typ.",
+    "تبدیل ‎int(\"abc\") با وجود نوع متنی مجاز شکست می‌خورد.",
+    "Calling int(\"abc\") fails although strings are accepted."
+   ],
+   [
+    "Oktett",
+    "اکتت",
+    "Octet",
+    "Gruppe aus acht Bits mit 256 möglichen Mustern.",
+    "هشت بیت با ۲۵۶ ترکیب ممکن.",
+    "Eight bits with 256 possible patterns.",
+    "Eine IPv4-Adresse besteht aus vier solchen 8-Bit-Gruppen.",
+    "آدرس IPv4 از چهار گروه هشت‌بیتی تشکیل می‌شود.",
+    "An IPv4 address consists of four such eight-bit groups."
+   ],
+   [
+    "Konjunktion",
+    "و منطقی",
+    "Conjunction",
+    "Verknüpfung, die nur bei erfüllten Teilbedingungen wahr ist.",
+    "شرطی که فقط با درستی همهٔ بخش‌ها درست می‌شود.",
+    "Combination requiring all conditions to hold.",
+    "Zutritt erfordert eine gültige Karte UND eine gültige PIN.",
+    "ورود هم کارت معتبر و هم پین معتبر می‌خواهد.",
+    "Access requires both a valid card and a valid PIN."
+   ],
+   [
+    "Schwellenwert",
+    "آستانه",
+    "Threshold",
+    "Grenze, an der die Einstufung wechselt.",
+    "مرزی که در آن دسته‌بندی تغییر می‌کند.",
+    "Boundary where classification changes.",
+    "Ab 85 °C wechselt die Anzeige von Grün auf Rot. Welche Rolle spielt 85?",
+    "از ۸۵ درجه رنگ سبز به قرمز تغییر می‌کند. نقش عدد ۸۵ چیست؟",
+    "The indicator turns red at 85°C. What does 85 represent?"
+   ],
+   [
+    "Parallelisierung",
+    "اجرای موازی",
+    "Parallelism",
+    "Gleichzeitige Ausführung unabhängiger Arbeitsschritte.",
+    "اجرای هم‌زمان گام‌های مستقل.",
+    "Simultaneous execution of independent operations.",
+    "Zwei Kerne bearbeiten gleichzeitig unabhängige Aufgaben.",
+    "دو هسته هم‌زمان دو کار مستقل انجام می‌دهند.",
+    "Two cores run independent jobs at the same time."
+   ]
+  ]
+ },
+ {
+  "course": "k10-aeup",
+  "key": "objektmodell",
+  "ids": [
+   2,
+   9,
+   11,
+   12
+  ],
+  "intro": [
+   [
+    "Objekte modellieren und vererben",
+    "Ein Objekt verbindet Daten mit den Operationen, die diese Daten verändern dürfen. Eine Klasse legt die gemeinsamen Regeln fest.",
+    "Du übersetzt ein Klassendiagramm in Code und unterscheidest Zustand, Verhalten und Sichtbarkeit.",
+    "Zwei Figuren starten mit fünf Punkten. Erzeuge zwei Instanzen. Rufe die Schadensmethode nur für die erste auf. Vergleiche anschließend beide Werte. So prüfst du, ob ihre Zustände unabhängig sind.",
+    "Eine gemeinsam genutzte Liste für das Inventar aller Figuren führt dazu, dass jede Figur dieselben Gegenstände sieht.",
+    "Initialisiere veränderliche Daten pro Objekt. Vererbe nur tatsächlich gemeinsame Eigenschaften."
+   ],
+   [
+    "مدل‌سازی شیء و وراثت",
+    "شیء داده‌ها و عملیات مجاز روی آن‌ها را کنار هم قرار می‌دهد. کلاس قواعد مشترک را مشخص می‌کند.",
+    "می‌توانی نمودار کلاس را به کد تبدیل کنی و وضعیت، رفتار و سطح دسترسی را تشخیص بدهی.",
+    "دو شخصیت با پنج امتیاز بساز. متد کم کردن امتیاز را فقط روی اولی اجرا کن. مقدار هر دو را مقایسه کن تا استقلال وضعیت آن‌ها را بسنجی.",
+    "اگر فهرست وسایل را میان تمام شخصیت‌ها مشترک کنی، هر شخصیت وسایل دیگران را هم می‌بیند.",
+    "دادهٔ متغیر هر شیء را جدا مقداردهی کن و فقط ویژگی مشترک را به ارث بده."
+   ],
+   [
+    "Objects and inheritance",
+    "An object combines data with operations that may change it. A class defines common rules.",
+    "Translate a class diagram into code and distinguish state, behavior and visibility.",
+    "Create two characters with five points each. Apply damage only to the first. Compare both values to check that their states are independent.",
+    "Sharing one inventory list across characters makes every item appear in every inventory.",
+    "Initialize mutable data per instance and inherit only genuinely shared properties."
+   ]
+  ],
+  "tasks": [
+   [
+    "2",
+    "5",
+    "3",
+    "7"
+   ],
+   [
+    "11",
+    "16 €",
+    "13 €",
+    "19 €"
+   ],
+   [
+    "9",
+    "Ja, ohne Rückgabe/بله، بدون مقدار بازگشتی/Yes, without returning a value",
+    "Nein, void sperrt Änderungen/خیر، تغییر ممنوع است/No, void prevents changes",
+    "Nur bei statischen Methoden/فقط متد ایستا/Only for static methods"
+   ]
+  ],
+  "code": "class Figure:\n    def __init__(self, hp):\n        self.hp = hp\n    def hit(self, damage):\n        self.hp = max(0, self.hp - damage)\n\na, b = Figure(5), Figure(5)\na.hit(2)\nprint(a.hp, b.hp)  # 3 5",
+  "glossary": [
+   [
+    "Instanz",
+    "نمونهٔ کلاس",
+    "Instance",
+    "Ein einzelnes Objekt mit eigenem Zustand.",
+    "یک شیء مشخص با وضعیت خودش.",
+    "An individual object with its own state.",
+    "Aus dem Bauplan Auto entsteht ein einzelnes Auto mit eigenem Kilometerstand.",
+    "از روی الگوی موتر یک موتر با کیلومترشمار خودش ساخته می‌شود.",
+    "A car blueprint produces one car with its own mileage."
+   ],
+   [
+    "void",
+    "بدون مقدار بازگشتی",
+    "void",
+    "Kennzeichnet eine Methode ohne Rückgabewert.",
+    "نشانهٔ متدی که مقدار برنمی‌گرداند.",
+    "Marks a method that returns no value.",
+    "Eine UML-Methode speichert einen Wert und liefert nichts zurück.",
+    "یک متد UML مقداری ذخیره می‌کند ولی چیزی برنمی‌گرداند.",
+    "A UML operation stores a value and returns nothing."
+   ],
+   [
+    "Kapselung",
+    "کپسوله‌سازی",
+    "Encapsulation",
+    "Interne Daten werden über eine definierte Schnittstelle benutzt.",
+    "استفاده از دادهٔ داخلی از طریق رابط مشخص.",
+    "Accessing internal state through a defined interface.",
+    "Der Preis ist privat und nur über eine geprüfte Methode änderbar.",
+    "قیمت خصوصی است و فقط از طریق متدی با بررسی ورودی تغییر می‌کند.",
+    "A private price can only be changed through a validated method."
+   ],
+   [
+    "Vererbung",
+    "وراثت",
+    "Inheritance",
+    "Übernahme von Eigenschaften oder Verhalten einer Basisklasse.",
+    "دریافت ویژگی یا رفتار از کلاس پایه.",
+    "Using attributes or behavior from a base class.",
+    "Eine Unterklasse nutzt die Methoden der Elternklasse weiter.",
+    "کلاس فرزند از متدهای کلاس والد استفاده می‌کند.",
+    "A subclass reuses its parent’s methods."
+   ]
+  ]
+ },
+ {
+  "course": "k10-ittechnik",
+  "key": "rechner",
+  "ids": [
+   6,
+   4,
+   5,
+   16,
+   8,
+   9
+  ],
+  "intro": [
+   [
+    "Vom Einschalten bis zur Bildausgabe",
+    "Ein Rechner lädt Programme aus dauerhaftem Speicher in den Arbeitsspeicher. Prozessor und Grafikeinheit verarbeiten die Daten für die Ausgabe.",
+    "Du verfolgst den Start und unterscheidest Wartezeit, Datenrate und Rechenleistung.",
+    "Ein PC zeigt das Herstellerlogo, startet aber kein System. Prüfe zuerst, ob das Laufwerk erkannt wird. Startet das System und wird erst bei vielen geöffneten Programmen langsam, prüfe die Speicherauslastung. Derselbe Eindruck „langsam“ kann verschiedene Ursachen haben.",
+    "GHz, GB und GT/s messen verschiedene Größen. Eine größere Zahl allein erklärt keinen Engpass.",
+    "Ordne jedem Symptom die betroffene Phase und eine passende Messgröße zu."
+   ],
+   [
+    "از روشن شدن تا نمایش تصویر",
+    "کامپیوتر برنامه را از حافظهٔ دائمی به رم می‌آورد. پردازنده و بخش گرافیک داده‌ها را برای نمایش آماده می‌کنند.",
+    "مسیر راه‌اندازی را دنبال می‌کنی و زمان انتظار، نرخ انتقال و قدرت پردازش را جدا می‌سنجی.",
+    "اگر لوگوی سازنده دیده می‌شود ولی سیستم بالا نمی‌آید، اول شناسایی دیسک را بررسی کن. اگر سیستم بالا می‌آید و با باز شدن چند برنامه کند می‌شود، مصرف رم را ببین. کندی علت‌های متفاوت دارد.",
+    "گیگاهرتز، گیگابایت و نرخ انتقال سه کمیت متفاوت‌اند. عدد بزرگ‌تر به تنهایی دلیل کندی را نشان نمی‌دهد.",
+    "هر نشانه را به مرحلهٔ درست و یک اندازه‌گیری مناسب وصل کن."
+   ],
+   [
+    "From power-on to display",
+    "A computer loads programs from persistent storage into RAM. The processor and GPU process data for output.",
+    "Trace startup and distinguish latency, throughput and processing power.",
+    "If only the manufacturer logo appears, check drive detection. If startup succeeds but many open applications slow the system, inspect memory use.",
+    "GHz, GB and GT/s measure different quantities. A larger number alone cannot locate a bottleneck.",
+    "Match symptoms to a stage and a measurement."
+   ]
+  ],
+  "tasks": [
+   [
+    "9",
+    "45 · 2D",
+    "45 · 3D",
+    "42 · 2A"
+   ],
+   [
+    "16",
+    "25,6 GB/s",
+    "3,2 GB/s",
+    "204,8 GB/s"
+   ],
+   [
+    "8",
+    "E + A",
+    "E",
+    "A"
+   ]
+  ],
+  "code": "UEFI → Bootloader → OS → RAM ↔ CPU → GPU → Display",
+  "glossary": [
+   [
+    "Firmware",
+    "میان‌افزار",
+    "Firmware",
+    "Gerätenahe Software, die Hardware steuert oder initialisiert.",
+    "نرم‌افزاری نزدیک به سخت‌افزار برای کنترل یا آماده‌سازی آن.",
+    "Low-level software that controls or initializes hardware.",
+    "Schon vor dem Betriebssystem wird die Hardware initialisiert.",
+    "پیش از سیستم‌عامل، سخت‌افزار آماده می‌شود.",
+    "Hardware initialization happens before the operating system starts."
+   ],
+   [
+    "Cache",
+    "کش",
+    "Cache",
+    "Schneller Zwischenspeicher für erneut benötigte Daten.",
+    "حافظهٔ سریع موقت برای داده‌های مورد نیاز مجدد.",
+    "Fast temporary storage for likely reuse.",
+    "Der Prozessor findet wiederholt benötigte Daten in einem kleinen schnellen Speicher.",
+    "پردازنده دادهٔ پراستفاده را در حافظهٔ کوچک سریع می‌یابد.",
+    "A processor finds frequently reused data in a small, fast store."
+   ],
+   [
+    "ECC",
+    "تصحیح خطای حافظه",
+    "ECC",
+    "Prüfinformationen zur Erkennung und Korrektur bestimmter Bitfehler.",
+    "اطلاعات کمکی برای تشخیص و اصلاح برخی خطاهای بیت.",
+    "Check information for detecting and correcting certain bit errors.",
+    "Ein Speichermodul korrigiert einen einzelnen Bitfehler mit Prüfbits.",
+    "ماژول حافظه خطای یک بیت را با بیت‌های کنترلی اصلاح می‌کند.",
+    "A memory module corrects a single-bit error using check bits."
+   ],
+   [
+    "Bandbreite",
+    "پهنای باند",
+    "Bandwidth",
+    "Übertragbare Datenmenge je Zeiteinheit.",
+    "مقدار دادهٔ قابل انتقال در واحد زمان.",
+    "Data transfer capacity per unit of time.",
+    "Ein Datenkanal kann maximal 32 GB pro Sekunde übertragen. Was beschreibt dieser Wert?",
+    "یک کانال حداکثر ۳۲ گیگابایت در ثانیه انتقال می‌دهد. این مقدار بیانگر چیست؟",
+    "A channel can move up to 32 GB per second. What does this measure describe?"
+   ],
+   [
+    "EVA",
+    "ورودی، پردازش، خروجی",
+    "Input–process–output",
+    "Modell für die drei Schritte der Datenverarbeitung.",
+    "مدل سه مرحله‌ای جریان داده.",
+    "Three stages of data processing.",
+    "Ein Scanner liest ein, Software erkennt Text und ein Display zeigt ihn.",
+    "اسکنر می‌خواند، برنامه متن را تشخیص می‌دهد و نمایشگر نشان می‌دهد.",
+    "A scanner reads a page, software recognizes text and a display shows it."
+   ],
+   [
+    "Hexadezimalsystem",
+    "مبنای شانزده",
+    "Hexadecimal",
+    "Zahlensystem mit 16 Ziffern von 0 bis F.",
+    "سامانهٔ عددی با شانزده نماد از صفر تا F.",
+    "Base-16 notation with digits 0 through F.",
+    "Die Ziffernfolge FF steht für den Dezimalwert 255.",
+    "نماد FF نشان‌دهندهٔ مقدار ده‌دهی ۲۵۵ است.",
+    "The digits FF represent decimal 255."
+   ]
+  ]
+ },
+ {
+  "course": "k10-ittechnik",
+  "key": "auswahl",
+  "ids": [
+   11,
+   3,
+   7,
+   10,
+   2
+  ],
+  "intro": [
+   [
+    "Hardware bedarfsgerecht auswählen",
+    "Eine Anforderung beschreibt, was ein Arbeitsplatz leisten muss. Übersetze sie in eine überprüfbare Eigenschaft, bevor du Geräte vergleichst.",
+    "Du prüfst Kompatibilität, Schutzbedarf und Energieverbrauch eines Arbeitsplatzes.",
+    "Ein Büro ersetzt die SSD eines Rechners mit vertraulichen Daten. Notiere zunächst Steckplatz, unterstütztes Protokoll und Platz. Sichere die Daten und prüfe die Wiederherstellung. Vergleiche erst danach geeignete Laufwerke nach Leistung und Strombedarf.",
+    "Ein passender Stecker garantiert weder die elektrische Kompatibilität noch einen erfolgreichen Start.",
+    "Schließe ungeeignete Geräte aus, bevor du Vorteile bewertest."
+   ],
+   [
+    "انتخاب سخت‌افزار بر اساس نیاز",
+    "نیاز مشخص می‌کند محل کار چه کاری باید انجام دهد. پیش از مقایسه، نیاز را به مشخصه‌ای قابل آزمایش تبدیل کن.",
+    "سازگاری، نیاز حفاظتی و مصرف برق سیستم را بررسی می‌کنی.",
+    "دفتر می‌خواهد دیسک کامپیوتری با اطلاعات محرمانه را تعویض کند. جایگاه، پروتکل و فضای نصب را مشخص کن. پشتیبان بگیر و بازیابی را آزمایش کن. سپس مدل‌های سازگار را از نظر سرعت و مصرف مقایسه کن.",
+    "جا رفتن اتصال به تنهایی سازگاری الکتریکی یا راه‌اندازی موفق را تضمین نمی‌کند.",
+    "پیش از امتیازدهی گزینه‌های نامناسب را حذف کن."
+   ],
+   [
+    "Selecting hardware",
+    "A requirement states what a workstation must do. Convert it into a testable property before comparing devices.",
+    "Check compatibility, protection needs and energy use.",
+    "An office replaces a drive holding confidential files. Identify slot, protocol and space. Back up the data and test recovery. Then compare compatible drives for speed and power.",
+    "Physical fit alone does not ensure electrical compatibility or successful startup.",
+    "Eliminate unsuitable devices before scoring advantages."
+   ]
+  ],
+  "tasks": [
+   [
+    "2",
+    "14,40 €",
+    "48 €",
+    "144 €"
+   ],
+   [
+    "3",
+    "Nein/خیر/No",
+    "Ja/بله/Yes",
+    "Nur ab 1 TB/فقط از یک ترابایت/Only from 1 TB"
+   ],
+   [
+    "10",
+    "Integrität/یکپارچگی/Integrity",
+    "Verfügbarkeit/دسترس‌پذیری/Availability",
+    "Vertraulichkeit/محرمانگی/Confidentiality"
+   ]
+  ],
+  "code": "30 W ÷ 1000 = 0.03 kW\n8 h × 200 = 1600 h\n0.03 kW × 1600 h = 48 kWh",
+  "glossary": [
+   [
+    "Muss-Kriterium",
+    "شرط ضروری",
+    "Mandatory criterion",
+    "Anforderung, deren Fehlen zum Ausschluss führt.",
+    "شرطی که نبود آن باعث حذف گزینه می‌شود.",
+    "Requirement whose absence disqualifies an option.",
+    "Ohne Gigabit-Anschluss scheidet ein Gerät unabhängig vom Preis aus.",
+    "دستگاه بدون پورت گیگابیت با هر قیمتی حذف می‌شود.",
+    "A device without gigabit connectivity is rejected regardless of price."
+   ],
+   [
+    "M.2",
+    "فرم M.2",
+    "M.2",
+    "Bauform, die allein noch kein Übertragungsprotokoll festlegt.",
+    "شکل فیزیکی که به تنهایی پروتکل را تعیین نمی‌کند.",
+    "Physical format that alone does not determine protocol.",
+    "Die Bezeichnung 2280 beschreibt hier eine 22 mm breite und 80 mm lange SSD-Platine.",
+    "عدد ۲۲۸۰ برای این برد SSD عرض ۲۲ و طول ۸۰ میلی‌متر را نشان می‌دهد.",
+    "The code 2280 identifies an SSD board 22 mm wide and 80 mm long."
+   ],
+   [
+    "Zugriffszeit",
+    "زمان دسترسی",
+    "Access time",
+    "Zeitspanne zwischen Anforderung und Zugriff auf Daten.",
+    "فاصلهٔ زمانی میان درخواست و دسترسی به داده.",
+    "Delay between requesting and accessing data.",
+    "Zwischen Leseanforderung und ersten Daten vergehen 8 ms.",
+    "از درخواست خواندن تا دریافت اولین داده هشت میلی‌ثانیه می‌گذرد.",
+    "The first data arrive 8 ms after a read request."
+   ],
+   [
+    "Integrität",
+    "یکپارچگی",
+    "Integrity",
+    "Schutz vor unzulässigen Änderungen an Daten.",
+    "حفاظت از داده در برابر تغییر غیرمجاز.",
+    "Protection against improper data changes.",
+    "Eine Prüfsumme zeigt eine unerwartete Änderung der Datei. Welches Schutzziel ist betroffen?",
+    "مجموع کنترلی تغییر غیرمنتظرهٔ فایل را نشان می‌دهد. کدام هدف حفاظتی درگیر است؟",
+    "A checksum reveals an unexpected file change. Which protection goal is involved?"
+   ],
+   [
+    "Energieverbrauch",
+    "مصرف انرژی",
+    "Energy use",
+    "Mittlere Leistung multipliziert mit Betriebsdauer.",
+    "توان متوسط ضرب در زمان کارکرد.",
+    "Average power multiplied by operating time.",
+    "Ein Messgerät zeigt für den letzten Monat 42 kWh an.",
+    "دستگاه اندازه‌گیری برای ماه گذشته ۴۲ کیلووات‌ساعت نشان می‌دهد.",
+    "A meter reports 42 kWh for last month."
+   ]
+  ]
+ },
+ {
+  "course": "k10-ittechnik",
+  "key": "kalkulation",
+  "ids": [
+   0,
+   13,
+   1,
+   12,
+   14,
+   15
+  ],
+  "intro": [
+   [
+    "Angebote kalkulieren und begründen",
+    "Der Bezugspreis ist der Betrag für die Beschaffung einschließlich Bezugskosten nach vereinbarten Abzügen. Die wirtschaftliche Bewertung berücksichtigt zusätzlich Betrieb und Leistung.",
+    "Du berechnest den Preis, vergleichst Angebote und begründest eine Kaufentscheidung.",
+    "Ein Betrieb kauft fünf Monitore zu je 160 €. Nach 5 % Rabatt bleiben 760 €. Mit 20 € Versand sind es 780 €. Zwei Stunden Einrichtung zu 45 € erhöhen die Gesamtkosten auf 870 €. Vergleiche diesen Betrag mit einer Alternative inklusive Installation.",
+    "Ein niedriger Stückpreis ist kein vollständiger Vergleich. Prüfe Menge, Lieferumfang, Laufzeit und identische Steuerbasis.",
+    "Berechne zuerst Kosten auf derselben Grundlage. Bewerte danach Qualität und Vertragsbedingungen."
+   ],
+   [
+    "محاسبه و مقایسهٔ پیشنهادها",
+    "بهای خرید شامل قیمت پس از تخفیف‌ها و هزینهٔ تهیه است. برای ارزیابی اقتصادی هزینهٔ بهره‌برداری و خدمات را هم بررسی می‌کنیم.",
+    "قیمت را حساب می‌کنی، پیشنهادها را می‌سنجی و برای انتخاب دلیل می‌آوری.",
+    "پنج نمایشگر هرکدام ۱۶۰ یورو است. با پنج درصد تخفیف ۷۶۰ یورو می‌ماند. ارسال ۲۰ یورو است. دو ساعت نصب ساعتی ۴۵ یورو قیمت کل را به ۸۷۰ می‌رساند. حالا با پیشنهاد شامل نصب مقایسه کن.",
+    "قیمت واحد کافی نیست. تعداد، خدمات، مدت قرارداد و یکسان بودن مبنای مالیات را بررسی کن.",
+    "اول هزینه‌ها را هم‌مبنا کن. بعد کیفیت و شرایط قرارداد را بسنج."
+   ],
+   [
+    "Comparing offers and costs",
+    "Acquisition cost includes purchase expenses after agreed discounts. Economic decisions also consider operation and service.",
+    "Calculate costs and justify a purchasing decision.",
+    "Five monitors cost €160 each. A 5% discount leaves €760. Add €20 shipping and two hours of installation at €45 to reach €870. Compare with a quote including installation.",
+    "Check quantity, included services, duration and tax basis before comparing prices.",
+    "Establish comparable costs before scoring quality and terms."
+   ]
+  ],
+  "tasks": [
+   [
+    "13",
+    "912 €",
+    "910 €",
+    "930 €"
+   ],
+   [
+    "1",
+    "120 €",
+    "40 €",
+    "180 €"
+   ],
+   [
+    "14",
+    "1590 €",
+    "1440 €",
+    "1650 €"
+   ]
+  ],
+  "code": "5 × 160 € = 800 €\n800 € × 0.95 = 760 €\n760 € + 20 € + 2 × 45 € = 870 €",
+  "glossary": [
+   [
+    "Bezugspreis",
+    "بهای تمام‌شدهٔ خرید",
+    "Acquisition cost",
+    "Preis nach Abzügen zuzüglich Bezugskosten.",
+    "قیمت پس از کسر تخفیف‌ها و افزودن هزینه‌های خرید.",
+    "Net purchase amount plus acquisition expenses.",
+    "Nach allen Preisnachlässen rechnest du noch die Fracht hinzu. Welcher Preis entsteht?",
+    "پس از تمام تخفیف‌ها کرایهٔ حمل را اضافه می‌کنی. چه قیمتی به دست می‌آید؟",
+    "Add freight after all discounts. Which price results?"
+   ],
+   [
+    "Skonto",
+    "تخفیف پرداخت زودهنگام",
+    "Early payment discount",
+    "Vereinbarter Nachlass für rechtzeitige Zahlung innerhalb der Skontofrist.",
+    "کاهش توافقی مبلغ برای پرداخت در مهلت مشخص.",
+    "Agreed reduction for payment within a specified period.",
+    "Bei Zahlung innerhalb von zehn Tagen werden zwei Prozent abgezogen.",
+    "برای پرداخت طی ده روز دو درصد کسر می‌شود.",
+    "Paying within ten days reduces the bill by two percent."
+   ],
+   [
+    "Stundensatz",
+    "نرخ ساعتی",
+    "Hourly rate",
+    "Betrag für eine abrechenbare Arbeitsstunde.",
+    "مبلغ هر ساعت کار قابل‌محاسبه.",
+    "Amount charged per billable hour.",
+    "Ein Techniker berechnet für jede Arbeitsstunde 65 €. Was sind die 65 €?",
+    "تخنیکر برای هر ساعت ۶۵ یورو می‌گیرد. این مبلغ بیانگر چیست؟",
+    "A technician charges €65 for each hour. What does €65 represent?"
+   ],
+   [
+    "Gewichtung",
+    "وزن‌دهی",
+    "Weighting",
+    "Anteil eines Kriteriums an der Gesamtbewertung.",
+    "سهم هر معیار از امتیاز کل.",
+    "Contribution of a criterion to the overall score.",
+    "Service zählt zu 30 Prozent für die Kaufentscheidung. Was legen die 30 Prozent fest?",
+    "خدمات در تصمیم خرید ۳۰ درصد نقش دارد. این درصد چه چیزی را تعیین می‌کند؟",
+    "Service accounts for 30 percent of a decision. What does that percentage specify?"
+   ],
+   [
+    "Finanzierung",
+    "تأمین مالی",
+    "Financing",
+    "Bereitstellung der Mittel für eine Anschaffung.",
+    "فراهم کردن منابع مالی خرید.",
+    "Providing funds for a purchase.",
+    "Die Firma entscheidet, ob ein Bankkredit die Anschaffung ermöglichen soll.",
+    "شرکت بررسی می‌کند آیا برای خرید وام بانکی بگیرد.",
+    "A company considers a bank loan to fund equipment."
+   ],
+   [
+    "Anfechtung",
+    "اعتراض به اعتبار معامله",
+    "Avoidance",
+    "Erklärung, die bei erfüllten Voraussetzungen ein Rechtsgeschäft rückwirkend unwirksam macht.",
+    "اعلامی که با تحقق شرایط، معامله را از ابتدا بی‌اعتبار می‌کند.",
+    "Declaration that can invalidate a transaction retroactively if requirements are met.",
+    "Ein Erklärungsirrtum soll rechtlich geltend gemacht werden.",
+    "فرد می‌خواهد اشتباه در بیان اراده را از راه قانونی مطرح کند.",
+    "Someone seeks to invalidate a declaration due to a qualifying mistake."
+   ]
+  ]
+ },
+ {
+  "course": "k10-projekt",
+  "key": "steuerung",
+  "ids": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "intro": [
+   [
+    "Projektplanung vom Ziel zum Netzplan",
+    "Ein Projektplan verbindet Ergebnisse, Reihenfolge, Dauer und verfügbare Personen. Ein Netzplan zeigt, welche Vorgänge voneinander abhängen.",
+    "Du bestimmst den frühesten Abschluss und erkennst, wo eine Verzögerung das ganze Projekt verschiebt.",
+    "Nach einem Tag Vorbereitung laufen Beschaffung und Konfiguration einer Testumgebung parallel. Sie dauern vier und zwei Tage. Die Abnahme braucht danach einen Tag. Sie beginnt frühestens bei 5 und endet bei 6. Die kürzere Aufgabe kann zwei Tage später enden, ohne die Abnahme zu verschieben.",
+    "Parallele Zeiten werden nicht addiert. Prüfe aber, ob dieselbe Person beide Aufgaben erledigen soll.",
+    "Am gemeinsamen Nachfolger zählt das späteste Ende aller Vorgänger."
+   ],
+   [
+    "برنامه‌ریزی پروژه و نمودار وابستگی",
+    "برنامهٔ پروژه نتیجه، ترتیب، مدت و افراد در دسترس را به هم وصل می‌کند. نمودار وابستگی نشان می‌دهد هر فعالیت منتظر کدام کار است.",
+    "اولین زمان پایان و تأثیر تأخیر هر فعالیت را تعیین می‌کنی.",
+    "پس از یک روز آماده‌سازی، خرید چهار روز و تنظیم محیط آزمایش دو روز هم‌زمان طول می‌کشد. پذیرش یک روزه منتظر هر دو می‌ماند. در زمان ۵ شروع و در ۶ تمام می‌شود. کار کوتاه‌تر دو روز فرصت تأخیر دارد.",
+    "زمان‌های موازی را جمع نکن. بررسی کن که آیا هر دو کار به یک نفر وابسته‌اند یا خیر.",
+    "برای آغاز فعالیت مشترک، آخرین پایان پیش‌نیازها را انتخاب کن."
+   ],
+   [
+    "Project scheduling",
+    "A plan connects outcomes, dependencies, duration and available people. A network diagram shows which activities must wait.",
+    "Find the earliest finish and identify delays that affect completion.",
+    "After one day of preparation, purchasing takes four days and test setup takes two in parallel. Acceptance takes one more day after both finish. It starts at 5 and ends at 6. Setup has two days of float.",
+    "Do not add parallel durations. Check whether the same person is needed for both tasks.",
+    "A shared successor waits for the latest prerequisite to finish."
+   ]
+  ],
+  "tasks": [
+   [
+    "2",
+    "6",
+    "5",
+    "7"
+   ],
+   [
+    "3",
+    "3 / 1",
+    "1 / 3",
+    "3 / 3"
+   ],
+   [
+    "4",
+    "−3 h",
+    "0 h",
+    "+3 h"
+   ]
+  ],
+  "code": "A = 1\nB = 4   C = 2\nD = 1\nA + max(B, C) + D = 6",
+  "glossary": [
+   [
+    "Iteration",
+    "دور تکرار",
+    "Iteration",
+    "Arbeitszyklus mit anschließendem Feedback.",
+    "چرخهٔ کار همراه با بازخورد.",
+    "Work cycle followed by feedback.",
+    "Nach jedem Test fließt Feedback in den nächsten Entwicklungszyklus ein.",
+    "بازخورد هر آزمایش وارد دور بعدی توسعه می‌شود.",
+    "Each test informs the next development cycle."
+   ],
+   [
+    "Meilenstein",
+    "نقطهٔ عطف",
+    "Milestone",
+    "Zeitpunkt, an dem ein vereinbartes Ergebnis überprüft wird.",
+    "زمان بررسی یک نتیجهٔ مشخص.",
+    "Point at which an agreed result is checked.",
+    "Die dokumentierte Abnahme markiert den Abschluss der Installation.",
+    "تأیید مستند نشان‌دهندهٔ پایان نصب است.",
+    "Documented acceptance marks installation completion."
+   ],
+   [
+    "FEZ",
+    "زودترین پایان",
+    "Earliest finish",
+    "Frühester Anfang plus Vorgangsdauer.",
+    "زودترین شروع به‌علاوهٔ مدت فعالیت.",
+    "Earliest start plus activity duration.",
+    "Start bei 4, Dauer 3. Welche Größe erhältst du mit 4 + 3?",
+    "شروع ۴ و مدت ۳ است. حاصل جمع کدام کمیت است؟",
+    "Earliest start is 4 and duration 3. What does 4 + 3 give?"
+   ],
+   [
+    "Pufferzeit",
+    "زمان شناور",
+    "Float",
+    "Spielraum für Verzögerungen im Terminplan.",
+    "زمان قابل‌استفاده برای تأخیر در برنامه.",
+    "Scheduling flexibility for delays.",
+    "Ein Vorgang kann zwei Tage später enden, ohne den Endtermin zu verschieben.",
+    "یک فعالیت می‌تواند دو روز دیرتر تمام شود و پایان پروژه تغییر نکند.",
+    "A task may finish two days later without moving the deadline."
+   ],
+   [
+    "Kapazität",
+    "ظرفیت",
+    "Capacity",
+    "Verfügbare Leistung in einem bestimmten Zeitraum.",
+    "توان کاری موجود در یک بازهٔ زمانی.",
+    "Available work in a given period.",
+    "Nächste Woche stehen 24 Personenstunden zur Verfügung. Was wurde ermittelt?",
+    "هفتهٔ بعد ۲۴ نفرساعت در دسترس است. چه چیزی تعیین شده؟",
+    "Next week 24 person-hours are available. What was measured?"
+   ],
+   [
+    "Storming",
+    "مرحلهٔ اختلاف نقش‌ها",
+    "Storming",
+    "Phase, in der Rollen und Zuständigkeiten umstritten sind.",
+    "مرحله‌ای که در آن دربارهٔ مسئولیت‌ها اختلاف وجود دارد.",
+    "Phase involving conflicts over responsibilities.",
+    "Im neuen Team geraten zwei Mitglieder über Zuständigkeiten aneinander.",
+    "دو عضو تیم تازه بر سر مسئولیت اختلاف دارند.",
+    "Two new team members clash over responsibilities."
+   ]
+  ]
+ },
+ {
+  "course": "k10-bgwp",
+  "key": "betrieb",
+  "ids": [
+   0,
+   2,
+   1,
+   3
+  ],
+  "intro": [
+   [
+    "Unternehmen im Wettbewerb",
+    "Ein Unternehmen verbindet Kapital, Arbeit und Wissen, um Güter oder Dienste anzubieten. Seine Rechtsform regelt die Organisation. Die Marktform beschreibt seine Wettbewerbsumgebung.",
+    "Du unterscheidest Eigentum, Unternehmensleitung und Marktposition.",
+    "Eine kleine IT-GmbH verkauft weniger Geräte. Die Geschäftsführung prüft zuerst Absatz und Preise der Konkurrenz. Sinkt die Nachfrage bei unverändertem Preis, untersucht sie Kundenwünsche. Das Team lernt zusätzlich, Wartung anzubieten. Ein Kurs allein belegt aber keinen späteren Verkaufserfolg.",
+    "GmbH und Monopol beantworten unterschiedliche Fragen. Die Rechtsform verrät nicht die Zahl der Konkurrenten.",
+    "Prüfe getrennt, wer entscheidet, welche Alternativen Kunden haben und welche Fähigkeiten fehlen."
+   ],
+   [
+    "شرکت و رقابت در بازار",
+    "شرکت سرمایه، کار و دانش را برای عرضهٔ کالا یا خدمت ترکیب می‌کند. شکل حقوقی ساختار شرکت را و ساختار بازار وضعیت رقابت را توضیح می‌دهد.",
+    "مالکیت، مدیریت و جایگاه بازار را از هم جدا می‌کنی.",
+    "فروش تجهیزات یک شرکت آی‌تی کاهش یافته است. مدیر اول مقدار فروش و قیمت رقبا را می‌سنجد. اگر قیمت ثابت است ولی تقاضا کمتر شده، نیاز مشتری را بررسی می‌کند. تیم برای خدمات نگهداری آموزش می‌بیند. دوره به تنهایی افزایش فروش را ثابت نمی‌کند.",
+    "شکل حقوقی GmbH تعداد رقیبان را مشخص نمی‌کند.",
+    "جداگانه ببین چه کسی تصمیم می‌گیرد، مشتری چه گزینه‌هایی دارد و تیم چه مهارتی کم دارد."
+   ],
+   [
+    "Companies and competition",
+    "A company combines capital, work and knowledge to supply products or services. Legal form describes organization. Market structure describes competition.",
+    "Distinguish ownership, management and market position.",
+    "An IT company sells fewer devices. Management checks sales and competitors’ prices. With falling demand at unchanged prices it investigates customer needs and trains staff to offer maintenance. Training alone does not prove future sales growth.",
+    "Being a GmbH says nothing about the number of competitors.",
+    "Check decision makers, customer alternatives and missing capabilities separately."
+   ]
+  ],
+  "tasks": [
+   [
+    "0",
+    "Nein/خیر/No",
+    "Ja/بله/Yes",
+    "Ab 2 Personen/از دو نفر به بالا/From two people"
+   ],
+   [
+    "1",
+    "Nein, die Ursache bleibt offen/خیر، علت معلوم نیست/No, the cause is unknown",
+    "Ja, der Preis ist gleich/بله، قیمت ثابت است/Yes, price is unchanged",
+    "Ja, der Absatz sinkt/بله، فروش کاهش یافته/Yes, sales fell"
+   ],
+   [
+    "3",
+    "Beide/هر دو/Both",
+    "Nur Job Rotation/فقط گردش شغلی/Job rotation only",
+    "Nur Blended Learning/فقط آموزش ترکیبی/Blended learning only"
+   ]
+  ],
+  "code": "80 → 60 = −20\n−20 ÷ 80 × 100 = −25 %",
+  "glossary": [
+   [
+    "Gesellschafter",
+    "شریک",
+    "Shareholder",
+    "Person oder Organisation mit einem Anteil an der Gesellschaft.",
+    "شخص یا سازمان دارای سهم در شرکت.",
+    "Person or organization holding a company share.",
+    "Eine Person besitzt 20 Prozent einer GmbH, führt sie aber nicht.",
+    "فردی ۲۰ درصد شرکت را دارد ولی مدیر نیست.",
+    "Someone owns 20 percent of a GmbH without managing it."
+   ],
+   [
+    "Oligopol",
+    "انحصار چندجانبه",
+    "Oligopoly",
+    "Markt mit wenigen maßgeblichen Anbietern auf der Angebotsseite.",
+    "بازاری با چند عرضه‌کنندهٔ اصلی.",
+    "Market with a small number of major suppliers.",
+    "Drei Anbieter teilen sich nahezu den gesamten Markt mit vielen Käufern.",
+    "سه عرضه‌کننده تقریباً کل بازار با خریداران زیاد را در اختیار دارند.",
+    "Three suppliers serve nearly the entire market of many buyers."
+   ],
+   [
+    "Nachfrage",
+    "تقاضا",
+    "Demand",
+    "Menge, die Kunden zu einem bestimmten Preis kaufen wollen und können.",
+    "مقداری که مشتری در قیمت معین می‌خواهد و می‌تواند بخرد.",
+    "Quantity buyers are willing and able to purchase at a given price.",
+    "Zum Preis von 12 € möchten und können Kunden 60 Stück kaufen.",
+    "با قیمت ۱۲ یورو مشتریان توان و قصد خرید ۶۰ واحد دارند.",
+    "Customers want and can afford 60 units at €12."
+   ],
+   [
+    "Job Rotation",
+    "گردش شغلی",
+    "Job rotation",
+    "Geplanter Wechsel von Aufgabenbereichen zum Lernen.",
+    "تغییر برنامه‌ریزی‌شدهٔ وظایف برای یادگیری.",
+    "Planned changes of work assignments for learning.",
+    "Ein Azubi wechselt planmäßig zwischen Einkauf, Support und Lager.",
+    "کارآموز طبق برنامه بین خرید، پشتیبانی و انبار جابه‌جا می‌شود.",
+    "A trainee rotates between purchasing, support and storage."
+   ]
+  ]
+ },
+ {
+  "course": "k10-pug",
+  "key": "arbeit",
+  "ids": [
+   1,
+   2,
+   3,
+   7,
+   4
+  ],
+  "intro": [
+   [
+    "Ausbildung, Arbeit und Schutzrechte",
+    "Ein Ausbildungsvertrag dient dem Erwerb beruflicher Fähigkeiten. Bei einem Arbeitsvertrag steht die vereinbarte Arbeit gegen Vergütung im Vordergrund. Schutzvorschriften begrenzen die Gestaltung beider Verhältnisse.",
+    "Du prüfst, welche Regel zu einer konkreten Situation passt.",
+    "Ein erwachsener Azubi ist von 8 bis 16 Uhr im Betrieb. Mit einer halben Stunde Pause bleiben 7,5 Stunden Arbeit. Kontrolliere danach, ob die Aufgaben dem Ausbildungsplan entsprechen. Die Stundenrechnung allein beantwortet diese zweite Frage nicht.",
+    "Übertrage Regeln für Erwachsene nicht ungeprüft auf Jugendliche. Bei Fristen können wenige Tage entscheidend sein.",
+    "Prüfe Person, Vertrag, tatsächliche Tätigkeit und Zeitpunkt getrennt."
+   ],
+   [
+    "آموزش حرفه‌ای، کار و حقوق حمایتی",
+    "هدف قرارداد آموزش کسب مهارت حرفه‌ای است. در قرارداد کار انجام وظیفه در برابر مزد محور اصلی است. قوانین حمایتی برای هر دو محدودیت تعیین می‌کنند.",
+    "تشخیص می‌دهی برای یک وضعیت مشخص کدام قاعده را باید بررسی کرد.",
+    "کارآموز بزرگ‌سال از ۸ تا ۱۶ در شرکت است. با نیم ساعت وقفه ۷٫۵ ساعت کار می‌کند. بعد بررسی کن وظایف با برنامهٔ آموزشی مرتبط‌اند یا خیر. محاسبهٔ ساعت به پرسش دوم پاسخ نمی‌دهد.",
+    "مقررات بزرگ‌سالان را بدون بررسی برای نوجوانان به کار نبر. در مهلت قانونی چند روز هم مهم است.",
+    "شخص، نوع قرارداد، وظیفهٔ واقعی و زمان را جداگانه بررسی کن."
+   ],
+   [
+    "Training, employment and protection",
+    "Vocational training aims to build occupational skills. An employment contract focuses on agreed work for pay. Protective rules limit both arrangements.",
+    "Identify which rule applies to a situation.",
+    "An adult apprentice attends from 8 to 16. A half-hour break leaves 7.5 hours of work. Check separately whether duties match the training plan.",
+    "Do not apply adult limits to minors without checking. A few days may matter for deadlines.",
+    "Check the person, agreement, actual duties and timing separately."
+   ]
+  ],
+  "tasks": [
+   [
+    "3",
+    "8,5 h",
+    "9 h",
+    "9,5 h"
+   ],
+   [
+    "7",
+    "Nein, 30 Minuten zu viel/خیر، نیم ساعت زیاد است/No, 30 minutes too long",
+    "Ja, bis 10 Stunden/بله، تا ده ساعت/Yes, up to 10 hours",
+    "Ja, nach einer Pause/بله، بعد از استراحت/Yes, after a break"
+   ],
+   [
+    "4",
+    "Nein/خیر/No",
+    "Ja/بله/Yes",
+    "Nur bei Vollzeit/فقط تمام‌وقت/Only for full-time work"
+   ]
+  ],
+  "code": "16:00 − 08:00 = 8 h\n8 h − 0.5 h = 7.5 h",
+  "glossary": [
+   [
+    "Ausbildungsziel",
+    "هدف آموزشی",
+    "Training objective",
+    "Berufliche Fähigkeit, die eine Aufgabe vermitteln soll.",
+    "مهارت حرفه‌ای مورد نظر یک فعالیت.",
+    "Occupational skill an assignment should develop.",
+    "Am Ende soll der Azubi selbstständig einen Arbeitsplatz einrichten können.",
+    "کارآموز باید در پایان بتواند مستقل یک محل کار آماده کند.",
+    "The apprentice should be able to set up a workstation independently by the end."
+   ],
+   [
+    "Tarifvertrag",
+    "قرارداد جمعی",
+    "Collective agreement",
+    "Vereinbarung zwischen Gewerkschaft und Arbeitgeberseite.",
+    "توافق میان اتحادیه و طرف کارفرما.",
+    "Agreement between a union and the employer side.",
+    "Gewerkschaft und Arbeitgeberverband vereinbaren neue Entgeltgruppen.",
+    "اتحادیه و انجمن کارفرمایان گروه‌های تازهٔ معاش را تعیین می‌کنند.",
+    "A union and an employers’ association agree new pay groups."
+   ],
+   [
+    "Ruhepause",
+    "وقفهٔ استراحت",
+    "Rest break",
+    "Geplante Unterbrechung der Arbeitszeit zur Erholung.",
+    "وقفهٔ برنامه‌ریزی‌شده برای استراحت.",
+    "Scheduled interruption of work for rest.",
+    "Eine fest eingeplante halbe Stunde unterbricht die Schicht zur Erholung.",
+    "نیم ساعت استراحت برنامه‌ریزی‌شده شیفت را قطع می‌کند.",
+    "A scheduled half hour interrupts a shift for rest."
+   ],
+   [
+    "Mutterschutz",
+    "حمایت از مادران",
+    "Maternity protection",
+    "Besondere Schutzregeln unter anderem für Schwangerschaft und Stillzeit.",
+    "مقررات حمایتی ویژه از جمله در بارداری و شیردهی.",
+    "Special protections including during pregnancy and breastfeeding.",
+    "Bei der Schichtplanung müssen besondere Grenzen für eine stillende Mitarbeiterin berücksichtigt werden.",
+    "برای کارمند شیرده هنگام تنظیم شیفت محدودیت ویژه وجود دارد.",
+    "Shift planning must account for specific protections for a breastfeeding employee."
+   ],
+   [
+    "Kündigungsschutzklage",
+    "دعوی اعتراض به اخراج",
+    "Dismissal challenge",
+    "Gerichtliche Überprüfung der Wirksamkeit einer Kündigung.",
+    "بررسی اعتبار اخراج توسط دادگاه.",
+    "Court review of the validity of a dismissal.",
+    "Das Arbeitsgericht soll prüfen, ob eine Kündigung wirksam war.",
+    "دادگاه کار باید اعتبار اخراج را بررسی کند.",
+    "The labour court is asked to review a dismissal."
+   ]
+  ]
+ },
+ {
+  "course": "k10-pug",
+  "key": "gesellschaft",
+  "ids": [
+   0,
+   6,
+   5,
+   8
+  ],
+  "intro": [
+   [
+    "Beteiligung in Betrieb und Gemeinde",
+    "Beteiligung heißt, Interessen in eine Entscheidung einzubringen. Wer zuständig ist, hängt vom konkreten Anliegen ab. Ein Unfallbericht hat einen anderen Zweck als eine Forderung oder eine Wahl.",
+    "Du ordnest ein Anliegen dem Betriebsrat, einer Gewerkschaft, der Unfallversicherung oder der Gemeinde zu.",
+    "Das Team möchte andere Pausenzeiten. Es sammelt Schichtdaten und wendet sich an den Betriebsrat. Eine Forderung nach einem neuen Branchentarif richtet sich dagegen an die Tarifparteien. Bei einer Kommunalwahl entscheiden Wahlberechtigte über örtliche Vertretungen.",
+    "Ein Vorschlag ist noch keine Entscheidung. Die Interessenvertretung im Betrieb ist nicht die kommunale Vertretung.",
+    "Bestimme zuerst den Ort und das Ziel der Beteiligung. Wähle dann den passenden Ansprechpartner."
+   ],
+   [
+    "مشارکت در محل کار و شهر",
+    "مشارکت یعنی وارد کردن خواسته‌ها در تصمیم‌گیری. مرجع مناسب به موضوع بستگی دارد. گزارش حادثه با مطالبهٔ جمعی و انتخابات هدف متفاوت دارد.",
+    "تشخیص می‌دهی چه زمانی باید به شورا، اتحادیه، بیمهٔ حادثه یا مرجع محلی مراجعه کرد.",
+    "تیم تغییر زمان وقفه می‌خواهد. اطلاعات شیفت‌ها را جمع می‌کند و به شورای کارکنان می‌دهد. درخواست تغییر قرارداد جمعی به طرف‌های مذاکره مربوط است. در انتخابات محلی افراد واجد شرایط نمایندگان محل را انتخاب می‌کنند.",
+    "پیشنهاد هنوز تصمیم نهایی نیست. شورای کارکنان هم شورای شهر نیست.",
+    "اول محل و هدف مشارکت را مشخص کن و بعد مرجع درست را انتخاب کن."
+   ],
+   [
+    "Participation at work and in the community",
+    "Participation means bringing interests into a decision. Responsibility depends on the issue. An incident report has a different purpose from a demand or an election.",
+    "Identify when to contact the works council, union, accident insurer or municipality.",
+    "A team collects shift data and asks the works council about different breaks. A new sector agreement involves the bargaining parties. Local elections select municipal representatives.",
+    "A proposal is not a decision. A works council does not represent the municipality.",
+    "Identify the setting and goal before choosing the contact."
+   ]
+  ],
+  "tasks": [
+   [
+    "6",
+    "Nein, die Arbeit läuft weiter/خیر، کار ادامه دارد/No, work continues",
+    "Ja, jede Forderung genügt/بله، هر مطالبه کافی است/Yes, any demand suffices",
+    "Ja, wenn es um Lohn geht/بله، اگر دربارهٔ معاش باشد/Yes, for pay demands"
+   ],
+   [
+    "8",
+    "Beide/هر دو/Both",
+    "Nur Kumulieren/فقط تجمیع/Cumulation only",
+    "Nur Panaschieren/فقط پخش رأی/Panachage only"
+   ],
+   [
+    "5",
+    "Unfallversicherung/بیمهٔ حوادث/Accident insurance",
+    "Rentenversicherung/بیمهٔ بازنشستگی/Pension insurance",
+    "Pflegeversicherung/بیمهٔ مراقبت/Care insurance"
+   ]
+  ],
+  "code": "-",
+  "glossary": [
+   [
+    "Initiativrecht",
+    "حق ابتکار",
+    "Right of initiative",
+    "Möglichkeit, selbst eine Maßnahme vorzuschlagen.",
+    "امکان پیشنهاد یک اقدام از طرف خود.",
+    "Ability to propose a measure proactively.",
+    "Der Betriebsrat bringt selbst eine neue Pausenregelung ins Gespräch.",
+    "شورای کارکنان خودش طرح تازه‌ای برای وقفه پیشنهاد می‌دهد.",
+    "The works council itself proposes a new break policy."
+   ],
+   [
+    "Streik",
+    "اعتصاب",
+    "Strike",
+    "Gemeinsame Arbeitsniederlegung zur Durchsetzung von Forderungen.",
+    "توقف جمعی کار برای پیگیری مطالبات.",
+    "Concerted work stoppage to pursue demands.",
+    "Beschäftigte legen gemeinsam die Arbeit nieder, um Forderungen durchzusetzen.",
+    "کارمندان برای پیگیری مطالبات، کار را دسته‌جمعی متوقف می‌کنند.",
+    "Workers collectively stop work to press their demands."
+   ],
+   [
+    "Unfallversicherung",
+    "بیمهٔ حوادث",
+    "Accident insurance",
+    "Sozialversicherungszweig für versicherte Unfälle und Berufskrankheiten.",
+    "شاخه‌ای برای حوادث تحت پوشش و بیماری‌های شغلی.",
+    "Social insurance covering insured accidents and occupational diseases.",
+    "Ein versicherter Arbeitsunfall erfordert Rehabilitation. Welcher Zweig ist zuständig?",
+    "حادثهٔ شغلی تحت پوشش به توان‌بخشی نیاز دارد. مسئول کدام بیمه است؟",
+    "An insured workplace accident requires rehabilitation. Which branch is responsible?"
+   ],
+   [
+    "Panaschieren",
+    "پخش رأی میان فهرست‌ها",
+    "Panachage",
+    "Verteilung von Stimmen auf Kandidaten verschiedener Listen.",
+    "تقسیم رأی میان نامزدهای فهرست‌های مختلف.",
+    "Distributing votes across different candidate lists.",
+    "Auf dem Stimmzettel werden Personen aus zwei Listen ausgewählt.",
+    "در برگهٔ رأی افراد دو فهرست مختلف انتخاب می‌شوند.",
+    "The ballot includes candidates from two different lists."
+   ]
+  ]
+ }
+];
+function installSchool10(){
+ const languages=['de','fa','en'];
+ const fields=(row,i)=>row[i].split('|').map(s=>s.trim());
+ for(const unit of schoolUnits10){
+  const c=CATALOG.find(x=>x.id===unit.course);
+  const id=c.id+'/'+unit.key;
+  const rows=reviewTopics10[c.id];
+  const content={answer:0,additionalSources:[],source:['10-Schule · '+c.id.slice(4).toUpperCase(),'']};
+  const data={cases:{},tasks:[]}, locale={terms:{},tasks:[]};
+  const task=(index,i)=>{
+   const [key,...opts]=unit.tasks[index];
+   const [,,q,hint,why]=fields(rows[key],i);
+   const options=opts.map(s=>s.includes('/')&&s.split('/').length===3?s.split('/')[i]:s);
+   return [q,options,hint,why];
+  };
+  languages.forEach((lang,i)=>{
+   const [title,definition,goal,example,mistake,summary]=unit.intro[i];
+   const sections=unit.ids.map(k=>{
+    const [title,body,q,tip,solution]=fields(rows[k],i);
+    return {title,body,caseText:q+' '+solution};
+   });
+   const [q,options,hint,feedback]=task(0,i);
+   const terms=unit.glossary.map(t=>[t[0],t[3+i]]);
+   const steps=sections.map(s=>({title:s.title,body:s.caseText}));
+   if(unit.code!=='-')steps.unshift({title:['Ablauf','مراحل اجرا','Walkthrough'][i],body:goal,code:unit.code});
+   content[lang]={title,definition,goal,example,mistake,summary,sections,terms,readerTerms:unit.glossary.map(t=>[t[i],t[3+i]]),
+    explanation:sections.map(s=>s.body).join('\n\n'),q,options,answer:0,feedback,hints:[hint,goal],
+    worked:{title:['Rechenwege und Praxisfälle','حل گام‌به‌گام مثال‌ها','Worked examples'][i],source:'10-Schule',steps}};
+   if(i===2)locale.start=[q,options,feedback];
+  });
+  for(const [n,key] of unit.ids.entries()){
+   const term=unit.glossary[n];
+   const [de]=fields(rows[key],0);
+   data.cases[term[0]]=term[6];
+   locale.terms[term[0]]=[term[2],term[1],term[5],term[8],term[7]];
+   content.additionalSources.push(...(reviewSources10[de]||[]));
+  }
+  function addTask([prompt,choices,hint,explain],fa,en){
+   data.tasks.push({prompt,choices,hint,explain});
+   locale.tasks.push([en,fa]);
+  }
+  for(const n of [1,2])addTask(...languages.map((_,i)=>task(n,i)));
+  if(unit.ids.length===4)addTask(...languages.map((lang,i)=>{
+   const l=content[lang];
+   return [['Welche Aussage beschreibt einen typischen Fehler?','کدام عبارت یک اشتباه رایج را بیان می‌کند؟','Which statement describes a common error?'][i],[l.mistake,l.goal,l.definition],l.summary,l.example];
+  }));
+  c.order.push(unit.key);
+  (c.en??={})[unit.key]=content.en;
+  REVISED[id]=content;
+  LESSON_PRACTICE[id]=data;
+  LESSON_LOCALES[id]=locale;
+ }
+ ['pt','ip-praxis'].forEach((key,n)=>{
+  const lesson=REVISED['k10-fuit/'+key];
+  languages.forEach((lang,i)=>{
+   
+   const [title,body,q,tip,solution]=fields(reviewTopics10['k10-fuit'][n],i);
+   (lesson.schoolWork??={})[lang]={title,source:'10-Schule · Packet Tracer',steps:[{title:['Aufbau','تنظیمات','Setup'][i],body},{title:q,body:tip+' '+solution}]};
+  });
+ });
+}

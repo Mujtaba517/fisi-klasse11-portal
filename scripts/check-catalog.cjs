@@ -26,13 +26,13 @@ const run = (src, filename) => vm.runInContext(src, context, {filename});
 const load = file => run(read(file), file);
 run(String.raw`
   assert.equal(CATALOG.length,16);
-  assert.equal(Object.keys(REVISED).length,139);
-  assert.equal(cards.length,915);
+  assert.equal(Object.keys(REVISED).length,149);
+  assert.equal(cards.length,979);
   assert.equal(state.done.join(','),'it-systeme/osi');
   assert.doesNotMatch(JSON.stringify([CATALOG,REVISED,subjectInfo,cards]),hidden);
   for (const language of ['de','fa']) {
     lang = state.lang = language;
-    for (const [g,n] of [['10',58],['11',63],['12',18]]) {
+    for (const [g,n] of [['10',68],['11',63],['12',18]]) {
       state.grade = g;
       assert.equal(visible().flatMap(c => c.keys).length,n);
       const pages = [home(),library(),studyPage(),resourcesPage(),progressPage(),listPage('videos'),listPage('saved'),accountPanel()];
