@@ -53,3 +53,26 @@ button.delete-lesson{color:#ae2535;background:#fff2f3;border:1px solid #e6aeb4}
 .lesson-feed details.lesson-bin{padding:10px 16px}
 .lesson-bin summary{padding:7px 0}
 .lesson-bin>div>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+
+/* Direct editing inside the lesson reader */
+.reader .ln-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.reader .ln-added{display:block!important;margin-block:.6em;font-size:1rem;font-weight:400;line-height:1.65}
+.reader .ln-text:empty{display:none!important}
+.reader.ln-edit{padding-bottom:245px}
+.ln-edit .catalog-tools[hidden]{display:none}
+.ln-edit .ln-text{cursor:text;border-radius:4px;box-decoration-break:clone;outline:1px dashed #51ae9a77;scroll-margin-block:100px 240px;user-select:text}
+.reader.ln-edit .ln-text:empty{display:inline-block!important;min-width:3em;min-height:1.2em;vertical-align:middle}
+.ln-edit .ln-text:hover,.ln-edit .ln-active{outline:2px solid #21b596;background:#31c69f19}
+.reader .ln-bar{position:fixed;z-index:1500;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(710px,96vw);box-sizing:border-box;padding:10px;background:var(--surf);color:inherit;box-shadow:0 6px 40px #0004;border:1px solid #49a88e;border-radius:16px;max-height:46dvh;overflow:auto;line-height:1.35;font-size:14px}
+.ln-bar .ln-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:3px;scrollbar-width:thin}
+.reader .ln-bar button,.ln-bar label{flex:none;padding:6px 10px;min-height:34px;font-size:14px;white-space:nowrap;line-height:1.2}
+.ln-bar .ln-row label{display:flex;align-items:center;gap:3px;padding:0}
+.reader .ln-bar input{background:var(--surf);color:inherit;border:1px solid var(--line);border-radius:8px;max-width:100%;padding:4px}
+.reader .ln-bar input[type=number]{width:64px;font-size:16px}
+.reader .ln-bar input[type=color]{width:38px;height:34px;flex:none}
+.reader .ln-bar details{padding:3px;margin:0;border:0;background:transparent}
+.reader .ln-bar summary{font-size:13px;padding:3px;cursor:pointer}
+.ln-options{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.ln-options label{white-space:normal}
+.ln-options input[type=checkbox]{width:auto}
+.ln-edit .ln-bar [role=status]:not(:empty){padding:6px;font-weight:600}
