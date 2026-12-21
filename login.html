@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
@@ -12,11 +12,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Lernova" />
-  <title>Anmelden | Lernova</title>
+  <title>Sign in | Lernova</title>
   <script>
     try {
       var theme = localStorage.getItem('fisi-theme') || 'dark';
-      document.documentElement.lang = 'de';
+      document.documentElement.lang = 'en';
       document.documentElement.dir = 'ltr';
       document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
       var meta = document.querySelector('meta[name="theme-color"]');
@@ -37,90 +37,90 @@
           <img class="brand-logo" src="assets/mark.svg" width="32" height="30" alt="">
           <span class="brand-word">Lernova</span>
         </a>
-        <h1 id="heroHeadline">Dein Potenzial. Dein Tempo. Deine Zukunft.</h1>
+        <h1 id="heroHeadline">Learn at your own pace.</h1>
         <p class="hero-support" id="heroSupport"></p>
-        <button type="button" class="btn btn-primary" id="heroCta" onclick="startNow()">Jetzt loslegen</button>
+        <button type="button" class="btn btn-primary" id="heroCta" onclick="startNow()">Get started</button>
       </section>
 
       <section class="auth-panel">
-        <div class="tabs" id="tabsBar" role="tablist" aria-label="Zugang">
-          <button type="button" class="tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="loginForm" onclick="showTab('login')">Anmelden</button>
-          <button type="button" class="tab" id="tab-register" role="tab" aria-selected="false" aria-controls="registerForm" onclick="showTab('register')">Registrieren</button>
+        <div class="tabs" id="tabsBar" role="tablist" aria-label="Account access">
+          <button type="button" class="tab active" id="tab-login" role="tab" aria-selected="true" aria-controls="loginForm" onclick="showTab('login')">Sign in</button>
+          <button type="button" class="tab" id="tab-register" role="tab" aria-selected="false" aria-controls="registerForm" onclick="showTab('register')">Register</button>
         </div>
 
         <div id="msgBox" class="msg" role="status" aria-live="polite"></div>
 
         <form id="loginForm" role="tabpanel" aria-labelledby="tab-login" onsubmit="return doLogin(event)">
           <div class="form-group">
-            <label for="loginEmail" id="loginEmailLabel">E-Mail</label>
+            <label for="loginEmail" id="loginEmailLabel">Email</label>
             <input type="text" id="loginEmail" name="username" autocapitalize="none" spellcheck="false" dir="ltr" autocomplete="username" required />
           </div>
           <div class="form-group">
             <div class="label-row">
-              <label for="loginPass" id="loginPassLabel">Passwort</label>
-              <button type="button" class="text-link" id="forgotLink" aria-controls="recoveryView" aria-expanded="false" onclick="showRecovery()">Passwort vergessen?</button>
+              <label for="loginPass" id="loginPassLabel">Password</label>
+              <button type="button" class="text-link" id="forgotLink" aria-controls="recoveryView" aria-expanded="false" onclick="showRecovery()">Forgot password?</button>
             </div>
             <input type="password" id="loginPass" name="password" dir="ltr" autocomplete="current-password" required />
           </div>
-          <button type="submit" class="btn-submit" id="loginSubmit">Anmelden</button>
+          <button type="submit" class="btn-submit" id="loginSubmit">Sign in</button>
         </form>
 
         <section id="recoveryView" class="recovery-view" hidden aria-labelledby="recoveryTitle">
-          <h2 id="recoveryTitle" tabindex="-1">Passwort vergessen</h2>
+          <h2 id="recoveryTitle" tabindex="-1">Reset your password</h2>
           <p id="recoveryLead"></p>
           <form id="recoverForm" onsubmit="return doRecover(event)">
             <div class="form-group">
-              <label for="recoverEmail" id="recoverEmailLabel">E-Mail</label>
+              <label for="recoverEmail" id="recoverEmailLabel">Email</label>
               <input type="email" id="recoverEmail" dir="ltr" autocomplete="email" required />
             </div>
-            <button type="submit" class="btn-submit" id="recoverSubmit">Link senden</button>
+            <button type="submit" class="btn-submit" id="recoverSubmit">Send reset link</button>
           </form>
-          <button type="button" class="btn btn-soft" id="recoveryBack" onclick="hideRecovery()" style="margin-top:.8rem">Zurück zur Anmeldung</button>
+          <button type="button" class="btn btn-soft" id="recoveryBack" onclick="hideRecovery()" style="margin-top:.8rem">Back to sign in</button>
         </section>
 
         <section id="newPassView" class="recovery-view" hidden aria-labelledby="newPassTitle">
-          <h2 id="newPassTitle" tabindex="-1">Neues Passwort festlegen</h2>
+          <h2 id="newPassTitle" tabindex="-1">Set a new password</h2>
           <form id="newPassForm" onsubmit="return doNewPass(event)">
             <div class="form-group">
-              <label for="npPass" id="npPassLabel">Neues Passwort</label>
+              <label for="npPass" id="npPassLabel">New password</label>
               <input type="password" id="npPass" dir="ltr" autocomplete="new-password" required minlength="6" />
             </div>
             <div class="form-group">
-              <label for="npRep" id="npRepLabel">Passwort wiederholen</label>
+              <label for="npRep" id="npRepLabel">Confirm password</label>
               <input type="password" id="npRep" dir="ltr" autocomplete="new-password" required minlength="6" />
             </div>
-            <button type="submit" class="btn-submit" id="npSubmit">Passwort speichern</button>
+            <button type="submit" class="btn-submit" id="npSubmit">Save password</button>
           </form>
         </section>
 
         <form id="registerForm" role="tabpanel" aria-labelledby="tab-register" hidden onsubmit="return doRegister(event)">
           <div class="form-row">
             <div class="form-group">
-              <label for="regFirst" id="regFirstLabel">Vorname</label>
+              <label for="regFirst" id="regFirstLabel">First name</label>
               <input type="text" id="regFirst" name="given-name" autocomplete="given-name" required />
             </div>
             <div class="form-group">
-              <label for="regLast" id="regLastLabel">Nachname</label>
+              <label for="regLast" id="regLastLabel">Last name</label>
               <input type="text" id="regLast" name="family-name" autocomplete="family-name" required />
             </div>
           </div>
           <div class="form-group">
-            <label for="regUser" id="regUserLabel">Benutzername</label>
+            <label for="regUser" id="regUserLabel">Username</label>
             <input type="text" id="regUser" name="username" dir="ltr" autocomplete="nickname" required minlength="3" maxlength="30" />
           </div>
           <div class="form-group">
-            <label for="regEmail" id="regEmailLabel">E-Mail</label>
+            <label for="regEmail" id="regEmailLabel">Email</label>
             <input type="email" id="regEmail" name="email" dir="ltr" autocomplete="email" required />
           </div>
           <div class="form-group">
-            <label for="regStudent" id="regStudentLabel">Schülernummer</label>
+            <label for="regStudent" id="regStudentLabel">Student ID</label>
             <input type="text" id="regStudent" name="student-id" dir="ltr" inputmode="numeric" required />
           </div>
           <div class="form-group">
-            <label for="regPass" id="regPassLabel">Passwort</label>
+            <label for="regPass" id="regPassLabel">Password</label>
             <input type="password" id="regPass" name="new-password" dir="ltr" autocomplete="new-password" required minlength="6" />
           </div>
-          <button type="submit" class="btn-submit" id="registerSubmit">Registrieren</button>
+          <button type="submit" class="btn-submit" id="registerSubmit">Register</button>
           <p class="form-hint" id="registerHint"></p>
         </form>
 
@@ -133,26 +133,27 @@
     const SB = window.LernovaSB;
 
     const t = {
-      headline: 'Dein Potenzial. Dein Tempo. Deine Zukunft.',
-      support: 'Lernova gibt deiner Neugier Raum und deinem Fortschritt eine Richtung. Entdecke, was in dir steckt, wachse an neuen Herausforderungen und gestalte deinen eigenen Weg — Schritt für Schritt, mit Klarheit und Zuversicht.',
-      hint: 'Nach der Registrierung bestätigst du deine E-Mail. Danach gibt der Administrator dein Konto frei.',
-      recoveryLead: 'Ohne hinterlegte E-Mail ist kein Link möglich. Mit deinem aktuellen Passwort kannst du das Passwort im Profil ändern. Gib für einen Link deine E-Mail-Adresse ein. Wir senden dir einen Link zum Zurücksetzen des Passworts.',
-      recoverSent: 'Wenn die Adresse bekannt ist, ist ein Link unterwegs. Prüfe auch den Spam-Ordner.',
-      npMismatch: 'Die Passwörter sind verschieden', npDone: 'Passwort geändert. Du kannst dich jetzt anmelden.',
-      bad: 'Benutzername, E-Mail oder Passwort falsch',
-      pending: 'Dein Konto wartet auf Freigabe durch den Administrator',
-      notConfirmed: 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link in deinem Postfach',
-      noProfile: 'Profil nicht gefunden. Wende dich an den Administrator',
-      taken: 'Benutzername oder E-Mail ist schon vergeben',
-      userBad: 'Benutzername: 3 bis 30 Zeichen (Buchstaben, Zahlen, Punkt, Unterstrich, Bindestrich)',
-      passShort: 'Das Passwort braucht mindestens 6 Zeichen',
-      unconfirmedSignup: 'Kein neues Konto bestätigt. Falls du schon ein Konto hast, melde dich an oder nutze „Passwort vergessen?“. Für ein weiteres Konto brauchst du eine andere E-Mail-Adresse.',
-      ok: 'Prüfe dein Postfach und bestätige deine E-Mail. Danach muss der Administrator dein Konto freigeben.',
-      okNoMail: 'Registrierung erfolgreich! Der Administrator muss dein Konto noch freigeben.',
-      confirmed: 'E-Mail bestätigt. Der Administrator muss dein Konto noch freigeben.',
-      linkBad: 'Der Link ist ungültig oder abgelaufen',
-      netErr: 'Keine Verbindung. Versuche es später noch einmal',
-      rate: 'Zu viele Versuche. Warte kurz und versuche es erneut'
+      headline: 'Learn at your own pace.',
+      support: 'Explore a topic, practice with flashcards and pick up where you left off.',
+      hint: 'After you register, verify your email. An administrator will then need to approve your account.',
+      recoveryLead: 'Enter the email address linked to your account to get a password reset link. If your account has no email address, ask an administrator to reset your password.',
+      recoverSent: 'If this address is linked to an account, you’ll receive a reset link. Check your spam folder too.',
+      npMismatch: 'The passwords do not match.',
+      npDone: 'Your password has been updated. You can now sign in.',
+      bad: 'Incorrect username, email address or password.',
+      pending: 'Your account is waiting for administrator approval.',
+      notConfirmed: 'Please verify your email using the link in your inbox.',
+      noProfile: 'Profile not found. Please contact an administrator.',
+      taken: 'That username or email address is already in use.',
+      userBad: 'Choose a username with 3 to 30 characters. Use letters, numbers, periods, underscores or hyphens.',
+      passShort: 'Use at least 6 characters for your password.',
+      unconfirmedSignup: 'We could not confirm a new account. If you already have one, sign in or select “Forgot password?”. To create another account, use a different email address.',
+      ok: 'Check your inbox and verify your email. An administrator must then approve your account.',
+      okNoMail: 'Registration complete. Your account is waiting for administrator approval.',
+      confirmed: 'Email verified. Your account is waiting for administrator approval.',
+      linkBad: 'This link is invalid or has expired.',
+      netErr: 'Could not connect. Please try again later.',
+      rate: 'Too many attempts. Please wait a moment and try again.'
     };
     function copy() { return t; }
     function setText(id, value) {
@@ -161,7 +162,7 @@
     }
 
     if (SB?.accountsReady) SB.accountsReady().then(ready => {
-      if (ready) setText('loginEmailLabel', 'Benutzername oder E-Mail');
+      if (ready) setText('loginEmailLabel', 'Username or email');
     });
     setText('heroSupport', t.support);
     setText('registerHint', t.hint);
@@ -207,7 +208,7 @@
     function mapErr(err) {
       const msg = String((err && err.message) || '');
       const code = (err && err.code) || '';
-      if (err && err.status === 404) return 'Die Anmeldung per Benutzername ist noch nicht eingerichtet. Nutze deine E-Mail-Adresse.';
+      if (err && err.status === 404) return 'Username sign-in is unavailable. Please use your email address.';
       if (err instanceof TypeError) return t.netErr;
       if ((err && err.status === 429) || /rate_limit/.test(code)) return t.rate;
       if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return t.notConfirmed;
@@ -339,6 +340,6 @@
     }
   </script>
   <script src="mascot.js?v=20261116cat"></script>
-  <script src="login-lumo.js?v=20261116cat"></script>
+  <script src="login-lumo.js?v=en46"></script>
 </body>
 </html>

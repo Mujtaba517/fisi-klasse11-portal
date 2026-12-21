@@ -1,12 +1,12 @@
 (function () {
   var aside = document.querySelector('.auth-aside');
   if (!aside || aside.querySelector('.lg-pet')) return;
-  var lines = ['Hallo! Ich bin Lumo.', 'Schritt für Schritt zum Ziel.', 'Bleib neugierig!'];
+  var lines = ['Hi! I’m Lumo.', 'One step at a time.', 'Stay curious!'];
   var n = 0;
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'lg-pet';
-  btn.setAttribute('aria-label', 'Lumo, dein Lernbegleiter');
+  btn.setAttribute('aria-label', 'Lumo, your study buddy');
   btn.innerHTML = '<span class="lg-bubble" role="status"></span>' + (window.LernovaCat ? window.LernovaCat.html({ preload: 'auto' }) : '');
   var bub = btn.querySelector('.lg-bubble');
   bub.textContent = lines[0];
