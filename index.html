@@ -48,7 +48,8 @@
 <script defer src="lumo-adventure.js?v=36"></script>
 <link rel="stylesheet" href="lumo-network.css?v=37">
 <script defer src="lumo-network.js?v=37"></script>
-<script defer src="lernraum.js?v=pause38"></script>
+<script defer src="klasse10-review.js?v=schule40"></script>
+<script defer src="lernraum.js?v=schule40"></script>
 </head>
 <body>
 <a id="skip" href="#content">Zum Inhalt</a>
@@ -68,7 +69,7 @@
    Reload only an affected reading view, after the new worker owns the page. */
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', function (event) {
-    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v39-settings-20261221') return;
+    if (event.data?.type !== 'lernova-sw-active' || event.data.cache !== 'lernova-v40-schule10-20261221') return;
     if (location.hash === '#lesson/k10-fuit/nic' && document.querySelector('#content .reader') &&
         !document.querySelector('.fu-adapters .fu-stage img') && !document.querySelector('dialog[open]')) location.reload();
   });
