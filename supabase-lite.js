@@ -108,6 +108,29 @@
     };
   }
 
+  let lastBeat=0, lastSuccess=0;
+  function publishPresence(ids){
+    window.LernovaSB.onlineIds=ids;
+    window.dispatchEvent(new Event('lernova-presence'));
+  }
+  async function heartbeat(){
+    const uid=getSession()?.user?.id;
+    if(document.hidden || !uid || cachedRec()?.id!==uid || /login\.html$/.test(location.pathname))return;
+    const stamp=Date.now();
+    if(stamp-lastBeat<15000)return;
+    lastBeat=stamp;
+    setTimeout(()=>{if(lastSuccess<=stamp)publishPresence(null)},31000);
+    try{
+      const ids=await rest('POST','rpc/lernova_presence',{});
+      if(lastBeat===stamp && getSession()?.user?.id===uid){lastSuccess=stamp;publishPresence(Array.isArray(ids)?ids:null);}
+    }catch{if(lastBeat===stamp)publishPresence(null)}
+  }
+  setInterval(heartbeat,20000);
+  document.addEventListener('visibilitychange',heartbeat);
+  window.addEventListener('pageshow',heartbeat);
+  window.addEventListener('offline',()=>{lastBeat=0;publishPresence(null)});
+  window.addEventListener('online',heartbeat);
+
   function setAuth(rec) {
     try {
       sessionStorage.setItem('fisi-auth', JSON.stringify({
@@ -116,6 +139,7 @@
         role: rec.role, id: rec.id, approved: rec.approved
       }));
       sessionStorage.setItem('lernova-profile', JSON.stringify(rec));
+      heartbeat();
     } catch (e) {}
   }
 
