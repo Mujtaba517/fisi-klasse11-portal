@@ -95,6 +95,7 @@
 .avatar-letter,.more summary{display:grid;place-items:center;background:color-mix(in srgb,var(--primary-strong) 12%,var(--surface));width:38px;height:38px;border-radius:13px;font-weight:700}
 .presence{font-size:.78rem;display:flex;align-items:center;gap:7px}
 .presence:before{content:'';width:9px;height:9px;border-radius:50%;background:#939da9}
+.presence.unknown:before{background:#ef3535;box-shadow:0 0 0 4px #ef353524}
 .connected:before{background:#10b965;box-shadow:0 0 0 4px #12bc7024,0 0 10px #10b96566}
 .more{position:relative;justify-self:end}
 .more summary{cursor:pointer;list-style:none}
@@ -290,6 +291,7 @@
       document.querySelectorAll('#userList [data-presence]').forEach(node=>{
         const online=active?.has(node.dataset.presence);
         node.classList.toggle('connected',!!online);
+        node.classList.toggle('unknown',!active);
         node.textContent=active?(online?'Online':'Offline'):'Unbekannt';
       });
     }
